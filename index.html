@@ -380,3 +380,120 @@ async function trySwap(r1, c1, r2, c2) {
 }
 
 function swapData(r1, c1, r2, c2) {
+  const temp = grid[r1][c1];
+  grid[r1][c1] = grid[r2][c2];
+  grid[r2][c2] = temp;
+}
+
+function findMatches() {
+  let matched = new Set();
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS - 2; c++) {
+      let t = grid[r][c];
+      if (t !== -1 && t === grid[r][c+1] && t === grid[r][c+2]) {
+        matched.add(`${r},${c}`);
+        matched.add(`${r},${c+1}`);
+        matched.add(`${r},${c+2}`);
+      }
+    }
+  }
+  for (let c = 0; c < COLS; c++) {
+    for (let r = 0; r < ROWS - 2; r++) {
+      let t = grid[r][c];
+      if (t !== -1 && t === grid[r+1][c] && t === grid[r+2][c]) {
+        matched.add(`${r},${c}`);
+        matched.add(`${r+1},${c}`);
+        matched.add(`${r+2},${c}`);
+      }
+    }
+  }
+  return Array.from(matched).map(s => {
+    const [r, c] = s.split(',').map(Number);
+    return {r, c};
+  });
+}
+
+async function processMatches(matches, combo = 1) {
+  playPop(450 + combo * 100);
+  score += matches.length * 30 * combo;
+  updateUI();
+
+  const cells = boardEl.children;
+  matches.forEach(({r, c}) => {
+    cells[r * COLS + c].firstChild.classList.add('pop');
+    grid[r][c] = -1;
+  });
+
+  await sleep(240);
+
+  for (let c = 0; c < COLS; c++) {
+    let empty = 0;
+    for (let r = ROWS - 1; r >= 0; r--) {
+      if (grid[r][c] === -1) {
+        empty++;
+      } else if (empty > 0) {
+        grid[r + empty][c] = grid[r][c];
+        grid[r][c] = -1;
+      }
+    }
+    for (let r = 0; r < empty; r++) {
+      grid[r][c] = Math.floor(Math.random() * TYPES);
+    }
+  }
+
+  renderBoard();
+  await sleep(240);
+
+  const nextMatches = findMatches();
+  if (nextMatches.length > 0) {
+    await processMatches(nextMatches, combo + 1);
+  }
+}
+
+function updateUI() {
+  document.getElementById('level').innerText = level;
+  document.getElementById('moves').innerText = moves;
+  document.getElementById('score').innerText = score;
+  document.getElementById('target').innerText = target;
+  const pct = Math.min(100, (score / target) * 100);
+  document.getElementById('progress').style.width = pct + '%';
+}
+
+function checkGameState() {
+  const modal = document.getElementById('modal');
+  const title = document.getElementById('modal-title');
+  const msg = document.getElementById('modal-msg');
+  const btn = document.getElementById('modal-btn');
+
+  if (score >= target) {
+    title.innerText = "Delicious! 🎉";
+    msg.innerText = `Level ${level} Complete! Score: ${score}`;
+    btn.innerText = "Next Level";
+    btn.onclick = () => {
+      level++;
+      moves = 25;
+      target = level * 1200;
+      score = 0;
+      modal.style.display = 'none';
+      initGame();
+    };
+    modal.style.display = 'flex';
+  } else if (moves <= 0) {
+    title.innerText = "Out of Moves! 😢";
+    msg.innerText = `You scored ${score} / ${target}`;
+    btn.innerText = "Try Again";
+    btn.onclick = () => {
+      moves = 25;
+      score = 0;
+      modal.style.display = 'none';
+      initGame();
+    };
+    modal.style.display = 'flex';
+  }
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+initGame();
+</script>
+</body>
+</html>
