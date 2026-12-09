@@ -317,8 +317,8 @@ function buildMap() {
     const cur = document.getElementById('cur-lvl-btn');
     if (cur) cur.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, 200);
+ }
 }
-
 function goScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
 function openPop(id) { document.getElementById(id).style.display = 'flex'; }
 function closePop(id) { document.getElementById(id).style.display = 'none'; }
