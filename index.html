@@ -15,12 +15,10 @@
   .bot-nav { background: linear-gradient(180deg, #ff8fab, #fb6f92); border-top: 3px solid #fff; padding: 6px 4px 10px; display: flex; justify-content: space-around; z-index: 20; }
   .nav-btn { display: flex; flex-direction: column; align-items: center; color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; }
   .nav-box { font-size: 20px; background: rgba(255,255,255,0.28); padding: 4px 10px; border-radius: 12px; margin-bottom: 2px; }
-     #map-screen {
-    background: #87ceeb;
+      #map-screen {
+    background: #87ceeb url('IMG_8241.gif') no-repeat center center / cover;
     position: relative;
-    overflow: hidden;
   }
-  .bg-video {
     position: absolute;
     top: 0;
     left: 0;
@@ -86,16 +84,12 @@
 <body>
 <div class="app">
    <div id="map-screen" class="screen active">
-        <video autoplay muted loop playsinline class="bg-video">
-      <source src="2c5e246690964dadbd686c280758c5dc.mp4" type="video/mp4">
-    </video>
     <div class="top-bar">
       <div class="top-pill" onclick="openPop('lives-pop')">❤️ 5 Full</div>
       <div style="font-size:20px;background:#fff3b0;border:2px solid #fff;border-radius:10px;padding:2px 8px;font-weight:900;color:#d90429;">Fruit Crush BD</div>
       <div class="top-pill" onclick="goScreen('shop-screen')">🧈 <span class="g-val">0</span></div>
     </div>
     <div class="map-scroll" id="map-container"></div>
-    <div class="bot-nav">
       <div class="nav-btn" onclick="goScreen('map-screen')"><div class="nav-box">🗺️</div>Map</div>
       <div class="nav-btn" onclick="askLevel(unlockedLvl)"><div class="nav-box">🍓</div>Play</div>
       <div class="nav-btn" onclick="goScreen('shop-screen')"><div class="nav-box">🏪</div>Shop</div>
