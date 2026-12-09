@@ -6,113 +6,142 @@
 <title>Fruit Crush BD</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; margin: 0; padding: 0; font-family: sans-serif; }
-  body { height: 100vh; width: 100vw; overflow: hidden; background: #2d6a4f; display: flex; justify-content: center; }
+  body { height: 100vh; width: 100vw; overflow: hidden; background: #1b4332; display: flex; justify-content: center; }
   .app { width: 100%; max-width: 430px; height: 100vh; position: relative; overflow: hidden; }
+  #splash-screen { position: absolute; inset: 0; background: linear-gradient(180deg, #ff758f, #ff0a54); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s; }
+  .splash-logo { font-size: 40px; font-weight: 900; color: #ffe169; text-shadow: 0 4px 0 #800f2f; text-align: center; }
+  .loader-bar { width: 70%; height: 14px; background: rgba(0,0,0,0.3); border-radius: 10px; border: 2px solid #fff; margin-top: 20px; overflow: hidden; }
+  .loader-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #ffe169, #70e000); }
   .screen { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: space-between; }
   .screen.active { display: flex; }
-  .top-bar { background: linear-gradient(180deg, #ffccd5, #ff8fab); border-bottom: 3px solid #fff; border-radius: 0 0 22px 22px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; z-index: 20; }
+  .top-bar { background: linear-gradient(180deg, #ffccd5, #ff8fab); border-bottom: 3px solid #fff; border-radius: 0 0 22px 22px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; z-index: 20; }
   .top-pill { background: #fff0f3; border: 2px solid #fb6f92; border-radius: 20px; padding: 4px 11px; font-size: 13px; font-weight: 900; color: #800f2f; cursor: pointer; }
-  .bot-nav { background: linear-gradient(180deg, #ff8fab, #fb6f92); border-top: 3px solid #fff; padding: 6px 4px 10px; display: flex; justify-content: space-around; z-index: 20; }
-  .nav-btn { display: flex; flex-direction: column; align-items: center; color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; }
-  .nav-box { font-size: 20px; background: rgba(255,255,255,0.28); padding: 4px 10px; border-radius: 12px; margin-bottom: 2px; }
-    #map-screen {
-    background: #87ceeb;
-    position: relative;
-    overflow: hidden;
-  }
-  .bg-img {
-    position: fixed;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    max-width: 430px;
-    height: 100vh;
-    object-fit: cover;
-    z-index: 1;
-    pointer-events: none;
-  }
-  .birds-fly {
-    position: absolute; top: 10%; left: -50px; font-size: 20px; letter-spacing: 8px; z-index: 4; pointer-events: none;
-    animation: flyAcross 14s linear infinite;
-  }
-  @keyframes flyAcross {
-    0% { transform: translateX(0) translateY(0); }
-    50% { transform: translateX(230px) translateY(-16px); }
-    100% { transform: translateX(500px) translateY(5px); }
-  }
-  .wind-leaf {
-    position: absolute; font-size: 32px; z-index: 3; pointer-events: none; opacity: 0.8;
-    transform-origin: bottom center; animation: leafSway 2.8s ease-in-out infinite;
-  }
-  @keyframes leafSway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(7deg); } }
-  .map-scroll {
-    flex: 1; position: relative; overflow-y: auto; overflow-x: hidden;
-    padding: 150px 0 65px; display: flex; flex-direction: column-reverse; align-items: center; gap: 28px; z-index: 5;
-  }
-  .lvl-btn {
-    width: 56px; height: 56px; border-radius: 50%; z-index: 6; border: 3.5px solid #fff8e7;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-size: 19px; font-weight: 900; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,0.6);
-    cursor: pointer; position: relative; animation: sparkleGlow 1.8s ease-in-out infinite alternate;
-  }
-  @keyframes sparkleGlow {
-    0% { box-shadow: 0 5px 0 #7f4f24, 0 0 10px #ffe169, 0 0 18px #ffbe0b; }
-    100% { box-shadow: 0 5px 0 #7f4f24, 0 0 22px #ffffff, 0 0 35px #ff0a54; }
-  }
+  .gear-btn { width: 34px; height: 34px; border-radius: 50%; background: #ff0a54; border: 2px solid #fff; color: #fff; font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .bot-nav { background: linear-gradient(180deg, #ff758f, #d90429); border-top: 3px solid #fff; padding: 6px 2px 10px; display: flex; justify-content: space-around; z-index: 20; }
+  .nav-btn { display: flex; flex-direction: column; align-items: center; color: #ffe5ec; font-size: 10px; font-weight: 800; cursor: pointer; flex: 1; }
+  .nav-box { font-size: 19px; background: rgba(255,255,255,0.22); padding: 4px 9px; border-radius: 12px; margin-bottom: 2px; }
+  #map-screen { background: #87ceeb; position: relative; overflow: hidden; }
+  .bg-img { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; height: 100vh; object-fit: cover; z-index: 1; pointer-events: none; }
+  .map-scroll { flex: 1; position: relative; overflow-y: auto; overflow-x: hidden; padding: 140px 0 80px; display: flex; flex-direction: column-reverse; align-items: center; gap: 32px; z-index: 5; }
+  .lvl-node { position: relative; display: flex; align-items: center; justify-content: center; }
+  .lvl-node::after { content: ''; position: absolute; bottom: -32px; width: 6px; height: 32px; border-left: 5px dashed rgba(255, 255, 255, 0.85); z-index: -1; }
+  .lvl-node:first-child::after { display: none; }
+  .lvl-btn { width: 54px; height: 54px; border-radius: 50%; z-index: 6; border: 3.5px solid #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,0.6); cursor: pointer; position: relative; box-shadow: 0 5px 0 #7f4f24; }
   .lvl-btn.gold { background: radial-gradient(circle at 35% 30%, #ffe169, #f77f00); }
-  .lvl-btn.current { background: radial-gradient(circle at 35% 30%, #ff758f, #d90429); transform: scale(1.16); }
-  .lvl-btn.locked { background: radial-gradient(circle at 35% 30%, #e6ccb2, #9c6644); }
-  .crown-top { position: absolute; top: -18px; font-size: 18px; }
- .shop-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-  .shop-card { background: #fff8f0; border: 3px solid #f77f00; border-radius: 20px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; }
-  .ad-btn { background: linear-gradient(180deg, #70e000, #38b000); color: #fff; border: 2px solid #fff; border-radius: 20px; padding: 7px 14px; font-size: 13px; font-weight: 900; cursor: pointer; }
+  .lvl-btn.current { background: radial-gradient(circle at 35% 30%, #ff758f, #d90429); transform: scale(1.18); }
+  .lvl-btn.locked { background: radial-gradient(circle at 35% 30%, #adb5bd, #6c757d); }
+  .crown-top { position: absolute; top: -20px; font-size: 18px; }
+  .sub-screen { background: linear-gradient(180deg, #ffe5ec, #ffc2d1); }
+  .scroll-area { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .banner-card { background: linear-gradient(135deg, #7209b7, #4361ee); border: 3px solid #fff; border-radius: 22px; padding: 20px 14px; text-align: center; color: #fff; }
+  .list-card { background: #fff; border: 2.5px solid #ff8fab; border-radius: 18px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .action-btn { background: linear-gradient(180deg, #70e000, #38b000); color: #fff; border: 2px solid #fff; border-radius: 20px; padding: 7px 14px; font-size: 13px; font-weight: 900; cursor: pointer; }
   #game-screen { background: linear-gradient(180deg, #74c69d, #52b788 45%, #40916c); }
   .hud { background: linear-gradient(180deg, #ffd6e0, #ffacc5); border-bottom: 4px solid #e07a9a; border-radius: 0 0 26px 26px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
-  .board-wrap { background: rgba(27, 67, 50, 0.72); padding: 7px; border-radius: 18px; border: 4px solid rgba(255,255,255,0.55); align-self: center; }
+  .board-wrap { background: rgba(27, 67, 50, 0.78); padding: 7px; border-radius: 18px; border: 4px solid rgba(255,255,255,0.6); align-self: center; }
   #board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); gap: 3px; width: 92vw; height: 92vw; max-width: 385px; max-height: 385px; touch-action: none; }
   .cell { background: rgba(255, 255, 255, 0.22); border-radius: 10px; display: flex; align-items: center; justify-content: center; transition: transform 0.15s; }
   .cell.void { background: transparent !important; pointer-events: none; }
-  .cell.selected { background: rgba(255, 255, 255, 0.75); transform: scale(1.1); box-shadow: 0 0 12px #fff; }
-  .fruit-icon { width: 88%; height: 88%; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.85), rgba(255,255,255,0.18) 55%, rgba(0,0,0,0.22)); box-shadow: 0 5px 8px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; font-size: 34px; line-height: 1; transition: transform 0.2s, opacity 0.2s; }
+  .cell.selected { background: rgba(255, 255, 255, 0.8); transform: scale(1.1); box-shadow: 0 0 12px #fff; }
+  .fruit-icon { width: 88%; height: 88%; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.85), rgba(255,255,255,0.18) 55%, rgba(0,0,0,0.22)); box-shadow: 0 4px 6px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 32px; line-height: 1; transition: transform 0.2s, opacity 0.2s; }
   .frosting { width: 92%; height: 92%; border-radius: 10px; background: radial-gradient(circle, #fffdf9 35%, #f3d5b5 85%); display: flex; align-items: center; justify-content: center; font-size: 22px; }
   .game-bot { width: 94%; align-self: center; background: linear-gradient(180deg, #ffe5ec, #ffc2d1); border: 4px solid #fff; border-radius: 35px; padding: 7px 10px; margin-bottom: 10px; display: flex; justify-content: space-around; }
   .b-circle { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle, #bde0fe, #4ea8de); border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; }
-  .overlay { position: fixed; inset: 0; background: rgba(20, 25, 60, 0.78); display: none; align-items: center; justify-content: center; z-index: 400; padding: 18px; }
-  .candy-card { width: 100%; max-width: 330px; border-radius: 28px; padding: 10px; background: repeating-linear-gradient(45deg, #ff758f 0 12px, #ffccd5 12px 24px); position: relative; }
-  .candy-card-inner { background: #ffe5ec; border-radius: 20px; padding: 20px 16px; text-align: center; }
+  .overlay { position: fixed; inset: 0; background: rgba(15, 20, 45, 0.78); display: none; align-items: center; justify-content: center; z-index: 400; padding: 18px; }
+  .candy-card { width: 100%; max-width: 330px; border-radius: 28px; padding: 8px; background: repeating-linear-gradient(45deg, #ff758f 0 12px, #ffccd5 12px 24px); position: relative; }
+  .candy-card-inner { background: #fff0f3; border-radius: 22px; padding: 20px 16px; text-align: center; }
   .x-btn { position: absolute; top: -10px; right: -8px; width: 36px; height: 36px; border-radius: 50%; background: #e63946; border: 3px solid #fff; color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  .pink-btn { padding: 11px 36px; font-size: 22px; font-weight: 900; color: #fff; background: linear-gradient(180deg, #ff758f, #ff0a54); border: 3px solid #fff; border-radius: 50px; cursor: pointer; }
+  .pink-btn { padding: 11px 36px; font-size: 20px; font-weight: 900; color: #fff; background: linear-gradient(180deg, #ff758f, #ff0a54); border: 3px solid #fff; border-radius: 50px; cursor: pointer; }
+  .set-row { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 10px 14px; border-radius: 14px; margin-bottom: 8px; font-weight: 800; color: #800f2f; }
 </style>
 </head>
 <body>
 <div class="app">
-   <div id="map-screen" class="screen active">
+  <div id="splash-screen">
+    <div style="font-size:60px;margin-bottom:10px;">🍓🥭🍍</div>
+    <div class="splash-logo">Fruit Crush<br><span style="font-size:24px;color:#fff;">BD Edition</span></div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+
+  <div id="map-screen" class="screen active">
     <img src="IMG_8262.jpeg" class="bg-img">
     <div class="top-bar">
       <div class="top-pill" onclick="openPop('lives-pop')">❤️ 5 Full</div>
-      <div style="font-size:20px;background:#fff3b0;border:2px solid #fff;border-radius:10px;padding:2px 8px;font-weight:900;color:#d90429;">Fruit Crush BD</div>
       <div class="top-pill" onclick="goScreen('shop-screen')">🧈 <span class="g-val">0</span></div>
+      <div class="gear-btn" onclick="openPop('settings-pop')">⚙️</div>
     </div>
     <div class="map-scroll" id="map-container"></div>
-      <div class="nav-btn" onclick="goScreen('map-screen')"><div class="nav-box">🗺️</div>Map</div>
-      <div class="nav-btn" onclick="askLevel(unlockedLvl)"><div class="nav-box">🍓</div>Play</div>
-      <div class="nav-btn" onclick="goScreen('shop-screen')"><div class="nav-box">🏪</div>Shop</div>
-    </div>
-  </div>
-<div id="shop-screen" class="screen">
-    <div class="top-bar"><div class="top-pill">❤️ 5 Full</div><div class="top-pill">🧈 <span class="g-val">0</span></div></div>
-    <div class="shop-scroll">
-      <div class="shop-card"><div><h4 style="color:#d90429;">Weekly Fruit Deal</h4><small>🧈 10 Gold</small></div><button class="ad-btn" onclick="watchAd(10)">📺 Watch Ad</button></div>
-      <div class="shop-card"><div><h4 style="color:#d90429;">Mango Bundle</h4><small>🧈 50 + 🥭 x2</small></div><button class="ad-btn" onclick="watchAd(50)">📺 Watch Ad</button></div>
-      <div class="shop-card"><div><h4 style="color:#d90429;">Royal Fruit Bundle</h4><small>🧈 650 + ❤️ 18h</small></div><button class="ad-btn" onclick="watchAd(650)">📺 Watch Ad</button></div>
-    </div>
     <div class="bot-nav">
       <div class="nav-btn" onclick="goScreen('map-screen')"><div class="nav-box">🗺️</div>Map</div>
+      <div class="nav-btn" onclick="goScreen('events-screen')"><div class="nav-box">📅</div>Events</div>
+      <div class="nav-btn" onclick="goScreen('social-screen')"><div class="nav-box">👥</div>Social</div>
+      <div class="nav-btn" onclick="goScreen('pins-screen')"><div class="nav-box">🏅</div>Pins</div>
       <div class="nav-btn" onclick="goScreen('shop-screen')"><div class="nav-box">🏪</div>Shop</div>
     </div>
   </div>
 
+  <div id="events-screen" class="screen sub-screen">
+    <div class="top-bar"><div class="top-pill" onclick="openPop('lives-pop')">❤️ 5 Full</div><div class="top-pill">🧈 <span class="g-val">0</span></div><div class="gear-btn" onclick="openPop('settings-pop')">⚙️</div></div>
+    <div class="scroll-area">
+      <div class="banner-card"><div style="font-size:46px;">🎪🎉</div><h2>Sweet Fruit Events!</h2><p style="font-size:13px;margin-top:6px;">Pass levels to join Mango & Pineapple tournaments.</p></div>
+      <div class="list-card"><div><h4 style="color:#d90429;">Daily Fruit Spin</h4><small>Free gold reward today!</small></div><button class="action-btn" onclick="watchAd(15)">🎁 Claim</button></div>
+    </div>
+    <div class="bot-nav">
+      <div class="nav-btn" onclick="goScreen('map-screen')"><div class="nav-box">🗺️</div>Map</div>
+      <div class="nav-btn" onclick="goScreen('events-screen')"><div class="nav-box">📅</div>Events</div>
+      <div class="nav-btn" onclick="goScreen('social-screen')"><div class="nav-box">👥</div>Social</div>
+      <div class="nav-btn" onclick="goScreen('pins-screen')"><div class="nav-box">🏅</div>Pins</div>
+      <div class="nav-btn" onclick="goScreen('shop-screen')"><div class="nav-box">🏪</div>Shop</div>
+    </div>
+  </div>
+  <div id="social-screen" class="screen sub-screen">
+    <div class="top-bar"><div class="top-pill" onclick="openPop('lives-pop')">❤️ 5 Full</div><div class="top-pill">🧈 <span class="g-val">0</span></div><div class="gear-btn" onclick="openPop('settings-pop')">⚙️</div></div>
+    <div class="scroll-area">
+      <div class="banner-card" style="background:linear-gradient(135deg,#0077b6,#00b4d8);"><h3>Find Your Friends</h3><button class="action-btn" style="margin-top:10px;" onclick="alert('Invite link copied!')">📨 Invite Friends</button></div>
+      <div class="list-card"><span><b>🧑 Rafiq</b> • Lvl 45</span><button class="action-btn" onclick="this.innerText='Sent ✓'">Add</button></div>
+      <div class="list-card"><span><b>👩 Meghla</b> • Lvl 32</span><button class="action-btn" onclick="this.innerText='Sent ✓'">Add</button></div>
+    </div>
+    <div class="bot-nav">
+      <div class="nav-btn" onclick="goScreen('map-screen')"><div class="nav-box">🗺️</div>Map</div>
+      <div class="nav-btn" onclick="goScreen('events-screen')"><div class="nav-box">📅</div>Events</div>
+      <div class="nav-btn" onclick="goScreen('social-screen')"><div class="nav-box">👥</div>Social</div>
+      <div class="nav-btn" onclick="goScreen('pins-screen')"><div class="nav-box">🏅</div>Pins</div>
+      <div class="nav-btn" onclick="goScreen('shop-screen')"><div class="nav-box">🏪</div>Shop</div>
+    </div>
+  </div>
+
+  <div id="pins-screen" class="screen sub-screen">
+    <div class="top-bar"><div class="top-pill" onclick="openPop('lives-pop')">❤️ 5 Full</div><div class="top-pill">🧈 <span class="g-val">0</span></div><div class="gear-btn" onclick="openPop('settings-pop')">⚙️</div></div>
+    <div class="scroll-area">
+      <div class="banner-card" style="background:linear-gradient(135deg,#f77f00,#fcbf49);color:#5c1a00;"><div style="font-size:44px;">🏆🎖️</div><h2>Fruit Collection</h2><p style="font-size:13px;">Keep passing levels to unlock pins!</p></div>
+      <div class="list-card"><div><h4>🍓 Berry Starter</h4><small>Reach Level 5</small></div><span style="font-size:20px;">🔒</span></div>
+      <div class="list-card"><div><h4>🥭 Mango Master</h4><small>Reach Level 15</small></div><span style="font-size:20px;">🔒</span></div>
+    </div>
+    <div class="bot-nav">
+      <div class="nav-btn" onclick="goScreen('map-screen')"><div class="nav-box">🗺️</div>Map</div>
+      <div class="nav-btn" onclick="goScreen('events-screen')"><div class="nav-box">📅</div>Events</div>
+      <div class="nav-btn" onclick="goScreen('social-screen')"><div class="nav-box">👥</div>Social</div>
+      <div class="nav-btn" onclick="goScreen('pins-screen')"><div class="nav-box">🏅</div>Pins</div>
+      <div class="nav-btn" onclick="goScreen('shop-screen')"><div class="nav-box">🏪</div>Shop</div>
+    </div>
+  </div>
+
+  <div id="shop-screen" class="screen sub-screen">
+    <div class="top-bar"><div class="top-pill" onclick="openPop('lives-pop')">❤️ 5 Full</div><div class="top-pill">🧈 <span class="g-val">0</span></div><div class="gear-btn" onclick="openPop('settings-pop')">⚙️</div></div>
+    <div class="scroll-area">
+      <div class="list-card"><div><h4 style="color:#d90429;">Weekly Fruit Deal</h4><small>🧈 10 Gold Bars</small></div><button class="action-btn" onclick="watchAd(10)">📺 Free Ad</button></div>
+      <div class="list-card"><div><h4 style="color:#d90429;">Daily Fruit Deal</h4><small>🧈 10 + 🥭 x1</small></div><button class="action-btn" onclick="watchAd(10)">📺 Free Ad</button></div>
+      <div class="list-card"><div><h4 style="color:#d90429;">Basic Bundle</h4><small>🧈 50 + 🍍 x2</small></div><button class="action-btn" onclick="watchAd(50)">📺 Free Ad</button></div>
+      <div class="list-card"><div><h4 style="color:#d90429;">Mega Royal Bundle</h4><small>🧈 100 + ❤️ 1h</small></div><button class="action-btn" onclick="watchAd(100)">📺 Free Ad</button></div>
+    </div>
+    <div class="bot-nav">
+      <div class="nav-btn" onclick="goScreen('map-screen')"><div class="nav-box">🗺️</div>Map</div>
+      <div class="nav-btn" onclick="goScreen('events-screen')"><div class="nav-box">📅</div>Events</div>
+      <div class="nav-btn" onclick="goScreen('social-screen')"><div class="nav-box">👥</div>Social</div>
+      <div class="nav-btn" onclick="goScreen('pins-screen')"><div class="nav-box">🏅</div>Pins</div>
+      <div class="nav-btn" onclick="goScreen('shop-screen')"><div class="nav-box">🏪</div>Shop</div>
+    </div>
+  </div>
   <div id="game-screen" class="screen">
     <div class="hud">
       <div style="text-align:center;"><div style="font-size:13px;font-weight:900;color:#d90429;">❤️ 5</div><div style="font-size:32px;font-weight:900;color:#fff;text-shadow:0 3px 0 #c9184a;" id="moves">25</div></div>
@@ -131,10 +160,11 @@
   </div>
 </div>
 
-<div class="overlay" id="level-pop"><div class="candy-card"><div class="x-btn" onclick="closePop('level-pop')">✕</div><div class="candy-card-inner"><h2 style="color:#e63946;font-size:28px;margin-bottom:8px;" id="pop-lvl">Level 1</h2><div style="font-size:28px;margin-bottom:14px;">🍇🍎🍉🥭🍐🍒🍍🍓🍌</div><button class="pink-btn" onclick="startLevel()">Play!</button></div></div></div>
-<div class="overlay" id="win-pop"><div class="candy-card" style="background:linear-gradient(180deg,#7209b7,#4361ee);"><div class="candy-card-inner" style="background:transparent;color:#fff;"><h2 style="font-size:30px;color:#ffe169;" id="win-head">Level Completed!</h2><div style="font-size:50px;margin:10px 0;">👑<br>⭐⭐⭐</div><div style="font-size:66px;margin:8px 0;">🥭🍓🍍🎉</div><button class="pink-btn" onclick="nextLevelUnlock()">Continue</button></div></div></div>
-<div class="overlay" id="lives-pop"><div class="candy-card"><div class="x-btn" onclick="closePop('lives-pop')">✕</div><div class="candy-card-inner"><h2 style="color:#0077b6;margin-bottom:8px;">Refill Lives</h2><div style="font-size:32px;margin:8px 0;">♾️ ❤️ 6h</div><button class="ad-btn" style="margin:8px auto;" onclick="watchAd(0)">📺 Watch Video Ad</button></div></div></div>
-<div class="overlay" id="ad-modal"><div class="candy-card" style="background:#38b000;"><div class="candy-card-inner"><h2 style="color:#007200;margin-bottom:8px;">📺 AdMob Video</h2><p style="color:#333;font-weight:800;margin-bottom:14px;">Rewarded Ad Completed!</p><button class="ad-btn" style="margin:0 auto;" onclick="closePop('ad-modal')">Claim Reward ✓</button></div></div></div>
+<div class="overlay" id="level-pop"><div class="candy-card"><div class="x-btn" onclick="closePop('level-pop')">✕</div><div class="candy-card-inner"><h2 style="color:#e63946;font-size:28px;margin-bottom:8px;" id="pop-lvl">Level 1</h2><div style="font-size:26px;margin-bottom:14px;">🍇🍎🍉🥭🍐🍒🍍🍓🍌</div><button class="pink-btn" onclick="startLevel()">Play!</button></div></div></div>
+<div class="overlay" id="win-pop"><div class="candy-card" style="background:linear-gradient(180deg,#7209b7,#4361ee);"><div class="candy-card-inner" style="background:transparent;color:#fff;"><h2 style="font-size:28px;color:#ffe169;" id="win-head">Level Completed!</h2><div style="font-size:48px;margin:10px 0;">👑<br>⭐⭐⭐</div><div style="font-size:60px;margin:8px 0;">🥭🍓🍍🎉</div><button class="pink-btn" onclick="nextLevelUnlock()">Continue</button></div></div></div>
+<div class="overlay" id="lives-pop"><div class="candy-card"><div class="x-btn" onclick="closePop('lives-pop')">✕</div><div class="candy-card-inner"><h2 style="color:#0077b6;margin-bottom:8px;">Refill Lives</h2><div style="font-size:32px;margin:8px 0;">♾️ ❤️ 6h</div><button class="action-btn" style="margin:8px auto;" onclick="watchAd(0)">📺 Watch Video Ad</button></div></div></div>
+<div class="overlay" id="settings-pop"><div class="candy-card"><div class="x-btn" onclick="closePop('settings-pop')">✕</div><div class="candy-card-inner"><h2 style="color:#e63946;margin-bottom:12px;">⚙️ Settings</h2><div class="set-row"><span>🎵 Sound Effects</span><input type="checkbox" id="snd-toggle" checked style="width:20px;height:20px;"></div><div class="set-row"><span>📳 Vibration</span><input type="checkbox" checked style="width:20px;height:20px;"></div><button class="pink-btn" style="margin-top:8px;" onclick="closePop('settings-pop')">Done</button></div></div></div>
+<div class="overlay" id="ad-modal"><div class="candy-card" style="background:#38b000;"><div class="candy-card-inner"><h2 style="color:#007200;margin-bottom:8px;">📺 Reward Video</h2><p style="color:#333;font-weight:800;margin-bottom:14px;">Reward Completed!</p><button class="action-btn" style="margin:0 auto;" onclick="closePop('ad-modal')">Claim Reward ✓</button></div></div></div>
 <script>
 const FRUITS = ['🍇', '🍎', '🍉', '🥭', '🍐', '🍒', '🍍', '🍓', '🍌'];
 const MAX_LEVELS = 200;
@@ -143,148 +173,87 @@ let selLvl = unlockedLvl, gold = 0, activeTypes = 6, grid = [], moves = 25, fros
 const ROWS = 8, COLS = 8, boardEl = document.getElementById('board');
 let audioCtx = null;
 
-const FRUIT_COLORS = [
-  '#9b5de5', // 0: আঙুর (Purple)
-  '#ff0a54', // 1: আপেল (Red)
-  '#ff4d6d', // 2: তরমুজ (Pink-Red)
-  '#ff9e00', // 3: আম (Mango Orange)
-  '#80ed99', // 4: নাশপাতি (Light Green)
-  '#d90429', // 5: চেরি (Dark Red)
-  '#ffd166', // 6: আনারস (Pineapple Yellow)
-  '#ff2a6d', // 7: স্ট্রবেরি (Berry Red)
-  '#ffe169'  // 8: কলা (Banana Yellow)
-];
+setTimeout(() => {
+  const sp = document.getElementById('splash-screen');
+  if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 500); }
+}, 1500);
+
+const FRUIT_COLORS = ['#9b5de5', '#ff0a54', '#ff4d6d', '#ff9e00', '#80ed99', '#d90429', '#ffd166', '#ff2a6d', '#ffe169'];
 
 function playBlast(combo = 1) {
+  if (!document.getElementById('snd-toggle')?.checked) return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const now = audioCtx.currentTime;
-
-    // 1. দেয়ালে ফল ছুড়ে মারার মতো রসের ছিটকে পড়ার শব্দ (Juicy Splat Noise)
     const bufSize = audioCtx.sampleRate * 0.22;
     const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
     const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.05));
-    }
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.05));
     const noise = audioCtx.createBufferSource();
     noise.buffer = buffer;
-
     const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(950 + combo * 150, now);
-    filter.Q.value = 1.8;
-
+    filter.type = 'bandpass'; filter.frequency.setValueAtTime(950 + combo * 150, now); filter.Q.value = 1.8;
     const nGain = audioCtx.createGain();
-    nGain.gain.setValueAtTime(0.85, now);
-    nGain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
-
-    noise.connect(filter);
-    filter.connect(nGain);
-    nGain.connect(audioCtx.destination);
+    nGain.gain.setValueAtTime(0.85, now); nGain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+    noise.connect(filter); filter.connect(nGain); nGain.connect(audioCtx.destination);
     noise.start(now);
-
-    // 2. নরম ফলের থপথপে আওয়াজ (Squish Thud)
-    const osc = audioCtx.createOscillator();
-    const oGain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(220, now);
-    osc.frequency.exponentialRampToValueAtTime(65, now + 0.16);
-    oGain.gain.setValueAtTime(0.6, now);
-    oGain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
-    osc.connect(oGain);
-    oGain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.16);
   } catch (e) {}
 }
 
 function blastFX(cell, fruitIdx) {
   const color = FRUIT_COLORS[fruitIdx] || '#ff0a54';
-  cell.style.position = 'relative';
-  cell.style.overflow = 'visible';
-  cell.style.zIndex = '60';
-
-  // বোর্ডে ফলের রঙের ছোপ (Juice Stain)
+  cell.style.position = 'relative'; cell.style.overflow = 'visible'; cell.style.zIndex = '60';
   const stain = document.createElement('div');
   stain.style.cssText = `position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle, ${color} 20%, transparent 72%);pointer-events:none;opacity:0.9;transition:all 0.45s ease-out;transform:scale(0.6);`;
   cell.appendChild(stain);
   requestAnimationFrame(() => { stain.style.transform = 'scale(1.9)'; stain.style.opacity = '0'; });
   setTimeout(() => stain.remove(), 460);
-
-  // চারপাশে ছড়িয়ে ছিটিয়ে পড়া রসের ফোঁটা (12 Scattered Juice Drops)
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 10; i++) {
     const drop = document.createElement('div');
-    const size = 5 + Math.random() * 8;
-    drop.style.cssText = `position:absolute;width:${size}px;height:${size}px;border-radius:50%;background:${color};box-shadow:0 0 6px ${color};pointer-events:none;transition:all 0.42s cubic-bezier(0.1, 0.8, 0.2, 1);transform:translate(0,0) scale(1);opacity:1;`;
+    const size = 5 + Math.random() * 7;
+    drop.style.cssText = `position:absolute;width:${size}px;height:${size}px;border-radius:50%;background:${color};pointer-events:none;transition:all 0.4s ease-out;transform:translate(0,0) scale(1);opacity:1;`;
     cell.appendChild(drop);
-    const angle = (Math.PI * 2 * i) / 12 + (Math.random() * 0.4);
-    const dist = 28 + Math.random() * 34;
-    requestAnimationFrame(() => {
-      drop.style.transform = `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px) scale(0.15)`;
-      drop.style.opacity = '0';
-    });
-    setTimeout(() => drop.remove(), 430);
+    const angle = (Math.PI * 2 * i) / 10;
+    const dist = 28 + Math.random() * 28;
+    requestAnimationFrame(() => { drop.style.transform = `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px) scale(0.2)`; drop.style.opacity = '0'; });
+    setTimeout(() => drop.remove(), 410);
   }
 }
 
-function blastFX(cell, emoji) {
-  cell.style.position = 'relative'; cell.style.overflow = 'visible'; cell.style.zIndex = '50';
-  const items = ['💥', '✨', '💧', '🌟', emoji];
-  for (let i = 0; i < 6; i++) {
-    const p = document.createElement('div');
-    p.innerText = items[i % items.length];
-    p.style.cssText = 'position:absolute;font-size:18px;pointer-events:none;transition:all 0.35s ease-out;transform:translate(0,0) scale(1);opacity:1;';
-    cell.appendChild(p);
-    const a = (Math.PI * 2 * i) / 6;
-    requestAnimationFrame(() => { p.style.transform = `translate(${Math.cos(a)*34}px, ${Math.sin(a)*34}px) scale(0.2)`; p.style.opacity = '0'; });
-    setTimeout(() => p.remove(), 360);
-  }
-}
 function buildMap() {
-  const mapScreen = document.getElementById('map-screen');
-  if (!document.getElementById('sky-layer')) {
-    const fx = document.createElement('div');
-    fx.id = 'sky-layer';
-    fx.innerHTML = `
-      <div class="birds-fly">🕊️ 🦅 🕊️</div>
-      <div class="wind-leaf" style="top:18%;left:8%;">🌿</div>
-      <div class="wind-leaf" style="top:24%;right:10%;animation-delay:1s;">🍃</div>
-    `;
-    mapScreen.appendChild(fx);
-  }
-
   const box = document.getElementById('map-container');
   box.innerHTML = '';
-
-  // বর্তমান আনলক করা লেভেলের সাথে আর মাত্র ৬টি নতুন লেভেল দেখাবে, লেভেল বাড়লে অটোমেটিক নতুন বাটন আসবে
   const showLimit = Math.min(MAX_LEVELS, unlockedLvl + 6);
-
   for (let i = 1; i <= showLimit; i++) {
     const roadCurve = Math.sin(i * 0.75) * 42;
+    const wrap = document.createElement('div');
+    wrap.className = 'lvl-node';
+    wrap.style.transform = `translateX(${roadCurve}px)`;
     const btn = document.createElement('div');
-    btn.style.transform = `translateX(${roadCurve}px)`;
     btn.className = i < unlockedLvl ? 'lvl-btn gold' : (i === unlockedLvl ? 'lvl-btn current' : 'lvl-btn locked');
     if (i === unlockedLvl) btn.id = 'cur-lvl-btn';
     btn.innerHTML = i < unlockedLvl ? `<span class="crown-top">👑</span>${i}` : (i === unlockedLvl ? `<span class="crown-top">🐵</span>${i}` : `${i}`);
     btn.onclick = () => { if (i <= unlockedLvl) askLevel(i); };
-    box.appendChild(btn);
+    wrap.appendChild(btn);
+    box.appendChild(wrap);
   }
-
   setTimeout(() => {
     const cur = document.getElementById('cur-lvl-btn');
     if (cur) cur.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, 200);
+  }, 250);
 }
-
- function goScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
 function openPop(id) { document.getElementById(id).style.display = 'flex'; }
 function closePop(id) { document.getElementById(id).style.display = 'none'; }
 function watchAd(amt) { if (amt > 0) { gold += amt; document.querySelectorAll('.g-val').forEach(e => e.innerText = gold); } openPop('ad-modal'); }
 function askLevel(l) { selLvl = l; document.getElementById('pop-lvl').innerText = 'Level ' + l; openPop('level-pop'); }
 function startLevel() { playBlast(2); closePop('level-pop'); moves = 26; activeTypes = selLvl <= 2 ? 6 : (selLvl <= 5 ? 7 : 9); goScreen('game-screen'); initGame(); }
 function nextLevelUnlock() { closePop('win-pop'); if (selLvl === unlockedLvl && unlockedLvl < MAX_LEVELS) { unlockedLvl++; localStorage.setItem('fruit_lvl', unlockedLvl); } buildMap(); goScreen('map-screen'); }
+
 function initGame() {
   boardEl.innerHTML = ''; grid = []; frostLeft = 0;
   const pat = selLvl % 5;
@@ -335,15 +304,9 @@ function drawBoard() {
       cell.style.zIndex = '1';
       cell.classList.toggle('selected', sel && sel.r === r && sel.c === c);
       if (v === -2) continue;
-      cell.firstChild.style.opacity = '1';
-      cell.firstChild.style.transform = 'scale(1)';
-      if (v === 99) {
-        cell.firstChild.className = 'frosting';
-        cell.firstChild.innerText = '🧊';
-      } else {
-        cell.firstChild.className = 'fruit-icon';
-        cell.firstChild.innerText = FRUITS[v];
-      }
+      cell.firstChild.style.opacity = '1'; cell.firstChild.style.transform = 'scale(1)';
+      if (v === 99) { cell.firstChild.className = 'frosting'; cell.firstChild.innerText = '🧊'; }
+      else { cell.firstChild.className = 'fruit-icon'; cell.firstChild.innerText = FRUITS[v]; }
     }
   }
 }
@@ -380,46 +343,24 @@ async function runM(m, combo = 1) {
   playBlast(combo);
   const cells = boardEl.children;
   m.forEach(({r, c}) => {
-    const cell = cells[r * COLS + c];
-    const fIdx = grid[r][c];
-    if (cell) {
-      blastFX(cell, fIdx);
-      cell.firstChild.style.transform = 'scale(1.5)';
-      cell.firstChild.style.opacity = '0';
-    }
+    const cell = cells[r * COLS + c], fIdx = grid[r][c];
+    if (cell) { blastFX(cell, fIdx); cell.firstChild.style.transform = 'scale(1.5)'; cell.firstChild.style.opacity = '0'; }
     grid[r][c] = -1;
     [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
       const nr = r + dr, nc = c + dc;
-      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] === 99) {
-        grid[nr][nc] = -1;
-        frostLeft--;
-      }
+      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] === 99) { grid[nr][nc] = -1; frostLeft--; }
     });
   });
-  updUI();
-  await wait(320);
-
-  // কলাম ধরে সব ফল নিচে নামানো এবং ফাঁকা ঘরে নতুন ফল বসানো
+  updUI(); await wait(320);
   for (let c = 0; c < COLS; c++) {
     let validFruits = [];
-    for (let r = 0; r < ROWS; r++) {
-      if (grid[r][c] >= 0 && grid[r][c] < activeTypes) {
-        validFruits.push(grid[r][c]);
-        grid[r][c] = -1;
-      }
-    }
+    for (let r = 0; r < ROWS; r++) if (grid[r][c] >= 0 && grid[r][c] < activeTypes) { validFruits.push(grid[r][c]); grid[r][c] = -1; }
     for (let r = ROWS - 1; r >= 0; r--) {
       if (grid[r][c] === -2 || grid[r][c] === 99) continue;
-      if (validFruits.length > 0) {
-        grid[r][c] = validFruits.pop();
-      } else {
-        grid[r][c] = Math.floor(Math.random() * activeTypes);
-      }
+      grid[r][c] = validFruits.length > 0 ? validFruits.pop() : Math.floor(Math.random() * activeTypes);
     }
   }
-
-  drawBoard();
-  await wait(220);
+  drawBoard(); await wait(220);
   const nxt = findM();
   if (nxt.length) await runM(nxt, combo + 1);
 }
@@ -437,5 +378,3 @@ buildMap();
 </script>
 </body>
 </html>
-
-
