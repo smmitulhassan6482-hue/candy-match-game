@@ -248,78 +248,58 @@ function blastFX(cell, emoji) {
     setTimeout(() => p.remove(), 360);
   }
 }
-function buildMap() {
-  const box = document.getElementById('map-container');
-  box.innerHTML = '';
-  const stepH = 92; // প্রতিটি লেভেলের দূরত্ব
-  const totalH = MAX_LEVELS * stepH + 140;
 
-  // আঁকাবাঁকা গোলাপি-সাদা রাস্তা (SVG Winding Road)
+ function buildMap() {
+  const box = document.getElementById('map-container');
+  const stepH = 92;
+  const totalH = MAX_LEVELS * stepH + 140;
   let pathD = `M 215 ${totalH}`;
   for (let i = 1; i <= MAX_LEVELS; i++) {
-    const x = 215 + Math.sin(i * 0.85) * 65;
-    const y = totalH - (i * stepH);
-    pathD += ` L ${x} ${y}`;
+    pathD += ` L ${215 + Math.sin(i * 0.85) * 65} ${totalH - i * stepH}`;
   }
-  const svg = document.createElementNS('http://w3.org', 'svg');
-  svg.setAttribute('class', 'map-road-svg');
-  svg.setAttribute('viewBox', `0 0 430 ${totalH}`);
-  svg.style.height = totalH + 'px';
-  svg.innerHTML = `
-    <path d="${pathD}" fill="none" stroke="#80ed99" stroke-width="56" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
-    <path d="${pathD}" fill="none" stroke="#ff758f" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="${pathD}" fill="none" stroke="#ffffff" stroke-width="16" stroke-dasharray="14,14" stroke-linecap="round" stroke-linejoin="round"/>
-  `;
-  box.appendChild(svg);
 
-  // রাস্তার দুই পাশে সবুজ গাছ, ছোট ঘর, সেতু ও আইসক্রিম পাহাড়
-  const leftProps = ['🏡', '🌳', '🍭', '🌲', '🏠', '🧁', '🌴', '🍧'];
-  const rightProps = ['🌲', '🏰', '🌳', '🍩', '🏡', '🍦', '🌴', '🎪'];
+  box.innerHTML = `
+    <svg class="map-road-svg" viewBox="0 0 430 ${totalH}" style="height:${totalH}px;">
+      <path d="${pathD}" fill="none" stroke="#80ed99" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+      <path d="${pathD}" fill="none" stroke="#ff758f" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${pathD}" fill="none" stroke="#ffffff" stroke-width="16" stroke-dasharray="14,14" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  `;
+
+  const lProps = ['🏡', '🌳', '🍭', '🌲', '🏠', '🧁', '🌴', '🍧'];
+  const rProps = ['🌲', '🏰', '🌳', '🍩', '🏡', '🍦', '🌴', '🎪'];
 
   for (let i = 1; i <= MAX_LEVELS; i++) {
-    const offset = Math.sin(i * 0.85) * 65;
+    const l = document.createElement('div');
+    l.className = 'scenery-item';
+    l.innerText = lProps[i % 8];
+    l.style.bottom = (i * stepH - 20) + 'px';
+    l.style.left = (18 + (i % 3) * 14) + 'px';
+    box.appendChild(l);
 
-    // বাম পাশের গাছ ও ঘর
-    const lItem = document.createElement('div');
-    lItem.className = 'scenery-item';
-    lItem.innerText = leftProps[i % leftProps.length];
-    lItem.style.bottom = (i * stepH - 20) + 'px';
-    lItem.style.left = (18 + (i % 3) * 14) + 'px';
-    box.appendChild(lItem);
+    const r = document.createElement('div');
+    r.className = 'scenery-item';
+    r.innerText = rProps[i % 8];
+    r.style.bottom = (i * stepH + 10) + 'px';
+    r.style.right = (18 + ((i + 1) % 3) * 14) + 'px';
+    box.appendChild(r);
 
-    // ডান পাশের গাছ ও ঘর
-    const rItem = document.createElement('div');
-    rItem.className = 'scenery-item';
-    rItem.innerText = rightProps[i % rightProps.length];
-    rItem.style.bottom = (i * stepH + 10) + 'px';
-    rItem.style.right = (18 + ((i + 1) % 3) * 14) + 'px';
-    box.appendChild(rItem);
-
-    // রাস্তার মাঝখানের লেভেল বাটন
     const btn = document.createElement('div');
-    btn.style.transform = `translateX(${offset}px)`;
-    if (i < unlockedLvl) {
-      btn.className = 'lvl-btn gold';
-      btn.innerHTML = `<span class="crown-top">👑</span>${i}`;
-    } else if (i === unlockedLvl) {
-      btn.className = 'lvl-btn current';
-      btn.id = 'cur-lvl-btn';
-      btn.innerHTML = `<span class="crown-top">🐵</span>${i}`;
-    } else {
-      btn.className = 'lvl-btn locked';
-      btn.innerHTML = `${i}`;
-    }
+    btn.style.transform = `translateX(${Math.sin(i * 0.85) * 65}px)`;
+    btn.className = i < unlockedLvl ? 'lvl-btn gold' : (i === unlockedLvl ? 'lvl-btn current' : 'lvl-btn locked');
+    if (i === unlockedLvl) btn.id = 'cur-lvl-btn';
+    btn.innerHTML = i < unlockedLvl ? `<span class="crown-top">👑</span>${i}` : (i === unlockedLvl ? `<span class="crown-top">🐵</span>${i}` : `${i}`);
     btn.onclick = () => { if (i <= unlockedLvl) askLevel(i); };
     box.appendChild(btn);
   }
 
   setTimeout(() => {
     const cur = document.getElementById('cur-lvl-btn');
-    if (cur) cur.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (cur) cur.scrollIntoView({ behavior: 'auto', block: 'end' });
   }, 200);
- }
 }
-function goScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+
+ function goScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
 function openPop(id) { document.getElementById(id).style.display = 'flex'; }
 function closePop(id) { document.getElementById(id).style.display = 'none'; }
 function watchAd(amt) { if (amt > 0) { gold += amt; document.querySelectorAll('.g-val').forEach(e => e.innerText = gold); } openPop('ad-modal'); }
