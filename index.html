@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sweet Candy Match</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  body {
+    background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 50%, #7afcff 100%);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    padding: 15px 10px;
+  }
+  .header {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 20px;
+    padding: 12px 18px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 3px solid #fff;
+  }
+  .stat-box {
+    text-align: center;
+  }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: #ff477e;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .stat-value {
+    font-size: 20px;
+    font-weight: 900;
+    color: #333;
+  }
+  .progress-container {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255,255,255,0.6);
+    height: 14px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid #fff;
+    margin-top: 8px;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ffbe0b, #fb5607, #ff006e);
+    transition: width 0.3s ease;
+  }
+  #board-wrapper {
+    position: relative;
+    background: rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(8px);
+    padding: 8px;
+    border-radius: 22px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    border: 4px solid rgba(255,255,255,0.8);
+  }
+  #board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    gap: 4px;
+    width: 88vw;
+    height: 88vw;
+    max-width: 370px;
+    max-height: 370px;
+  }
+  .cell {
+    background: rgba(255, 255, 255, 0.45);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .cell.selected {
+    background: rgba(255, 255, 255, 0.95);
+    transform: scale(1.12);
+    box-shadow: 0 0 15px #fff;
+    z-index: 5;
+  }
+  .candy {
+    width: 82%;
+    height: 82%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: inset -3px -4px 8px rgba(0,0,0,0.25), inset 3px 4px 8px rgba(255,255,255,0.7), 0 4px 6px rgba(0,0,0,0.15);
+    transition: transform 0.25s ease, opacity 0.2s ease;
+  }
+  .c0 { background: radial-gradient(circle at 30% 30%, #ff758f, #d90429); } /* Red */
+  .c1 { background: radial-gradient(circle at 30% 30%, #ffd166, #f77f00); border-radius: 30%; } /* Orange */
+  .c2 { background: radial-gradient(circle at 30% 30%, #06d6a0, #007f5f); border-radius: 22%; transform: rotate(45deg) scale(0.85); } /* Green */
+  .c3 { background: radial-gradient(circle at 30% 30%, #4cc9f0, #3a0ca3); } /* Blue */
+  .c4 { background: radial-gradient(circle at 30% 30%, #e0aaff, #7209b7); border-radius: 35%; } /* Purple */
+  .c5 { background: radial-gradient(circle at 30% 30%, #fff3b0, #ffb703); } /* Yellow */
+
+  .pop {
+    transform: scale(1.4) !important;
+    opacity: 0 !important;
+  }
+  .ad-placeholder {
+    width: 100%;
+    max-width: 400px;
+    height: 55px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 12px;
+    letter-spacing: 1px;
+    border: 1px dashed rgba(255,255,255,0.5);
+  }
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal-card {
+    background: #fff;
+    border-radius: 25px;
+    padding: 30px 25px;
+    text-align: center;
+    max-width: 320px;
+    width: 100%;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    animation: popIn 0.3s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal h2 {
+    font-size: 28px;
+    color: #ff006e;
+    margin-bottom: 10px;
+  }
+  .modal p {
+    color: #555;
+    margin-bottom: 20px;
+    font-size: 16px;
+  }
+  .btn {
+    background: linear-gradient(90deg, #ff006e, #ffbe0b);
+    color: #fff;
+    border: none;
+    padding: 14px 30px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(255, 0, 110, 0.4);
+  }
+</style>
+</head>
+<body>
+
+<div style="width:100%; max-width:400px;">
+  <div class="header">
+    <div class="stat-box">
+      <div class="stat-label">Level</div>
+      <div class="stat-value" id="level">1</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Moves</div>
+      <div class="stat-value" id="moves">25</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Score</div>
+      <div class="stat-value" id="score">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Target</div>
+      <div class="stat-value" id="target">1000</div>
+    </div>
+  </div>
+  <div class="progress-container">
+    <div class="progress-bar" id="progress"></div>
+  </div>
+</div>
+
+<div id="board-wrapper">
+  <div id="board"></div>
+</div>
+
+<!-- AdMob Banner Space -->
+<div class="ad-placeholder" id="ad-banner">
+  ADMOB BANNER AD SPACE (320x50)
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <h2 id="modal-title">Sweet!</h2>
+    <p id="modal-msg">Level Complete!</p>
+    <button class="btn" id="modal-btn">Next Level</button>
+  </div>
+</div>
+
+<script>
+const ROWS = 8, COLS = 8, TYPES = 6;
+let grid = [], score = 0, moves = 25, target = 1000, level = 1;
+let selected = null, isBusy = false, touchStartX = 0, touchStartY = 0, touchedCell = null;
+
+const boardEl = document.getElementById('board');
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playPop(freq = 520) {
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.12);
+  } catch(e) {}
+}
+
+function initGame() {
+  boardEl.innerHTML = '';
+  grid = [];
+  for (let r = 0; r < ROWS; r++) {
+    grid[r] = [];
+    for (let c = 0; c < COLS; c++) {
+      let type;
+      do {
+        type = Math.floor(Math.random() * TYPES);
+      } while (
+        (c >= 2 && grid[r][c-1] === type && grid[r][c-2] === type) ||
+        (r >= 2 && grid[r-1][c] === type && grid[r-2][c] === type)
+      );
+      grid[r][c] = type;
+
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+
+      const candy = document.createElement('div');
+      candy.className = 'candy c' + type;
+      cell.appendChild(candy);
+
+      cell.addEventListener('touchstart', handleTouchStart, {passive: false});
+      cell.addEventListener('touchend', handleTouchEnd, {passive: false});
+      cell.addEventListener('mousedown', () => handleCellClick(r, c));
+
+      boardEl.appendChild(cell);
+    }
+  }
+  updateUI();
+}
+
+function renderBoard() {
+  const cells = boardEl.children;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const idx = r * COLS + c;
+      const cell = cells[idx];
+      cell.classList.remove('selected');
+      if (selected && selected.r === r && selected.c === c) {
+        cell.classList.add('selected');
+      }
+      const candy = cell.firstChild;
+      candy.className = 'candy c' + grid[r][c];
+    }
+  }
+}
+
+function handleTouchStart(e) {
+  e.preventDefault();
+  if (isBusy) return;
+  const touch = e.touches[0];
+  touchStartX = touch.clientX;
+  touchStartY = touch.clientY;
+  const r = parseInt(this.dataset.r);
+  const c = parseInt(this.dataset.c);
+  touchedCell = {r, c};
+}
+
+function handleTouchEnd(e) {
+  e.preventDefault();
+  if (isBusy || !touchedCell) return;
+  const touch = e.changedTouches[0];
+  const dx = touch.clientX - touchStartX;
+  const dy = touch.clientY - touchStartY;
+
+  if (Math.abs(dx) < 15 && Math.abs(dy) < 15) {
+    handleCellClick(touchedCell.r, touchedCell.c);
+    return;
+  }
+
+  let nr = touchedCell.r, nc = touchedCell.c;
+  if (Math.abs(dx) > Math.abs(dy)) {
+    nc += dx > 0 ? 1 : -1;
+  } else {
+    nr += dy > 0 ? 1 : -1;
+  }
+
+  if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+    selected = null;
+    trySwap(touchedCell.r, touchedCell.c, nr, nc);
+  }
+  touchedCell = null;
+}
+
+function handleCellClick(r, c) {
+  if (isBusy) return;
+  if (!selected) {
+    selected = {r, c};
+    renderBoard();
+    return;
+  }
+  const dr = Math.abs(selected.r - r);
+  const dc = Math.abs(selected.c - c);
+  if (dr + dc === 1) {
+    const r1 = selected.r, c1 = selected.c;
+    selected = null;
+    trySwap(r1, c1, r, c);
+  } else {
+    selected = {r, c};
+    renderBoard();
+  }
+}
+
+async function trySwap(r1, c1, r2, c2) {
+  isBusy = true;
+  swapData(r1, c1, r2, c2);
+  renderBoard();
+  await sleep(220);
+
+  let matches = findMatches();
+  if (matches.length === 0) {
+    swapData(r1, c1, r2, c2);
+    renderBoard();
+    await sleep(200);
+    isBusy = false;
+    return;
+  }
+
+  moves--;
+  updateUI();
+  await processMatches(matches);
+  checkGameState();
+  isBusy = false;
+}
+
+function swapData(r1, c1, r2, c2) {
