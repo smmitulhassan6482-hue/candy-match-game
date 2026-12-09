@@ -490,6 +490,7 @@ function drawBoard() {
         cell.firstChild.innerHTML = CANDY_3D[v];
       }
     }
+  }
 function tStart(e) { e.preventDefault(); if (busy) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; tCell = {r: +this.dataset.r, c: +this.dataset.c}; }
 function tEnd(e) {
   e.preventDefault(); if (busy || !tCell) return;
