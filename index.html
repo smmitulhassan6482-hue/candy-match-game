@@ -187,217 +187,6 @@
   </div></div>
 </div>
 <script>
-const FRUITS = ['🍇', '🍎', '🍉', '🥭', '🍐', '🍒', '🍍', '🍓', '🍌'];
-const MAX_LEVELS = 200;
-let unlockedLvl = parseInt(localStorage.getItem('fruit_lvl') || '1');
-let selLvl = unlockedLvl, gold = 0;
-const ROWS = 8, COLS = 8;
-let activeTypes = 6, grid = [], moves = 25, frostLeft = 10, totalFrost = 10, sel = null, busy = false, sx = 0, sy = 0, tCell = null;
-const boardEl = document.getElementById('board');
-
-function buildMap() {
-  const box = document.getElementById('map-container');
-  box.innerHTML = '<div class="map-line"></div>';
-  for (let i = 1; i <= MAX_LEVELS; i++) {
-    const btn = document.createElement('div');
-    btn.style.transform = `translateX(${Math.sin(i * 0.85) * 60}px)`;
-    btn.className = i < unlockedLvl ? 'lvl-btn gold' : (i === unlockedLvl ? 'lvl-btn current' : 'lvl-btn locked');
-    btn.innerHTML = i < unlockedLvl ? `${i}<span style="font-size:9px;">⭐⭐⭐</span>` : `${i}`;
-    btn.onclick = () => { if (i <= unlockedLvl) askLevel(i); };
-    box.appendChild(btn);
-  }
-}
-
-function goScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
-function openPop(id) { document.getElementById(id).style.display = 'flex'; }
-function closePop(id) { document.getElementById(id).style.display = 'none'; }
-function watchAd(amt) { if (amt > 0) { gold += amt; document.querySelectorAll('.g-val').forEach(e => e.innerText = gold); } openPop('ad-modal'); }
-function askLevel(l) { selLvl = l; document.getElementById('pop-lvl').innerText = 'Level ' + l; openPop('level-pop'); }
-function startLevel() {
-  closePop('level-pop');
-  moves = 26;
-  activeTypes = selLvl <= 2 ? 6 : (selLvl <= 5 ? 7 : 9);
-  goScreen('game-screen');
-  initGame();
-}
-function nextLevelUnlock() {
-  closePop('win-pop');
-  if (selLvl === unlockedLvl && unlockedLvl < MAX_LEVELS) { unlockedLvl++; localStorage.setItem('fruit_lvl', unlockedLvl); }
-  buildMap(); goScreen('map-screen');
-}
-
-function initGame() {
-  boardEl.innerHTML = ''; grid = []; frostLeft = 0;
-  const pat = selLvl % 5;
-  for (let r = 0; r < ROWS; r++) {
-    grid[r] = [];
-    for (let c = 0; c < COLS; c++) {
-      let kind = 'fruit';
-      if (pat === 1 && r < 2 && c > 4) kind = 'void';
-      else if (pat === 1 && r >= 5 && c >= 4) kind = 'frost';
-      else if (pat === 2 && Math.abs(r - 3.5) + Math.abs(c - 3.5) > 5.5) kind = 'void';
-      else if (pat === 2 && r >= 3 && r <= 4 && c >= 3 && c <= 4) kind = 'frost';
-      else if (pat === 3 && (r < 2 || r > 5) && (c < 2 || c > 5)) kind = 'void';
-      else if (pat === 3 && r >= 3 && r <= 4 && c >= 2 && c <= 5) kind = 'frost';
-      else if (pat === 4 && r >= 3 && r <= 5 && (r + c) % 2 === 0) kind = 'frost';
-      else if (pat === 0 && (r === 1 || r === 6) && c >= 2 && c <= 5) kind = 'frost';
-
-      if (kind === 'void') grid[r][c] = -2;
-      else if (kind === 'frost') { grid[r][c] = 99; frostLeft++; }
-      else {
-        let t;
-        do { t = Math.floor(Math.random() * activeTypes); }
-        while ((c >= 2 && grid[r][c-1] === t && grid[r][c-2] === t) || (r >= 2 && grid[r-1][c] === t && grid[r-2][c] === t));
-        grid[r][c] = t;
-      }
-      const cell = document.createElement('div');
-      cell.className = grid[r][c] === -2 ? 'cell void' : 'cell';
-      cell.dataset.r = r; cell.dataset.c = c;
-      cell.appendChild(document.createElement('div'));
-      cell.addEventListener('touchstart', tStart, {passive: false});
-      cell.addEventListener('touchend', tEnd, {passive: false});
-      cell.addEventListener('mousedown', () => tapCell(r, c));
-      boardEl.appendChild(cell);
-    }
-  }
-  totalFrost = Math.max(1, frostLeft);
-  drawBoard(); updUI();
-}
-
-function shuffleBoard() {
-  if (busy) return;
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
-    if (grid[r][c] >= 0 && grid[r][c] < activeTypes) grid[r][c] = Math.floor(Math.random() * activeTypes);
-  drawBoard();
-}
-
-function drawBoard() {
-  const cells = boardEl.children;
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      const cell = cells[r * COLS + c], v = grid[r][c];
-      cell.classList.toggle('selected', sel && sel.r === r && sel.c === c);
-      if (v === -2) continue;
-      if (v === 99) { cell.firstChild.className = 'frosting'; cell.firstChild.innerText = '🧊'; }
-      else { cell.firstChild.className = 'fruit-icon'; cell.firstChild.innerText = FRUITS[v]; }
-    }
-  }
-}
-
-function tStart(e) { e.preventDefault(); if (busy) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; tCell = {r: +this.dataset.r, c: +this.dataset.c}; }
-function tEnd(e) {
-  e.preventDefault(); if (busy || !tCell) return;
-  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-  if (Math.abs(dx) < 15 && Math.abs(dy) < 15) { tapCell(tCell.r, tCell.c); return; }
-  let nr = tCell.r, nc = tCell.c;
-  if (Math.abs(dx) > Math.abs(dy)) nc += dx > 0 ? 1 : -1; else nr += dy > 0 ? 1 : -1;
-  if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) { sel = null; swapTry(tCell.r, tCell.c, nr, nc); }
-  tCell = null;
-}
-function tapCell(r, c) {
-  if (busy || grid[r][c] < 0 || grid[r][c] === 99) return;
-  if (!sel) { sel = {r, c}; drawBoard(); return; }
-  if (Math.abs(sel.r - r) + Math.abs(sel.c - c) === 1) { const r1 = sel.r, c1 = sel.c; sel = null; swapTry(r1, c1, r, c); }
-  else { sel = {r, c}; drawBoard(); }
-}
-async function swapTry(r1, c1, r2, c2) {
-  if (grid[r1][c1] === 99 || grid[r2][c2] === 99 || grid[r2][c2] === -2) return;
-  busy = true; [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]]; drawBoard(); await wait(180);
-  let m = findM();
-  if (!m.length) { [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]]; drawBoard(); await wait(160); busy = false; return; }
-  moves--; updUI(); await runM(m); checkEnd(); busy = false;
-}
-function findM() {
-  let s = new Set();
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS - 2; c++) { let t = grid[r][c]; if (t >= 0 && t < activeTypes && t === grid[r][c+1] && t === grid[r][c+2]) [0,1,2].forEach(i => s.add(`${r},${c+i}`)); }
-  for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS - 2; r++) { let t = grid[r][c]; if (t >= 0 && t < activeTypes && t === grid[r+1][c] && t === grid[r+2][c]) [0,1,2].forEach(i => s.add(`${r+i},${c}`)); }
-  return Array.from(s).map(x => { const [r, c] = x.split(',').map(Number); return {r, c}; });
-}
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
-function playJuicyPop() {
-  try {
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const now = audioCtx.currentTime;
-    // Pop Bubble Sound
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(320, now);
-    osc.frequency.exponentialRampToValueAtTime(920, now + 0.09);
-    osc.frequency.exponentialRampToValueAtTime(220, now + 0.18);
-    gain.gain.setValueAtTime(0.35, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.18);
-  } catch (e) {}
-}
-
-function createSplash(cell) {
-  const colors = ['#ff0a54', '#ffbe0b', '#38b000', '#00bbf9', '#ff758f'];
-  for (let i = 0; i < 6; i++) {
-    const drop = document.createElement('div');
-    drop.className = 'splash-drop';
-    const angle = (Math.PI * 2 * i) / 6;
-    drop.style.setProperty('--dx', Math.cos(angle) * 28 + 'px');
-    drop.style.setProperty('--dy', Math.sin(angle) * 28 + 'px');
-    drop.style.background = colors[i % colors.length];
-    cell.appendChild(drop);
-    setTimeout(() => drop.remove(), 380);
-  }
-}
-
-async function runM(m) {
-  playJuicyPop();
-  const cells = boardEl.children;
-  m.forEach(({r, c}) => {
-    const cell = cells[r * COLS + c];
-    if (cell && cell.firstChild) {
-      cell.firstChild.classList.add('burst');
-      createSplash(cell);
-    }
-    grid[r][c] = -1;
-    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
-      const nr = r + dr, nc = c + dc;
-      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] === 99) {
-        grid[nr][nc] = -1;
-        frostLeft--;
-      }
-    });
-  });
-  updUI();
-  await wait(300);
-  for (let c = 0; c < COLS; c++) {
-    let emp = 0;
-    for (let r = ROWS - 1; r >= 0; r--) {
-      if (grid[r][c] === -2 || grid[r][c] === 99) { emp = 0; continue; }
-      if (grid[r][c] === -1) emp++;
-      else if (emp > 0) { grid[r + emp][c] = grid[r][c]; grid[r][c] = -1; }
-    }
-    for (let r = 0; r < ROWS; r++) if (grid[r][c] === -1) grid[r][c] = Math.floor(Math.random() * activeTypes);
-  }
-  drawBoard();
-  await wait(200);
-  const nxt = findM();
-  if (nxt.length) await runM(nxt);
-}
-
-function updUI() {
-  document.getElementById('moves').innerText = moves;
-  document.getElementById('target').innerText = Math.max(0, frostLeft);
-  document.getElementById('progress').style.width = Math.min(100, ((totalFrost - frostLeft) / totalFrost) * 100) + '%';
-}
-function checkEnd() {
-  if (frostLeft <= 0) { document.getElementById('win-head').innerText = 'Level ' + selLvl + ' Completed!'; openPop('win-pop'); }
-  else if (moves <= 0) askLevel(selLvl);
-}
-function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
-buildMap();
 <script>
 const FRUITS = ['🍇', '🍎', '🍉', '🥭', '🍐', '🍒', '🍍', '🍓', '🍌'];
 const MAX_LEVELS = 200;
@@ -413,18 +202,14 @@ function playBlastSound(combo = 1) {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const now = audioCtx.currentTime;
-    
-    // Juicy Pop + Boom Sound
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(280 + combo * 60, now);
     osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
     osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
-
     gain.gain.setValueAtTime(0.6, now);
     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start(now);
@@ -436,15 +221,12 @@ function triggerBlastVisual(cell, fruitEmoji) {
   cell.style.position = 'relative';
   cell.style.overflow = 'visible';
   cell.style.zIndex = '50';
-
-  // Big Flash Ring
   const ring = document.createElement('div');
   ring.style.cssText = 'position:absolute;inset:-8px;border-radius:50%;border:4px solid #ffe169;box-shadow:0 0 18px #ff0a54;pointer-events:none;transition:all 0.32s ease-out;transform:scale(0.5);opacity:1;';
   cell.appendChild(ring);
   requestAnimationFrame(() => { ring.style.transform = 'scale(1.8)'; ring.style.opacity = '0'; });
   setTimeout(() => ring.remove(), 340);
 
-  // Flying Juice Drops & Mini Fruits
   const particles = ['💥', '✨', '💧', '🌟', fruitEmoji];
   for (let i = 0; i < 6; i++) {
     const p = document.createElement('div');
@@ -452,15 +234,13 @@ function triggerBlastVisual(cell, fruitEmoji) {
     p.style.cssText = 'position:absolute;font-size:16px;pointer-events:none;transition:all 0.35s ease-out;transform:translate(0,0) scale(1);opacity:1;';
     cell.appendChild(p);
     const angle = (Math.PI * 2 * i) / 6;
-    const dist = 34;
     requestAnimationFrame(() => {
-      p.style.transform = `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px) scale(0.2)`;
+      p.style.transform = `translate(${Math.cos(angle)*34}px, ${Math.sin(angle)*34}px) scale(0.2)`;
       p.style.opacity = '0';
     });
     setTimeout(() => p.remove(), 360);
   }
 }
-
 function buildMap() {
   const box = document.getElementById('map-container');
   box.innerHTML = '<div class="map-line"></div>';
@@ -533,7 +313,6 @@ function initGame() {
   totalFrost = Math.max(1, frostLeft);
   drawBoard(); updUI();
 }
-
 function shuffleBoard() {
   if (busy) return;
   playBlastSound(3);
@@ -621,12 +400,8 @@ function updUI() {
   document.getElementById('progress').style.width = Math.min(100, ((totalFrost - frostLeft) / totalFrost) * 100) + '%';
 }
 function checkEnd() {
-if (frostLeft <= 0) {
-  document.getElementById('win-head').innerText = 'Level ' + selLvl + ' Completed!';
-  openPop('win-pop');
-} else if (moves <= 0) {
-  askLevel(selLvl);
-}
+  if (frostLeft <= 0) { document.getElementById('win-head').innerText = 'Level ' + selLvl + ' Completed!'; openPop('win-pop'); }
+  else if (moves <= 0) askLevel(selLvl);
 }
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 buildMap();
@@ -635,5 +410,7 @@ buildMap();
 </html>
 
 
-
-
+  
+      
+  
+  
