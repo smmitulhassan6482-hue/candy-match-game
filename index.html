@@ -21,11 +21,13 @@
     overflow: hidden;
   }
   .bg-img {
-    position: absolute;
+    position: fixed;
     top: 0;
-    left: 0;
+    left: 50%;
+    transform: translateX(-50%);
     width: 100%;
-    height: 100%;
+    max-width: 430px;
+    height: 100vh;
     object-fit: cover;
     z-index: 1;
     pointer-events: none;
@@ -240,7 +242,6 @@ function blastFX(cell, emoji) {
     setTimeout(() => p.remove(), 360);
   }
 }
-
 function buildMap() {
   const mapScreen = document.getElementById('map-screen');
   if (!document.getElementById('sky-layer')) {
@@ -257,7 +258,10 @@ function buildMap() {
   const box = document.getElementById('map-container');
   box.innerHTML = '';
 
-  for (let i = 1; i <= MAX_LEVELS; i++) {
+  // বর্তমান আনলক করা লেভেলের সাথে আর মাত্র ৬টি নতুন লেভেল দেখাবে, লেভেল বাড়লে অটোমেটিক নতুন বাটন আসবে
+  const showLimit = Math.min(MAX_LEVELS, unlockedLvl + 6);
+
+  for (let i = 1; i <= showLimit; i++) {
     const roadCurve = Math.sin(i * 0.75) * 42;
     const btn = document.createElement('div');
     btn.style.transform = `translateX(${roadCurve}px)`;
@@ -270,7 +274,7 @@ function buildMap() {
 
   setTimeout(() => {
     const cur = document.getElementById('cur-lvl-btn');
-    if (cur) cur.scrollIntoView({ behavior: 'auto', block: 'center' });
+    if (cur) cur.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, 200);
 }
 
