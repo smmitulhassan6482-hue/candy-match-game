@@ -15,16 +15,50 @@
   .bot-nav { background: linear-gradient(180deg, #ff8fab, #fb6f92); border-top: 3px solid #fff; padding: 6px 4px 10px; display: flex; justify-content: space-around; z-index: 20; }
   .nav-btn { display: flex; flex-direction: column; align-items: center; color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; }
   .nav-box { font-size: 20px; background: rgba(255,255,255,0.28); padding: 4px 10px; border-radius: 12px; margin-bottom: 2px; }
-    #map-screen {
-    background: linear-gradient(180deg, #72efdd 0%, #80ffdb 25%, #b5e48c 55%, #76c893 100%);
+   #map-screen {
+    background: linear-gradient(180deg, #56cfe1 0%, #90e0ef 24%, #caf0f8 36%, #9ef01a 38%, #70e000 70%, #38b000 100%);
     perspective: 750px;
+  }
+  .sky-decor {
+    position: fixed;
+    top: 48px;
+    left: 0;
+    width: 100%;
+    height: 190px;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .sun-glow {
+    position: absolute;
+    top: 18px;
+    right: 32px;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff3b0 30%, #ffd166 70%, transparent 100%);
+    box-shadow: 0 0 35px #ffe169;
+  }
+  .birds-fly {
+    position: absolute;
+    top: 28px;
+    left: -60px;
+    font-size: 20px;
+    letter-spacing: 6px;
+    color: #2b2d42;
+    animation: flyAcross 16s linear infinite;
+  }
+  @keyframes flyAcross {
+    0% { transform: translateX(0) translateY(0); }
+    50% { transform: translateX(240px) translateY(-12px); }
+    100% { transform: translateX(520px) translateY(5px); }
   }
   .map-scroll {
     flex: 1;
     position: relative;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 60px 0 80px;
+    padding: 80px 0 80px;
     display: flex;
     flex-direction: column-reverse;
     align-items: center;
@@ -32,44 +66,54 @@
     transform-style: preserve-3d;
     transform: rotateX(18deg) scale(1.06);
     transform-origin: center bottom;
+    z-index: 2;
   }
   .map-road-svg {
     position: absolute;
-    top: 0;
+    bottom: 0;
     left: 0;
     width: 100%;
+    max-height: none !important;
     pointer-events: none;
     z-index: 1;
   }
-  .scenery-item {
+  .village-prop {
     position: absolute;
-    font-size: 38px;
-    z-index: 2;
+    z-index: 3;
     pointer-events: none;
-    filter: drop-shadow(0 5px 4px rgba(0,0,0,0.25));
+    filter: drop-shadow(0 6px 4px rgba(0,0,0,0.3));
+  }
+  .sway-tree {
+    transform-origin: bottom center;
+    animation: windSway 3.2s ease-in-out infinite;
+  }
+  @keyframes windSway {
+    0%, 100% { transform: rotate(-4deg) skewX(-2deg); }
+    50% { transform: rotate(5deg) skewX(3deg); }
   }
   .lvl-btn {
     width: 58px;
     height: 58px;
     border-radius: 50%;
-    z-index: 5;
-    border: 4px solid #fff;
+    z-index: 6;
+    border: 4px solid #fff8e7;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 900;
     color: #fff;
-    box-shadow: 0 6px 0 rgba(0,0,0,0.28);
+    text-shadow: 0 2px 3px rgba(0,0,0,0.5);
+    box-shadow: 0 7px 0 #7f4f24, 0 10px 15px rgba(0,0,0,0.35);
     cursor: pointer;
     position: relative;
   }
-  .lvl-btn.gold { background: radial-gradient(circle, #ffd166, #f77f00); }
-  .lvl-btn.current { background: radial-gradient(circle, #ff758f, #d90429); transform: scale(1.18); }
-  .lvl-btn.locked { background: #ff8fab; opacity: 0.92; }
-  .crown-top { position: absolute; top: -18px; font-size: 18px; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3)); }
-  .shop-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .lvl-btn.gold { background: radial-gradient(circle at 35% 30%, #ffe169, #f77f00); }
+  .lvl-btn.current { background: radial-gradient(circle at 35% 30%, #ff758f, #d90429); transform: scale(1.18); }
+  .lvl-btn.locked { background: radial-gradient(circle at 35% 30%, #ddb892, #9c6644); }
+  .crown-top { position: absolute; top: -18px; font-size: 18px; }
+ .shop-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
   .shop-card { background: #fff8f0; border: 3px solid #f77f00; border-radius: 20px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; }
   .ad-btn { background: linear-gradient(180deg, #70e000, #38b000); color: #fff; border: 2px solid #fff; border-radius: 20px; padding: 7px 14px; font-size: 13px; font-weight: 900; cursor: pointer; }
   #game-screen { background: linear-gradient(180deg, #74c69d, #52b788 45%, #40916c); }
@@ -249,43 +293,64 @@ function blastFX(cell, emoji) {
   }
 }
 
- function buildMap() {
+function buildMap() {
+  const mapScreen = document.getElementById('map-screen');
+  if (!document.getElementById('sky-layer')) {
+    const sky = document.createElement('div');
+    sky.id = 'sky-layer';
+    sky.className = 'sky-decor';
+    sky.innerHTML = `
+      <div class="sun-glow"></div>
+      <div class="birds-fly">🕊️ 🦅 🕊️</div>
+      <svg viewBox="0 0 430 120" style="position:absolute;bottom:0;width:100%;height:110px;">
+        <path d="M0,110 L0,65 Q70,25 145,60 Q225,20 310,58 Q375,30 430,55 L430,110 Z" fill="#8e9aaf" opacity="0.65"/>
+        <path d="M0,110 L0,80 Q95,45 190,78 Q290,42 430,75 L430,110 Z" fill="#52b788"/>
+      </svg>
+    `;
+    mapScreen.insertBefore(sky, mapScreen.children[1]);
+  }
+
   const box = document.getElementById('map-container');
   const stepH = 92;
-  const totalH = MAX_LEVELS * stepH + 140;
+  const padBot = 80;
+  const totalH = MAX_LEVELS * stepH + 220;
+
   let pathD = `M 215 ${totalH}`;
   for (let i = 1; i <= MAX_LEVELS; i++) {
-    pathD += ` L ${215 + Math.sin(i * 0.85) * 65} ${totalH - i * stepH}`;
+    const cx = 215 + Math.sin(i * 0.85) * 65;
+    const cy = totalH - (padBot + (i - 1) * stepH + 29);
+    pathD += ` L ${cx} ${cy}`;
   }
 
   box.innerHTML = `
     <svg class="map-road-svg" viewBox="0 0 430 ${totalH}" style="height:${totalH}px;">
-      <path d="${pathD}" fill="none" stroke="#80ed99" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
-      <path d="${pathD}" fill="none" stroke="#ff758f" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="${pathD}" fill="none" stroke="#ffffff" stroke-width="16" stroke-dasharray="14,14" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${pathD}" fill="none" stroke="#386641" stroke-width="86" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+      <path d="${pathD}" fill="none" stroke="#9c6644" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${pathD}" fill="none" stroke="#e6ccb2" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${pathD}" fill="none" stroke="#ddb892" stroke-width="22" stroke-dasharray="18,16" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
   `;
 
-  const lProps = ['🏡', '🌳', '🍭', '🌲', '🏠', '🧁', '🌴', '🍧'];
-  const rProps = ['🌲', '🏰', '🌳', '🍩', '🏡', '🍦', '🌴', '🎪'];
-
   for (let i = 1; i <= MAX_LEVELS; i++) {
+    const offset = Math.sin(i * 0.85) * 65;
+    const yPos = padBot + (i - 1) * stepH;
+
     const l = document.createElement('div');
-    l.className = 'scenery-item';
-    l.innerText = lProps[i % 8];
-    l.style.bottom = (i * stepH - 20) + 'px';
-    l.style.left = (18 + (i % 3) * 14) + 'px';
+    l.className = i % 2 === 0 ? 'village-prop sway-tree' : 'village-prop';
+    l.style.bottom = yPos + 'px';
+    l.style.left = (10 + (i % 2) * 14) + 'px';
+    l.innerHTML = i % 3 === 0 ? '<span style="font-size:52px;">🌴</span>' : (i % 2 === 0 ? '<span style="font-size:46px;">🌳</span><span style="font-size:24px;">🌿</span>' : '<span style="font-size:44px;">🛖</span>');
     box.appendChild(l);
 
     const r = document.createElement('div');
-    r.className = 'scenery-item';
-    r.innerText = rProps[i % 8];
-    r.style.bottom = (i * stepH + 10) + 'px';
-    r.style.right = (18 + ((i + 1) % 3) * 14) + 'px';
+    r.className = i % 2 !== 0 ? 'village-prop sway-tree' : 'village-prop';
+    r.style.bottom = (yPos + 14) + 'px';
+    r.style.right = (10 + ((i + 1) % 2) * 14) + 'px';
+    r.innerHTML = i % 3 === 1 ? '<span style="font-size:44px;">🛖</span><span style="font-size:22px;">🌱</span>' : '<span style="font-size:48px;">🌳</span>';
     box.appendChild(r);
 
     const btn = document.createElement('div');
-    btn.style.transform = `translateX(${Math.sin(i * 0.85) * 65}px)`;
+    btn.style.transform = `translateX(${offset}px)`;
     btn.className = i < unlockedLvl ? 'lvl-btn gold' : (i === unlockedLvl ? 'lvl-btn current' : 'lvl-btn locked');
     if (i === unlockedLvl) btn.id = 'cur-lvl-btn';
     btn.innerHTML = i < unlockedLvl ? `<span class="crown-top">👑</span>${i}` : (i === unlockedLvl ? `<span class="crown-top">🐵</span>${i}` : `${i}`);
@@ -295,10 +360,10 @@ function blastFX(cell, emoji) {
 
   setTimeout(() => {
     const cur = document.getElementById('cur-lvl-btn');
-    if (cur) cur.scrollIntoView({ behavior: 'auto', block: 'end' });
+    if (cur) cur.scrollIntoView({ behavior: 'auto', block: 'center' });
   }, 200);
 }
-
+ 
  function goScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
 function openPop(id) { document.getElementById(id).style.display = 'flex'; }
 function closePop(id) { document.getElementById(id).style.display = 'none'; }
