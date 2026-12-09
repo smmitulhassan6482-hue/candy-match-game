@@ -102,20 +102,90 @@ let selLvl = unlockedLvl, gold = 0, activeTypes = 6, grid = [], moves = 25, fros
 const ROWS = 8, COLS = 8, boardEl = document.getElementById('board');
 let audioCtx = null;
 
+const FRUIT_COLORS = [
+  '#9b5de5', // 0: আঙুর (Purple)
+  '#ff0a54', // 1: আপেল (Red)
+  '#ff4d6d', // 2: তরমুজ (Pink-Red)
+  '#ff9e00', // 3: আম (Mango Orange)
+  '#80ed99', // 4: নাশপাতি (Light Green)
+  '#d90429', // 5: চেরি (Dark Red)
+  '#ffd166', // 6: আনারস (Pineapple Yellow)
+  '#ff2a6d', // 7: স্ট্রবেরি (Berry Red)
+  '#ffe169'  // 8: কলা (Banana Yellow)
+];
+
 function playBlast(combo = 1) {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(280 + combo * 60, now);
-    osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
-    osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
-    gain.gain.setValueAtTime(0.6, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(now); osc.stop(now + 0.25);
+    const now = audioCtx.currentTime;
+
+    // 1. দেয়ালে ফল ছুড়ে মারার মতো রসের ছিটকে পড়ার শব্দ (Juicy Splat Noise)
+    const bufSize = audioCtx.sampleRate * 0.22;
+    const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.05));
+    }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(950 + combo * 150, now);
+    filter.Q.value = 1.8;
+
+    const nGain = audioCtx.createGain();
+    nGain.gain.setValueAtTime(0.85, now);
+    nGain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(audioCtx.destination);
+    noise.start(now);
+
+    // 2. নরম ফলের থপথপে আওয়াজ (Squish Thud)
+    const osc = audioCtx.createOscillator();
+    const oGain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(65, now + 0.16);
+    oGain.gain.setValueAtTime(0.6, now);
+    oGain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+    osc.connect(oGain);
+    oGain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.16);
   } catch (e) {}
+}
+
+function blastFX(cell, fruitIdx) {
+  const color = FRUIT_COLORS[fruitIdx] || '#ff0a54';
+  cell.style.position = 'relative';
+  cell.style.overflow = 'visible';
+  cell.style.zIndex = '60';
+
+  // বোর্ডে ফলের রঙের ছোপ (Juice Stain)
+  const stain = document.createElement('div');
+  stain.style.cssText = `position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle, ${color} 20%, transparent 72%);pointer-events:none;opacity:0.9;transition:all 0.45s ease-out;transform:scale(0.6);`;
+  cell.appendChild(stain);
+  requestAnimationFrame(() => { stain.style.transform = 'scale(1.9)'; stain.style.opacity = '0'; });
+  setTimeout(() => stain.remove(), 460);
+
+  // চারপাশে ছড়িয়ে ছিটিয়ে পড়া রসের ফোঁটা (12 Scattered Juice Drops)
+  for (let i = 0; i < 12; i++) {
+    const drop = document.createElement('div');
+    const size = 5 + Math.random() * 8;
+    drop.style.cssText = `position:absolute;width:${size}px;height:${size}px;border-radius:50%;background:${color};box-shadow:0 0 6px ${color};pointer-events:none;transition:all 0.42s cubic-bezier(0.1, 0.8, 0.2, 1);transform:translate(0,0) scale(1);opacity:1;`;
+    cell.appendChild(drop);
+    const angle = (Math.PI * 2 * i) / 12 + (Math.random() * 0.4);
+    const dist = 28 + Math.random() * 34;
+    requestAnimationFrame(() => {
+      drop.style.transform = `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px) scale(0.15)`;
+      drop.style.opacity = '0';
+    });
+    setTimeout(() => drop.remove(), 430);
+  }
 }
 
 function blastFX(cell, emoji) {
@@ -236,21 +306,54 @@ function findM() {
   return Array.from(s).map(x => { const [r, c] = x.split(',').map(Number); return {r, c}; });
 }
 async function runM(m, combo = 1) {
-  playBlast(combo); const cells = boardEl.children;
+  playBlast(combo);
+  const cells = boardEl.children;
   m.forEach(({r, c}) => {
-    const cell = cells[r * COLS + c], fruit = FRUITS[grid[r][c]] || '💥';
-    if (cell) { blastFX(cell, fruit); cell.firstChild.style.transform = 'scale(1.5)'; cell.firstChild.style.opacity = '0'; }
+    const cell = cells[r * COLS + c];
+    const fIdx = grid[r][c];
+    if (cell) {
+      blastFX(cell, fIdx);
+      cell.firstChild.style.transform = 'scale(1.5)';
+      cell.firstChild.style.opacity = '0';
+    }
     grid[r][c] = -1;
-    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => { const nr = r + dr, nc = c + dc; if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] === 99) { grid[nr][nc] = -1; frostLeft--; } });
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] === 99) {
+        grid[nr][nc] = -1;
+        frostLeft--;
+      }
+    });
   });
-  updUI(); await wait(320);
+  updUI();
+  await wait(320);
+
+  // ফাঁকা ঘরগুলো ওপর থেকে নতুন ফল দিয়ে ভরে ফেলা
   for (let c = 0; c < COLS; c++) {
-    let emp = 0;
-    for (let r = ROWS - 1; r >= 0; r--) { if (grid[r][c] === -2 || grid[r][c] === 99) { emp = 0; continue; } if (grid[r][c] === -1) emp++; else if (emp > 0) { grid[r + emp][c] = grid[r][c]; grid[r][c] = -1; } }
-    for (let r = 0; r < ROWS; r++) if (grid[r][c] === -1) grid[r][c] = Math.floor(Math.random() * activeTypes);
+    let writeRow = ROWS - 1;
+    for (let r = ROWS - 1; r >= 0; r--) {
+      if (grid[r][c] === -2 || grid[r][c] === 99) continue;
+      while (writeRow >= 0 && (grid[writeRow][c] === -2 || grid[writeRow][c] === 99)) {
+        writeRow--;
+      }
+      if (grid[r][c] >= 0 && grid[r][c] < activeTypes) {
+        const val = grid[r][c];
+        grid[r][c] = -1;
+        grid[writeRow][c] = val;
+        writeRow--;
+      }
+    }
+    for (let r = 0; r < ROWS; r++) {
+      if (grid[r][c] === -1) {
+        grid[r][c] = Math.floor(Math.random() * activeTypes);
+      }
+    }
   }
-  drawBoard(); await wait(200);
-  const nxt = findM(); if (nxt.length) await runM(nxt, combo + 1);
+
+  drawBoard();
+  await wait(220);
+  const nxt = findM();
+  if (nxt.length) await runM(nxt, combo + 1);
 }
 function updUI() {
   document.getElementById('moves').innerText = moves;
