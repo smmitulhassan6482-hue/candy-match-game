@@ -273,6 +273,7 @@ function initGame() {
 
       const candy = document.createElement('div');
       candy.className = 'candy c' + type;
+     candy.innerText = ['🍬', '🍫', '🍭', '🍩', '🧁', '🍓'][type];
       cell.appendChild(candy);
 
       cell.addEventListener('touchstart', handleTouchStart, {passive: false});
