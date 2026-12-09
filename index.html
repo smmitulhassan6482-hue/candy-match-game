@@ -297,6 +297,7 @@ function renderBoard() {
       }
       const candy = cell.firstChild;
       candy.className = 'candy c' + grid[r][c];
+     candy.innerText = ['🍬', '🍫', '🍭', '🍩', '🧁', '🍓'][type];
     }
   }
 }
