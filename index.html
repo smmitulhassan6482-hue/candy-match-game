@@ -386,23 +386,55 @@ function nextLevelUnlock() {
   goScreen('map-screen');
 }
 
-function initGame() {
+function initGame(){
   boardEl.innerHTML = ''; grid = []; frostLeft = 0;
+  const pattern = selLvl % 6; // প্রতি লেভেলে ৬ রকমের ভিন্ন বোর্ড প্যাটার্ন
+
   for (let r = 0; r < ROWS; r++) {
     grid[r] = [];
     for (let c = 0; c < COLS; c++) {
-      // Custom board cutout like video (0:09)
-      if ((r < 2 && c > 4) || (r === 2 && c > 6)) {
+      let cellType = 'candy';
+
+      // লেভেল অনুযায়ী আলাদা শেপ ও প্যাটার্ন
+      if (pattern === 1) {
+        // প্যাটার্ন ১: ডানদিকে কাটআউট ও নিচে ফ্রস্টিং
+        if ((r < 2 && c > 4) || (r === 2 && c > 6)) cellType = 'void';
+        else if (r >= 4 && c >= 3) cellType = 'frost';
+      } else if (pattern === 2) {
+        // প্যাটার্ন ২: ডায়মন্ড (হীরক) আকৃতির বোর্ড ও মাঝখানে ব্লকার
+        if (Math.abs(r - 3.5) + Math.abs(c - 3.5) > 5.5) cellType = 'void';
+        else if (r >= 3 && r <= 4 && c >= 2 && c <= 5) cellType = 'frost';
+      } else if (pattern === 3) {
+        // প্যাটার্ন ৩: চার কোণায় কাটআউট ও মাঝখানে প্লাস (+) ব্লকার
+        if ((r < 2 || r > 5) && (c < 2 || c > 5)) cellType = 'void';
+        else if (r === 3 || r === 4 || c === 3 || c === 4) {
+          if (r >= 2 && r <= 5 && c >= 2 && c <= 5) cellType = 'frost';
+        }
+      } else if (pattern === 4) {
+        // প্যাটার্ন ৪: চেকারবোর্ড স্টাইলে ছড়ানো ফ্রস্টিং ব্লকার
+        if (r >= 2 && r <= 6 && (r + c) % 2 === 0) cellType = 'frost';
+      } else if (pattern === 5) {
+        // প্যাটার্ন ৫: দুই পাশে কাটআউট ও নিচের ৩ সারিতে ফ্রস্টিং
+        if ((c === 0 || c === 7) && (r < 2 || r > 5)) cellType = 'void';
+        else if (r >= 5) cellType = 'frost';
+      } else {
+        // প্যাটার্ন ০: ফুল বোর্ড ও চারপাশে বর্ডার ফ্রস্টিং
+        if ((r === 1 || r === 6) && c >= 1 && c <= 6) cellType = 'frost';
+      }
+
+      if (cellType === 'void') {
         grid[r][c] = -2;
-      } else if (r >= 4 && c >= 3) {
-        grid[r][c] = 9; // White Cream Frosting
+      } else if (cellType === 'frost') {
+        grid[r][c] = 9;
         frostLeft++;
       } else {
         let t;
         do { t = Math.floor(Math.random() * TYPES); }
-        while ((c >= 2 && grid[r][c-1] === t && grid[r][c-2] === t) || (r >= 2 && grid[r-1][c] === t && grid[r-2][c] === t));
+        while ((c >= 2 && grid[r][c-1] === t && grid[r][c-2] === t) ||
+               (r >= 2 && grid[r-1][c] === t && grid[r-2][c] === t));
         grid[r][c] = t;
       }
+
       const cell = document.createElement('div');
       cell.className = grid[r][c] === -2 ? 'cell void' : 'cell';
       cell.dataset.r = r; cell.dataset.c = c;
@@ -415,7 +447,8 @@ function initGame() {
     }
   }
   drawBoard(); updUI();
-}
+    }
+ }
 function shuffleBoard() {
   if (busy) return; beep(700);
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
