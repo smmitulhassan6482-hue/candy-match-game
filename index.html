@@ -5,34 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Fruit Crush BD</title>
 <style>
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; margin: 0; padding: 0; font-family: 'Arial Rounded MT Bold', sans-serif; }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; margin: 0; padding: 0; font-family: sans-serif; }
   body { height: 100vh; width: 100vw; overflow: hidden; background: #2d6a4f; display: flex; justify-content: center; }
-  .app { width: 100%; max-width: 430px; height: 100vh; position: relative; overflow: hidden; box-shadow: 0 0 25px rgba(0,0,0,0.4); }
+  .app { width: 100%; max-width: 430px; height: 100vh; position: relative; overflow: hidden; }
   .screen { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: space-between; }
   .screen.active { display: flex; }
-
   .top-bar { background: linear-gradient(180deg, #ffccd5, #ff8fab); border-bottom: 3px solid #fff; border-radius: 0 0 22px 22px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; z-index: 20; }
   .top-pill { background: #fff0f3; border: 2px solid #fb6f92; border-radius: 20px; padding: 4px 11px; font-size: 13px; font-weight: 900; color: #800f2f; cursor: pointer; }
   .bot-nav { background: linear-gradient(180deg, #ff8fab, #fb6f92); border-top: 3px solid #fff; padding: 6px 4px 10px; display: flex; justify-content: space-around; z-index: 20; }
   .nav-btn { display: flex; flex-direction: column; align-items: center; color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; }
   .nav-box { font-size: 20px; background: rgba(255,255,255,0.28); padding: 4px 10px; border-radius: 12px; margin-bottom: 2px; }
-
-  /* 200-LEVEL FRUIT MAP */
   #map-screen { background: linear-gradient(180deg, #95d5b2, #b7e4c7 55%, #d8f3dc); }
   .map-scroll { flex: 1; position: relative; overflow-y: auto; padding: 40px 0 60px; display: flex; flex-direction: column-reverse; align-items: center; gap: 26px; }
   .map-line { position: fixed; width: 16px; top: 55px; bottom: 60px; background: repeating-linear-gradient(180deg, #ff0a54 0 14px, #fff 14px 28px); border-radius: 10px; pointer-events: none; }
   .lvl-btn { width: 58px; height: 58px; border-radius: 50%; z-index: 5; border: 4px solid #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; color: #fff; box-shadow: 0 5px 0 rgba(0,0,0,0.25); cursor: pointer; position: relative; }
   .lvl-btn.gold { background: radial-gradient(circle, #ffd166, #f77f00); }
   .lvl-btn.current { background: radial-gradient(circle, #ff758f, #d90429); transform: scale(1.15); }
-  .lvl-btn.locked { background: #8d99ae; }
-
-  /* SHOP WITH ADS */
-  #shop-screen { background: linear-gradient(180deg, #ffd166, #f77f00); }
+  .lvl-btn.locked { background: #8d99ae; }  #shop-screen { background: linear-gradient(180deg, #ffd166, #f77f00); }
   .shop-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
   .shop-card { background: #fff8f0; border: 3px solid #f77f00; border-radius: 20px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; }
   .ad-btn { background: linear-gradient(180deg, #70e000, #38b000); color: #fff; border: 2px solid #fff; border-radius: 20px; padding: 7px 14px; font-size: 13px; font-weight: 900; cursor: pointer; }
-
-  /* FRUIT GAMEPLAY BOARD */
   #game-screen { background: linear-gradient(180deg, #74c69d, #52b788 45%, #40916c); }
   .hud { background: linear-gradient(180deg, #ffd6e0, #ffacc5); border-bottom: 4px solid #e07a9a; border-radius: 0 0 26px 26px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
   .board-wrap { background: rgba(27, 67, 50, 0.72); padding: 7px; border-radius: 18px; border: 4px solid rgba(255,255,255,0.55); align-self: center; }
@@ -40,61 +32,23 @@
   .cell { background: rgba(255, 255, 255, 0.22); border-radius: 10px; display: flex; align-items: center; justify-content: center; transition: transform 0.15s; }
   .cell.void { background: transparent !important; pointer-events: none; }
   .cell.selected { background: rgba(255, 255, 255, 0.75); transform: scale(1.1); box-shadow: 0 0 12px #fff; }
-     .fruit-icon {
-    width: 88%;
-    height: 88%;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.85), rgba(255,255,255,0.18) 55%, rgba(0,0,0,0.22));
-    box-shadow: 0 5px 8px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.9);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 34px;
-    line-height: 1;
-    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.4));
-    transition: transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  }
-  .burst {
-    animation: fruitBurst 0.32s ease-out forwards;
-  }
-  @keyframes fruitBurst {
-    0% { transform: scale(1); opacity: 1; }
-    45% { transform: scale(1.65) rotate(12deg); opacity: 0.95; filter: brightness(1.5); }
-    100% { transform: scale(0.1) rotate(-15deg); opacity: 0; }
-  }
-  .splash-drop {
-    position: absolute;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #ffe169;
-    box-shadow: 0 0 6px #ff0a54;
-    pointer-events: none;
-    animation: dropFly 0.38s ease-out forwards;
-  }
-  @keyframes dropFly {
-    0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
-    100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
-  }
-
-  .frosting { width: 92%; height: 92%; border-radius: 10px; background: radial-gradient(circle, #fffdf9 35%, #f3d5b5 85%); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+  .fruit-icon { width: 88%; height: 88%; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.85), rgba(255,255,255,0.18) 55%, rgba(0,0,0,0.22)); box-shadow: 0 5px 8px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; font-size: 34px; line-height: 1; transition: transform 0.2s, opacity 0.2s; }
+  .frosting { width: 92%; height: 92%; border-radius: 10px; background: radial-gradient(circle, #fffdf9 35%, #f3d5b5 85%); display: flex; align-items: center; justify-content: center; font-size: 22px; }
   .game-bot { width: 94%; align-self: center; background: linear-gradient(180deg, #ffe5ec, #ffc2d1); border: 4px solid #fff; border-radius: 35px; padding: 7px 10px; margin-bottom: 10px; display: flex; justify-content: space-around; }
   .b-circle { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle, #bde0fe, #4ea8de); border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; }
-
   .overlay { position: fixed; inset: 0; background: rgba(20, 25, 60, 0.78); display: none; align-items: center; justify-content: center; z-index: 400; padding: 18px; }
   .candy-card { width: 100%; max-width: 330px; border-radius: 28px; padding: 10px; background: repeating-linear-gradient(45deg, #ff758f 0 12px, #ffccd5 12px 24px); position: relative; }
   .candy-card-inner { background: #ffe5ec; border-radius: 20px; padding: 20px 16px; text-align: center; }
   .x-btn { position: absolute; top: -10px; right: -8px; width: 36px; height: 36px; border-radius: 50%; background: #e63946; border: 3px solid #fff; color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  .pink-btn { padding: 11px 36px; font-size: 22px; font-weight: 900; font-style: italic; color: #fff; background: linear-gradient(180deg, #ff758f, #ff0a54); border: 3px solid #fff; border-radius: 50px; cursor: pointer; }
+  .pink-btn { padding: 11px 36px; font-size: 22px; font-weight: 900; color: #fff; background: linear-gradient(180deg, #ff758f, #ff0a54); border: 3px solid #fff; border-radius: 50px; cursor: pointer; }
 </style>
 </head>
 <body>
 <div class="app">
-  <!-- MAP SCREEN -->
   <div id="map-screen" class="screen active">
     <div class="top-bar">
       <div class="top-pill" onclick="openPop('lives-pop')">❤️ 5 Full</div>
-      <div style="font-size:22px;background:#fff3b0;border:2px solid #fff;border-radius:10px;padding:2px 8px;font-weight:900;color:#d90429;">Fruit Crush BD</div>
+      <div style="font-size:20px;background:#fff3b0;border:2px solid #fff;border-radius:10px;padding:2px 8px;font-weight:900;color:#d90429;">Fruit Crush BD</div>
       <div class="top-pill" onclick="goScreen('shop-screen')">🧈 <span class="g-val">0</span></div>
     </div>
     <div class="map-scroll" id="map-container"></div>
@@ -105,13 +59,11 @@
     </div>
   </div>
 
-  <!-- SHOP SCREEN -->
   <div id="shop-screen" class="screen">
     <div class="top-bar"><div class="top-pill">❤️ 5 Full</div><div class="top-pill">🧈 <span class="g-val">0</span></div></div>
     <div class="shop-scroll">
       <div class="shop-card"><div><h4 style="color:#d90429;">Weekly Fruit Deal</h4><small>🧈 10 Gold</small></div><button class="ad-btn" onclick="watchAd(10)">📺 Watch Ad</button></div>
       <div class="shop-card"><div><h4 style="color:#d90429;">Mango Bundle</h4><small>🧈 50 + 🥭 x2</small></div><button class="ad-btn" onclick="watchAd(50)">📺 Watch Ad</button></div>
-      <div class="shop-card"><div><h4 style="color:#d90429;">Strawberry Bundle</h4><small>🧈 100 + ❤️ 1h</small></div><button class="ad-btn" onclick="watchAd(100)">📺 Watch Ad</button></div>
       <div class="shop-card"><div><h4 style="color:#d90429;">Royal Fruit Bundle</h4><small>🧈 650 + ❤️ 18h</small></div><button class="ad-btn" onclick="watchAd(650)">📺 Watch Ad</button></div>
     </div>
     <div class="bot-nav">
@@ -120,21 +72,12 @@
     </div>
   </div>
 
-  <!-- GAMEPLAY SCREEN -->
   <div id="game-screen" class="screen">
     <div class="hud">
-      <div style="text-align:center;">
-        <div style="font-size:13px;font-weight:900;color:#d90429;">❤️ 5</div>
-        <div style="font-size:32px;font-weight:900;color:#fff;text-shadow:0 3px 0 #c9184a;" id="moves">25</div>
-      </div>
+      <div style="text-align:center;"><div style="font-size:13px;font-weight:900;color:#d90429;">❤️ 5</div><div style="font-size:32px;font-weight:900;color:#fff;text-shadow:0 3px 0 #c9184a;" id="moves">25</div></div>
       <div style="flex:1;margin:0 12px;display:flex;flex-direction:column;align-items:center;">
-        <div style="width:100%;height:12px;background:#9e2a4b;border-radius:10px;border:2px solid #fff;margin-bottom:8px;overflow:hidden;">
-          <div id="progress" style="height:100%;width:0%;background:linear-gradient(90deg,#ffbe0b,#fb5607);"></div>
-        </div>
-        <div style="background:#fff8f0;border:3px solid #f4a261;border-radius:14px;padding:4px 18px;display:flex;align-items:center;gap:8px;">
-          <span style="font-size:20px;">🧊</span>
-          <div style="font-size:20px;font-weight:900;color:#800f2f;" id="target">15</div>
-        </div>
+        <div style="width:100%;height:12px;background:#9e2a4b;border-radius:10px;border:2px solid #fff;margin-bottom:8px;overflow:hidden;"><div id="progress" style="height:100%;width:0%;background:linear-gradient(90deg,#ffbe0b,#fb5607);"></div></div>
+        <div style="background:#fff8f0;border:3px solid #f4a261;border-radius:14px;padding:4px 18px;display:flex;align-items:center;gap:8px;"><span style="font-size:20px;">🧊</span><div style="font-size:20px;font-weight:900;color:#800f2f;" id="target">15</div></div>
       </div>
       <div style="width:50px;height:50px;border-radius:50%;background:#fff3b0;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:28px;">🍍</div>
     </div>
@@ -147,100 +90,48 @@
   </div>
 </div>
 
-<!-- POPUPS -->
-<div class="overlay" id="level-pop">
-  <div class="candy-card"><div class="x-btn" onclick="closePop('level-pop')">✕</div>
-    <div class="candy-card-inner">
-      <h2 style="color:#e63946;font-size:28px;margin-bottom:8px;" id="pop-lvl">Level 1</h2>
-      <div style="font-size:30px;margin-bottom:14px;">🍇🍎🍉🥭🍐🍒🍍🍓🍌</div>
-      <button class="pink-btn" onclick="startLevel()">Play!</button>
-    </div>
-  </div>
-</div>
-
-<div class="overlay" id="win-pop">
-  <div class="candy-card" style="background:linear-gradient(180deg,#7209b7,#4361ee);">
-    <div class="candy-card-inner" style="background:transparent;color:#fff;">
-      <h2 style="font-size:30px;color:#ffe169;" id="win-head">Level Completed!</h2>
-      <div style="font-size:50px;margin:10px 0;">👑<br>⭐⭐⭐</div>
-      <div style="font-size:66px;margin:8px 0;">🥭🍓🍍🎉</div>
-      <button class="pink-btn" onclick="nextLevelUnlock()">Continue</button>
-    </div>
-  </div>
-</div>
-
-<div class="overlay" id="lives-pop">
-  <div class="candy-card"><div class="x-btn" onclick="closePop('lives-pop')">✕</div>
-    <div class="candy-card-inner">
-      <h2 style="color:#0077b6;margin-bottom:8px;">Refill Lives</h2>
-      <div style="font-size:32px;margin:8px 0;">♾️ ❤️ 6h</div>
-      <button class="ad-btn" style="margin:8px auto;" onclick="watchAd(0)">📺 Watch Video Ad</button>
-    </div>
-  </div>
-</div>
-
-<div class="overlay" id="ad-modal">
-  <div class="candy-card" style="background:#38b000;"><div class="candy-card-inner">
-    <h2 style="color:#007200;margin-bottom:8px;">📺 AdMob Video</h2>
-    <p style="color:#333;font-weight:800;margin-bottom:14px;">Rewarded Ad Completed!</p>
-    <button class="ad-btn" style="margin:0 auto;" onclick="closePop('ad-modal')">Claim Reward ✓</button>
-  </div></div>
-</div>
-<script>
+<div class="overlay" id="level-pop"><div class="candy-card"><div class="x-btn" onclick="closePop('level-pop')">✕</div><div class="candy-card-inner"><h2 style="color:#e63946;font-size:28px;margin-bottom:8px;" id="pop-lvl">Level 1</h2><div style="font-size:28px;margin-bottom:14px;">🍇🍎🍉🥭🍐🍒🍍🍓🍌</div><button class="pink-btn" onclick="startLevel()">Play!</button></div></div></div>
+<div class="overlay" id="win-pop"><div class="candy-card" style="background:linear-gradient(180deg,#7209b7,#4361ee);"><div class="candy-card-inner" style="background:transparent;color:#fff;"><h2 style="font-size:30px;color:#ffe169;" id="win-head">Level Completed!</h2><div style="font-size:50px;margin:10px 0;">👑<br>⭐⭐⭐</div><div style="font-size:66px;margin:8px 0;">🥭🍓🍍🎉</div><button class="pink-btn" onclick="nextLevelUnlock()">Continue</button></div></div></div>
+<div class="overlay" id="lives-pop"><div class="candy-card"><div class="x-btn" onclick="closePop('lives-pop')">✕</div><div class="candy-card-inner"><h2 style="color:#0077b6;margin-bottom:8px;">Refill Lives</h2><div style="font-size:32px;margin:8px 0;">♾️ ❤️ 6h</div><button class="ad-btn" style="margin:8px auto;" onclick="watchAd(0)">📺 Watch Video Ad</button></div></div></div>
+<div class="overlay" id="ad-modal"><div class="candy-card" style="background:#38b000;"><div class="candy-card-inner"><h2 style="color:#007200;margin-bottom:8px;">📺 AdMob Video</h2><p style="color:#333;font-weight:800;margin-bottom:14px;">Rewarded Ad Completed!</p><button class="ad-btn" style="margin:0 auto;" onclick="closePop('ad-modal')">Claim Reward ✓</button></div></div></div>
 <script>
 const FRUITS = ['🍇', '🍎', '🍉', '🥭', '🍐', '🍒', '🍍', '🍓', '🍌'];
 const MAX_LEVELS = 200;
 let unlockedLvl = parseInt(localStorage.getItem('fruit_lvl') || '1');
-let selLvl = unlockedLvl, gold = 0;
-const ROWS = 8, COLS = 8;
-let activeTypes = 6, grid = [], moves = 25, frostLeft = 10, totalFrost = 10, sel = null, busy = false, sx = 0, sy = 0, tCell = null;
-const boardEl = document.getElementById('board');
+let selLvl = unlockedLvl, gold = 0, activeTypes = 6, grid = [], moves = 25, frostLeft = 10, totalFrost = 10, sel = null, busy = false, sx = 0, sy = 0, tCell = null;
+const ROWS = 8, COLS = 8, boardEl = document.getElementById('board');
 let audioCtx = null;
 
-function playBlastSound(combo = 1) {
+function playBlast(combo = 1) {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+    const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(280 + combo * 60, now);
     osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
     osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
     gain.gain.setValueAtTime(0.6, now);
     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.25);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.25);
   } catch (e) {}
 }
 
-function triggerBlastVisual(cell, fruitEmoji) {
-  cell.style.position = 'relative';
-  cell.style.overflow = 'visible';
-  cell.style.zIndex = '50';
-  const ring = document.createElement('div');
-  ring.style.cssText = 'position:absolute;inset:-8px;border-radius:50%;border:4px solid #ffe169;box-shadow:0 0 18px #ff0a54;pointer-events:none;transition:all 0.32s ease-out;transform:scale(0.5);opacity:1;';
-  cell.appendChild(ring);
-  requestAnimationFrame(() => { ring.style.transform = 'scale(1.8)'; ring.style.opacity = '0'; });
-  setTimeout(() => ring.remove(), 340);
-
-  const particles = ['💥', '✨', '💧', '🌟', fruitEmoji];
+function blastFX(cell, emoji) {
+  cell.style.position = 'relative'; cell.style.overflow = 'visible'; cell.style.zIndex = '50';
+  const items = ['💥', '✨', '💧', '🌟', emoji];
   for (let i = 0; i < 6; i++) {
     const p = document.createElement('div');
-    p.innerText = particles[i % particles.length];
-    p.style.cssText = 'position:absolute;font-size:16px;pointer-events:none;transition:all 0.35s ease-out;transform:translate(0,0) scale(1);opacity:1;';
+    p.innerText = items[i % items.length];
+    p.style.cssText = 'position:absolute;font-size:18px;pointer-events:none;transition:all 0.35s ease-out;transform:translate(0,0) scale(1);opacity:1;';
     cell.appendChild(p);
-    const angle = (Math.PI * 2 * i) / 6;
-    requestAnimationFrame(() => {
-      p.style.transform = `translate(${Math.cos(angle)*34}px, ${Math.sin(angle)*34}px) scale(0.2)`;
-      p.style.opacity = '0';
-    });
+    const a = (Math.PI * 2 * i) / 6;
+    requestAnimationFrame(() => { p.style.transform = `translate(${Math.cos(a)*34}px, ${Math.sin(a)*34}px) scale(0.2)`; p.style.opacity = '0'; });
     setTimeout(() => p.remove(), 360);
   }
 }
+
 function buildMap() {
   const box = document.getElementById('map-container');
   box.innerHTML = '<div class="map-line"></div>';
@@ -254,28 +145,13 @@ function buildMap() {
   }
 }
 
-function goScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
+function goScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
 function openPop(id) { document.getElementById(id).style.display = 'flex'; }
 function closePop(id) { document.getElementById(id).style.display = 'none'; }
 function watchAd(amt) { if (amt > 0) { gold += amt; document.querySelectorAll('.g-val').forEach(e => e.innerText = gold); } openPop('ad-modal'); }
 function askLevel(l) { selLvl = l; document.getElementById('pop-lvl').innerText = 'Level ' + l; openPop('level-pop'); }
-function startLevel() {
-  playBlastSound(2);
-  closePop('level-pop');
-  moves = 26;
-  activeTypes = selLvl <= 2 ? 6 : (selLvl <= 5 ? 7 : 9);
-  goScreen('game-screen');
-  initGame();
-}
-function nextLevelUnlock() {
-  closePop('win-pop');
-  if (selLvl === unlockedLvl && unlockedLvl < MAX_LEVELS) { unlockedLvl++; localStorage.setItem('fruit_lvl', unlockedLvl); }
-  buildMap(); goScreen('map-screen');
-}
-
+function startLevel() { playBlast(2); closePop('level-pop'); moves = 26; activeTypes = selLvl <= 2 ? 6 : (selLvl <= 5 ? 7 : 9); goScreen('game-screen'); initGame(); }
+function nextLevelUnlock() { closePop('win-pop'); if (selLvl === unlockedLvl && unlockedLvl < MAX_LEVELS) { unlockedLvl++; localStorage.setItem('fruit_lvl', unlockedLvl); } buildMap(); goScreen('map-screen'); }
 function initGame() {
   boardEl.innerHTML = ''; grid = []; frostLeft = 0;
   const pat = selLvl % 5;
@@ -310,28 +186,23 @@ function initGame() {
       boardEl.appendChild(cell);
     }
   }
-  totalFrost = Math.max(1, frostLeft);
-  drawBoard(); updUI();
+  totalFrost = Math.max(1, frostLeft); drawBoard(); updUI();
 }
+
 function shuffleBoard() {
-  if (busy) return;
-  playBlastSound(3);
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
-    if (grid[r][c] >= 0 && grid[r][c] < activeTypes) grid[r][c] = Math.floor(Math.random() * activeTypes);
+  if (busy) return; playBlast(3);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (grid[r][c] >= 0 && grid[r][c] < activeTypes) grid[r][c] = Math.floor(Math.random() * activeTypes);
   drawBoard();
 }
 
 function drawBoard() {
   const cells = boardEl.children;
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      const cell = cells[r * COLS + c], v = grid[r][c];
-      cell.style.zIndex = '1';
-      cell.classList.toggle('selected', sel && sel.r === r && sel.c === c);
-      if (v === -2) continue;
-      if (v === 99) { cell.firstChild.className = 'frosting'; cell.firstChild.innerText = '🧊'; }
-      else { cell.firstChild.className = 'fruit-icon'; cell.firstChild.innerText = FRUITS[v]; }
-    }
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const cell = cells[r * COLS + c], v = grid[r][c];
+    cell.style.zIndex = '1'; cell.classList.toggle('selected', sel && sel.r === r && sel.c === c);
+    if (v === -2) continue;
+    if (v === 99) { cell.firstChild.className = 'frosting'; cell.firstChild.innerText = '🧊'; }
+    else { cell.firstChild.className = 'fruit-icon'; cell.firstChild.innerText = FRUITS[v]; }
   }
 }
 
@@ -365,30 +236,17 @@ function findM() {
   return Array.from(s).map(x => { const [r, c] = x.split(',').map(Number); return {r, c}; });
 }
 async function runM(m, combo = 1) {
-  playBlastSound(combo);
-  const cells = boardEl.children;
+  playBlast(combo); const cells = boardEl.children;
   m.forEach(({r, c}) => {
-    const cell = cells[r * COLS + c];
-    const fruit = FRUITS[grid[r][c]] || '💥';
-    if (cell) {
-      triggerBlastVisual(cell, fruit);
-      cell.firstChild.style.transform = 'scale(1.5)';
-      cell.firstChild.style.opacity = '0';
-    }
+    const cell = cells[r * COLS + c], fruit = FRUITS[grid[r][c]] || '💥';
+    if (cell) { blastFX(cell, fruit); cell.firstChild.style.transform = 'scale(1.5)'; cell.firstChild.style.opacity = '0'; }
     grid[r][c] = -1;
-    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
-      const nr = r + dr, nc = c + dc;
-      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] === 99) { grid[nr][nc] = -1; frostLeft--; }
-    });
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => { const nr = r + dr, nc = c + dc; if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] === 99) { grid[nr][nc] = -1; frostLeft--; } });
   });
   updUI(); await wait(320);
   for (let c = 0; c < COLS; c++) {
     let emp = 0;
-    for (let r = ROWS - 1; r >= 0; r--) {
-      if (grid[r][c] === -2 || grid[r][c] === 99) { emp = 0; continue; }
-      if (grid[r][c] === -1) emp++;
-      else if (emp > 0) { grid[r + emp][c] = grid[r][c]; grid[r][c] = -1; }
-    }
+    for (let r = ROWS - 1; r >= 0; r--) { if (grid[r][c] === -2 || grid[r][c] === 99) { emp = 0; continue; } if (grid[r][c] === -1) emp++; else if (emp > 0) { grid[r + emp][c] = grid[r][c]; grid[r][c] = -1; } }
     for (let r = 0; r < ROWS; r++) if (grid[r][c] === -1) grid[r][c] = Math.floor(Math.random() * activeTypes);
   }
   drawBoard(); await wait(200);
@@ -410,7 +268,3 @@ buildMap();
 </html>
 
 
-  
-      
-  
-  
