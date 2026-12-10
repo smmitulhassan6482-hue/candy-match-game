@@ -374,6 +374,79 @@ function checkEnd() {
   else if (moves <= 0) askLevel(selLvl);
 }
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+function buildSnakeMap() {
+  const box = document.getElementById('map-container');
+  if (!box) return;
+  box.innerHTML = '';
+
+  const totalRows = Math.ceil(MAX_LEVELS / 4);
+  for (let r = totalRows - 1; r >= 0; r--) {
+    const rowDiv = document.createElement('div');
+    rowDiv.style.cssText = 'position:relative; display:flex; justify-content:space-between; align-items:center; width:100%; max-width:360px; margin:0 auto 44px; padding:0 18px;';
+
+    let rowLevels = [];
+    for (let c = 1; c <= 4; c++) {
+      const lvl = r * 4 + c;
+      if (lvl <= MAX_LEVELS) rowLevels.push(lvl);
+    }
+    const isReverse = (r % 2 === 1);
+    if (isReverse) rowLevels.reverse();
+
+    rowLevels.forEach((lvl, idx) => {
+      const btn = document.createElement('div');
+      btn.style.cssText = 'position:relative; margin:0; z-index:2;';
+      if (lvl < unlockedLvl) {
+        btn.className = 'lvl-btn gold';
+        btn.innerHTML = `<span class="crown-top">👑</span>${lvl}<span class="stars-bot">⭐⭐⭐</span>`;
+        btn.onclick = () => askLevel(lvl);
+      } else if (lvl === unlockedLvl) {
+        btn.className = 'lvl-btn current';
+        btn.id = 'cur-lvl-btn';
+        btn.innerHTML = `<div class="avatar-box">🐵</div>${lvl}`;
+        btn.onclick = () => askLevel(lvl);
+      } else {
+        btn.className = 'lvl-btn locked';
+        btn.innerHTML = `<span class="crown-top">🔒</span>${lvl}`;
+        btn.onclick = () => {};
+      }
+      rowDiv.appendChild(btn);
+
+      if (idx < rowLevels.length - 1) {
+        const arrow = document.createElement('div');
+        arrow.innerText = isReverse ? '⬅' : '➔';
+        arrow.style.cssText = 'font-size:20px; font-weight:900; color:#fff; text-shadow:0 2px 4px #d90429, 0 0 8px #000; z-index:1; pointer-events:none;';
+        rowDiv.appendChild(arrow);
+      }
+    });
+
+    const lastLvlInRow = isReverse ? rowLevels[0] : rowLevels[rowLevels.length - 1];
+    if (lastLvlInRow < MAX_LEVELS) {
+      const turnArrow = document.createElement('div');
+      turnArrow.innerText = isReverse ? '↰' : '⤴';
+      turnArrow.style.cssText = `position:absolute; top:-32px; ${isReverse ? 'left:28px;' : 'right:28px;'} font-size:26px; font-weight:900; color:#ffe169; text-shadow:0 2px 4px #800f2f, 0 0 8px #000; pointer-events:none;`;
+      rowDiv.appendChild(turnArrow);
+    }
+
+    box.appendChild(rowDiv);
+  }
+
+  setTimeout(() => {
+    const cur = document.getElementById('cur-lvl-btn');
+    if (cur) cur.scrollIntoView({ behavior: 'auto', block: 'center' });
+  }, 150);
+}
+
+nextLevelUnlock = function() {
+  closePop('win-pop');
+  if (selLvl === unlockedLvl && unlockedLvl < MAX_LEVELS) {
+    unlockedLvl++;
+    localStorage.setItem('fruit_lvl', unlockedLvl);
+  }
+  buildSnakeMap();
+  goScreen('map-screen');
+};
+
+buildSnakeMap();
 </script>
 </body>
 </html>
