@@ -1,0 +1,49 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Prepare web folder
+        run: |
+          mkdir -p www
+          cp index.html www/
+          cp *.jpeg www/ 2>/dev/null || true
+          cp *.jpg www/ 2>/dev/null || true
+          cp *.png www/ 2>/dev/null || true
+
+      - name: Install Capacitor & Build APK
+        run: |
+          npm install
+          npx cap init "Fruit Crush BD" "com.fruitcrush.bd" --web-dir=www
+          npx cap add android
+          npx cap sync android
+          sed -i 's/<\/application>/<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7190441753573832~7251634478"\/><\/application>/' android/app/src/main/AndroidManifest.xml
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fruit-Crush-BD-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
