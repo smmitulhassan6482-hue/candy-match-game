@@ -22,15 +22,14 @@
   .nav-box { font-size: 19px; background: rgba(255,255,255,0.22); padding: 4px 9px; border-radius: 12px; margin-bottom: 2px; }
   #map-screen { background: #87ceeb; position: relative; overflow: hidden; }
   .bg-img { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; height: 100vh; object-fit: cover; z-index: 1; pointer-events: none; }
-  .map-scroll { flex: 1; position: relative; overflow-y: auto; overflow-x: hidden; padding: 140px 0 80px; display: flex; flex-direction: column-reverse; align-items: center; gap: 32px; z-index: 5; }
-  .lvl-node { position: relative; display: flex; align-items: center; justify-content: center; }
-  .lvl-node::after { content: ''; position: absolute; bottom: -32px; width: 6px; height: 32px; border-left: 5px dashed rgba(255, 255, 255, 0.85); z-index: -1; }
-  .lvl-node:first-child::after { display: none; }
-  .lvl-btn { width: 54px; height: 54px; border-radius: 50%; z-index: 6; border: 3.5px solid #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,0.6); cursor: pointer; position: relative; box-shadow: 0 5px 0 #7f4f24; }
-  .lvl-btn.gold { background: radial-gradient(circle at 35% 30%, #ffe169, #f77f00); }
-  .lvl-btn.current { background: radial-gradient(circle at 35% 30%, #ff758f, #d90429); transform: scale(1.18); }
-  .lvl-btn.locked { background: radial-gradient(circle at 35% 30%, #adb5bd, #6c757d); }
-  .crown-top { position: absolute; top: -20px; font-size: 18px; }
+  .map-scroll { flex: 1; position: relative; overflow-y: auto; overflow-x: hidden; z-index: 5; }
+  .lvl-btn { position: absolute; width: 48px; height: 48px; margin-left: -24px; border-radius: 50%; z-index: 6; border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,0.5); cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.25), inset 0 3px 6px rgba(255,255,255,0.7); }
+  .lvl-btn.gold { background: radial-gradient(circle at 35% 30%, #ffd166, #f77f00); border-color: #fff3b0; }
+  .lvl-btn.current { background: radial-gradient(circle at 35% 30%, #ff4d6d, #c9184a); width: 54px; height: 54px; margin-left: -27px; border: 3.5px solid #fff; box-shadow: 0 0 0 4px rgba(255,255,255,0.6), 0 5px 10px rgba(0,0,0,0.35); }
+  .lvl-btn.locked { background: radial-gradient(circle at 35% 30%, #ffccd5, #ff8fab); border: 2.5px solid #f77f00; color: transparent; text-shadow: none; }
+  .crown-top { position: absolute; top: -22px; font-size: 20px; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.4)); }
+  .stars-bot { position: absolute; bottom: -14px; font-size: 11px; letter-spacing: -1px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6)); }
+  .avatar-box { position: absolute; left: -66px; width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(180deg, #bde0fe, #4ea8de); border: 3.5px solid #fff; box-shadow: 0 4px 8px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; font-size: 32px; }
   .sub-screen { background: linear-gradient(180deg, #ffe5ec, #ffc2d1); }
   .scroll-area { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
   .banner-card { background: linear-gradient(135deg, #7209b7, #4361ee); border: 3px solid #fff; border-radius: 22px; padding: 20px 14px; text-align: center; color: #fff; }
@@ -224,70 +223,46 @@ function blastFX(cell, fruitIdx) {
 function buildMap() {
   const box = document.getElementById('map-container');
   box.innerHTML = '';
-  const showLimit = Math.min(MAX_LEVELS, unlockedLvl + 6);
-  for (let i = 1; i <= showLimit; i++) {
-    const roadCurve = Math.sin(i * 0.75) * 42;
-    const wrap = document.createElement('div');
-    wrap.className = 'lvl-node';
-    wrap.style.transform = `translateX(${roadCurve}px)`;
+
+  // ছবির লাল দাগ দেওয়া রাস্তার নিচ থেকে ওপরের বাঁক অনুযায়ী ৭টি পজিশন
+  const roadPoints = [
+    { x: 52, y: 15 }, // ১ম ধাপ: নিচের চওড়া রাস্তা (লাল গোল চিহ্ন)
+    { x: 63, y: 27 }, // ২য় ধাপ: ডানদিকের বাঁক
+    { x: 46, y: 38 }, // ৩য় ধাপ: মাঝখানের বাঁক
+    { x: 35, y: 47 }, // ৪র্থ ধাপ: বামদিকের বাঁক (ঘরের সামনে)
+    { x: 44, y: 54 }, // ৫ম ধাপ: সামান্য ডানে
+    { x: 51, y: 59 }, // ৬ষ্ঠ ধাপ: ওপরের দিকে
+    { x: 58, y: 63 }  // ৭ম ধাপ: একদম ওপরে গাছের কাছাকাছি
+  ];
+
+  const baseLvl = Math.max(1, unlockedLvl - 1);
+
+  for (let idx = 0; idx < roadPoints.length; idx++) {
+    const lvlNum = baseLvl + idx;
+    if (lvlNum > MAX_LEVELS) break;
+
+    const pt = roadPoints[idx];
     const btn = document.createElement('div');
-    btn.className = i < unlockedLvl ? 'lvl-btn gold' : (i === unlockedLvl ? 'lvl-btn current' : 'lvl-btn locked');
-    if (i === unlockedLvl) btn.id = 'cur-lvl-btn';
-    btn.innerHTML = i < unlockedLvl ? `<span class="crown-top">👑</span>${i}` : (i === unlockedLvl ? `<span class="crown-top">🐵</span>${i}` : `${i}`);
-    btn.onclick = () => { if (i <= unlockedLvl) askLevel(i); };
-    wrap.appendChild(btn);
-    box.appendChild(wrap);
-  }
-  setTimeout(() => {
-    const cur = document.getElementById('cur-lvl-btn');
-    if (cur) cur.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, 250);
-}
-function goScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
-function openPop(id) { document.getElementById(id).style.display = 'flex'; }
-function closePop(id) { document.getElementById(id).style.display = 'none'; }
-function watchAd(amt) { if (amt > 0) { gold += amt; document.querySelectorAll('.g-val').forEach(e => e.innerText = gold); } openPop('ad-modal'); }
-function askLevel(l) { selLvl = l; document.getElementById('pop-lvl').innerText = 'Level ' + l; openPop('level-pop'); }
-function startLevel() { playBlast(2); closePop('level-pop'); moves = 26; activeTypes = selLvl <= 2 ? 6 : (selLvl <= 5 ? 7 : 9); goScreen('game-screen'); initGame(); }
-function nextLevelUnlock() { closePop('win-pop'); if (selLvl === unlockedLvl && unlockedLvl < MAX_LEVELS) { unlockedLvl++; localStorage.setItem('fruit_lvl', unlockedLvl); } buildMap(); goScreen('map-screen'); }
+    btn.style.left = pt.x + '%';
+    btn.style.bottom = pt.y + '%';
 
-function initGame() {
-  boardEl.innerHTML = ''; grid = []; frostLeft = 0;
-  const pat = selLvl % 5;
-  for (let r = 0; r < ROWS; r++) {
-    grid[r] = [];
-    for (let c = 0; c < COLS; c++) {
-      let kind = 'fruit';
-      if (pat === 1 && r < 2 && c > 4) kind = 'void';
-      else if (pat === 1 && r >= 5 && c >= 4) kind = 'frost';
-      else if (pat === 2 && Math.abs(r - 3.5) + Math.abs(c - 3.5) > 5.5) kind = 'void';
-      else if (pat === 2 && r >= 3 && r <= 4 && c >= 3 && c <= 4) kind = 'frost';
-      else if (pat === 3 && (r < 2 || r > 5) && (c < 2 || c > 5)) kind = 'void';
-      else if (pat === 3 && r >= 3 && r <= 4 && c >= 2 && c <= 5) kind = 'frost';
-      else if (pat === 4 && r >= 3 && r <= 5 && (r + c) % 2 === 0) kind = 'frost';
-      else if (pat === 0 && (r === 1 || r === 6) && c >= 2 && c <= 5) kind = 'frost';
-
-      if (kind === 'void') grid[r][c] = -2;
-      else if (kind === 'frost') { grid[r][c] = 99; frostLeft++; }
-      else {
-        let t;
-        do { t = Math.floor(Math.random() * activeTypes); }
-        while ((c >= 2 && grid[r][c-1] === t && grid[r][c-2] === t) || (r >= 2 && grid[r-1][c] === t && grid[r-2][c] === t));
-        grid[r][c] = t;
-      }
-      const cell = document.createElement('div');
-      cell.className = grid[r][c] === -2 ? 'cell void' : 'cell';
-      cell.dataset.r = r; cell.dataset.c = c;
-      cell.appendChild(document.createElement('div'));
-      cell.addEventListener('touchstart', tStart, {passive: false});
-      cell.addEventListener('touchend', tEnd, {passive: false});
-      cell.addEventListener('mousedown', () => tapCell(r, c));
-      boardEl.appendChild(cell);
+    if (lvlNum < unlockedLvl) {
+      btn.className = 'lvl-btn gold';
+      btn.innerHTML = `<span class="crown-top">👑</span>${lvlNum}<span class="stars-bot">⭐⭐⭐</span>`;
+    } else if (lvlNum === unlockedLvl) {
+      btn.className = 'lvl-btn current';
+      btn.id = 'cur-lvl-btn';
+      btn.innerHTML = `<div class="avatar-box">🐵</div>${lvlNum}`;
+    } else {
+      btn.className = 'lvl-btn locked';
+      btn.innerText = lvlNum;
     }
+
+    btn.onclick = () => { if (lvlNum <= unlockedLvl) askLevel(lvlNum); };
+    box.appendChild(btn);
   }
+}
+
   totalFrost = Math.max(1, frostLeft); drawBoard(); updUI();
 }
 
