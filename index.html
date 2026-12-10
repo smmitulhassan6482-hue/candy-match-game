@@ -232,43 +232,7 @@ function blastFX(cell, fruitIdx) {
   // HTML-এ বসানো বাটনগুলো যেন না মুছে যায় তাই buildMap() বন্ধ রাখা হলো
 
   // ছবির লাল দাগ দেওয়া রাস্তার নিচ থেকে ওপরের বাঁক অনুযায়ী ৭টি পজিশন
-  const roadPoints = [
-    { x: 52, y: 15 }, // ১ম ধাপ: নিচের চওড়া রাস্তা (লাল গোল চিহ্ন)
-    { x: 63, y: 27 }, // ২য় ধাপ: ডানদিকের বাঁক
-    { x: 46, y: 38 }, // ৩য় ধাপ: মাঝখানের বাঁক
-    { x: 35, y: 47 }, // ৪র্থ ধাপ: বামদিকের বাঁক (ঘরের সামনে)
-    { x: 44, y: 54 }, // ৫ম ধাপ: সামান্য ডানে
-    { x: 51, y: 59 }, // ৬ষ্ঠ ধাপ: ওপরের দিকে
-    { x: 58, y: 63 }  // ৭ম ধাপ: একদম ওপরে গাছের কাছাকাছি
-  ];
-
-  const baseLvl = Math.max(1, unlockedLvl - 1);
-
-  for (let idx = 0; idx < roadPoints.length; idx++) {
-    const lvlNum = baseLvl + idx;
-    if (lvlNum > MAX_LEVELS) break;
-
-    const pt = roadPoints[idx];
-    const btn = document.createElement('div');
-    btn.style.left = pt.x + '%';
-    btn.style.bottom = pt.y + '%';
-    if (lvlNum < unlockedLvl) {
-      btn.className = 'lvl-btn gold';
-      btn.innerHTML = `<span class="crown-top">👑</span>${lvlNum}<span class="stars-bot">⭐⭐⭐</span>`;
-    } else if (lvlNum === unlockedLvl) {
-      btn.className = 'lvl-btn current';
-      btn.id = 'cur-lvl-btn';
-      btn.innerHTML = `<div class="avatar-box">🐵</div>${lvlNum}`;
-    } else {
-      btn.className = 'lvl-btn locked';
-      btn.innerText = lvlNum;
-    }
-
-    btn.onclick = () => { if (lvlNum <= unlockedLvl) askLevel(lvlNum); };
-    box.appendChild(btn);
-  }
-}
-
+  
 function goScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -400,7 +364,6 @@ function checkEnd() {
   else if (moves <= 0) askLevel(selLvl);
 }
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
-buildMap();
 </script>
 </body>
 </html>
