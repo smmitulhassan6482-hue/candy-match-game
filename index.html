@@ -8,7 +8,8 @@
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; margin: 0; padding: 0; font-family: sans-serif; }
   body { height: 100vh; width: 100vw; overflow: hidden; background: #1b4332; display: flex; justify-content: center; }
   .app { width: 100%; max-width: 430px; height: 100vh; position: relative; overflow: hidden; }
-  #splash-screen { position: absolute; inset: 0; background: linear-gradient(180deg, #ff758f, #ff0a54); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s; }
+  #splash-screen { position: absolute; inset: 0; background: linear-gradient(180deg, #ff758f, #ff0a54); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: hideSplash 0.5s ease 1.8s forwards; pointer-events: none; }
+  @keyframes hideSplash { to { opacity: 0; visibility: hidden; } }
   .splash-logo { font-size: 40px; font-weight: 900; color: #ffe169; text-shadow: 0 4px 0 #800f2f; text-align: center; }
   .loader-bar { width: 70%; height: 14px; background: rgba(0,0,0,0.3); border-radius: 10px; border: 2px solid #fff; margin-top: 20px; overflow: hidden; }
   .loader-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #ffe169, #70e000); }
