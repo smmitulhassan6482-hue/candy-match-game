@@ -70,7 +70,7 @@
       <div class="top-pill" onclick="goScreen('shop-screen')">🧈 <span class="g-val">0</span></div>
       <div class="gear-btn" onclick="openPop('settings-pop')">⚙️</div>
     </div>
-      <div id="map-container" style="position:fixed; inset:0; z-index:15; pointer-events:none;">
+          <div id="map-container" style="position:fixed; inset:0; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-y; z-index:15; padding:110px 0 110px;"></div>
       <!-- ওপরের সারি: 9 -> 10 -> 11 -> 12 -->
       <div class="lvl-btn locked" style="position:absolute; left:20%; bottom:46%; pointer-events:auto;" onclick="askLevel(9)"><span class="crown-top">🔒</span>9</div>
       <div class="lvl-btn locked" style="position:absolute; left:40%; bottom:46%; pointer-events:auto;" onclick="askLevel(10)"><span class="crown-top">🔒</span>10</div>
