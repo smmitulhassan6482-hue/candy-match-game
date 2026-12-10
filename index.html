@@ -262,7 +262,52 @@ function buildMap() {
   }
 }
 
-function goScreen(id) { totalFrost = Math.max(1, frostLeft); drawBoard(); updUI();
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function openPop(id) { document.getElementById(id).style.display = 'flex'; }
+function closePop(id) { document.getElementById(id).style.display = 'none'; }
+function watchAd(amt) { if (amt > 0) { gold += amt; document.querySelectorAll('.g-val').forEach(e => e.innerText = gold); } openPop('ad-modal'); }
+function askLevel(l) { selLvl = l; document.getElementById('pop-lvl').innerText = 'Level ' + l; openPop('level-pop'); }
+function startLevel() { playBlast(2); closePop('level-pop'); moves = 26; activeTypes = selLvl <= 2 ? 6 : (selLvl <= 5 ? 7 : 9); goScreen('game-screen'); initGame(); }
+function nextLevelUnlock() { closePop('win-pop'); if (selLvl === unlockedLvl && unlockedLvl < MAX_LEVELS) { unlockedLvl++; localStorage.setItem('fruit_lvl', unlockedLvl); } buildMap(); goScreen('map-screen'); }
+
+function initGame() {
+  boardEl.innerHTML = ''; grid = []; frostLeft = 0;
+  const pat = selLvl % 5;
+  for (let r = 0; r < ROWS; r++) {
+    grid[r] = [];
+    for (let c = 0; c < COLS; c++) {
+      let kind = 'fruit';
+      if (pat === 1 && r < 2 && c > 4) kind = 'void';
+      else if (pat === 1 && r >= 5 && c >= 4) kind = 'frost';
+      else if (pat === 2 && Math.abs(r - 3.5) + Math.abs(c - 3.5) > 5.5) kind = 'void';
+      else if (pat === 2 && r >= 3 && r <= 4 && c >= 3 && c <= 4) kind = 'frost';
+      else if (pat === 3 && (r < 2 || r > 5) && (c < 2 || c > 5)) kind = 'void';
+      else if (pat === 3 && r >= 3 && r <= 4 && c >= 2 && c <= 5) kind = 'frost';
+      else if (pat === 4 && r >= 3 && r <= 5 && (r + c) % 2 === 0) kind = 'frost';
+      else if (pat === 0 && (r === 1 || r === 6) && c >= 2 && c <= 5) kind = 'frost';
+
+      if (kind === 'void') grid[r][c] = -2;
+      else if (kind === 'frost') { grid[r][c] = 99; frostLeft++; }
+      else {
+        let t;
+        do { t = Math.floor(Math.random() * activeTypes); }
+        while ((c >= 2 && grid[r][c-1] === t && grid[r][c-2] === t) || (r >= 2 && grid[r-1][c] === t && grid[r-2][c] === t));
+        grid[r][c] = t;
+      }
+      const cell = document.createElement('div');
+      cell.className = grid[r][c] === -2 ? 'cell void' : 'cell';
+      cell.dataset.r = r; cell.dataset.c = c;
+      cell.appendChild(document.createElement('div'));
+      cell.addEventListener('touchstart', tStart, {passive: false});
+      cell.addEventListener('touchend', tEnd, {passive: false});
+      cell.addEventListener('mousedown', () => tapCell(r, c));
+      boardEl.appendChild(cell);
+    }
+  }
+  totalFrost = Math.max(1, frostLeft); drawBoard(); updUI();
 }
 
 function shuffleBoard() {
