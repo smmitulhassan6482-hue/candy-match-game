@@ -1,0 +1,14 @@
+{
+  "name": "fruit-crush-bd",
+  "version": "1.0.0",
+  "description": "Fruit Crush BD Game",
+  "main": "index.html",
+  "dependencies": {
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/android": "^6.0.0",
+    "@capacitor-community/admob": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
