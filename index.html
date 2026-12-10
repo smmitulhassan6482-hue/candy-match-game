@@ -249,7 +249,57 @@ function goScreen(id) {
 }
 function openPop(id) { document.getElementById(id).style.display = 'flex'; }
 function closePop(id) { document.getElementById(id).style.display = 'none'; }
-function watchAd(amt) { if (amt > 0) { gold += amt; document.querySelectorAll('.g-val').forEach(e => e.innerText = gold); } openPop('ad-modal'); }
+// ১. আসল Google AdMob Banner ও Rewarded Ad চালু করা
+async function initRealAdMob() {
+  try {
+    const AdMob = window.Capacitor?.Plugins?.AdMob;
+    if (!AdMob) return;
+    await AdMob.initialize({ initializeForTesting: false });
+    await AdMob.showBanner({
+      adId: 'ca-app-pub-7190441753573832/9797906764',
+      adSize: 'BANNER',
+      position: 'BOTTOM_CENTER',
+      margin: 58
+    });
+  } catch (e) {}
+}
+setTimeout(initRealAdMob, 2500);
+
+// ২. Watch Ad বাটনের জন্য ভিডিও অ্যাড
+async function watchAd(amt) {
+  const AdMob = window.Capacitor?.Plugins?.AdMob;
+  if (AdMob) {
+    try {
+      await AdMob.prepareRewardVideoAd({ adId: 'ca-app-pub-7190441753573832/1599531744' });
+      await AdMob.showRewardVideoAd();
+      if (amt > 0) {
+        gold += amt;
+        document.querySelectorAll('.g-val').forEach(e => e.innerText = gold);
+      }
+      openPop('ad-modal');
+      return;
+    } catch (e) {}
+  }
+  if (amt > 0) {
+    gold += amt;
+    document.querySelectorAll('.g-val').forEach(e => e.innerText = gold);
+  }
+  openPop('ad-modal');
+}
+
+// ৩. প্রতি লেভেল শেষ হওয়ার পর অটোমেটিক অ্যাড দেখানো
+const baseNextLevel = nextLevelUnlock;
+nextLevelUnlock = async function() {
+  const AdMob = window.Capacitor?.Plugins?.AdMob;
+  if (AdMob) {
+    try {
+      await AdMob.prepareRewardVideoAd({ adId: 'ca-app-pub-7190441753573832/1599531744' });
+      await AdMob.showRewardVideoAd();
+    } catch (e) {}
+  }
+  baseNextLevel();
+};
+
 function askLevel(l) { selLvl = l; document.getElementById('pop-lvl').innerText = 'Level ' + l; openPop('level-pop'); }
 function startLevel() { playBlast(2); closePop('level-pop'); moves = 26; activeTypes = selLvl <= 2 ? 6 : (selLvl <= 5 ? 7 : 9); goScreen('game-screen'); initGame(); }
 function nextLevelUnlock() { closePop('win-pop'); if (selLvl === unlockedLvl && unlockedLvl < MAX_LEVELS) { unlockedLvl++; localStorage.setItem('fruit_lvl', unlockedLvl); } buildMap(); goScreen('map-screen'); }
