@@ -229,9 +229,7 @@ function blastFX(cell, fruitIdx) {
   }
 }
 
-function buildMap() {
-  const box = document.getElementById('map-container');
-  box.innerHTML = '';
+  // HTML-এ বসানো বাটনগুলো যেন না মুছে যায় তাই buildMap() বন্ধ রাখা হলো
 
   // ছবির লাল দাগ দেওয়া রাস্তার নিচ থেকে ওপরের বাঁক অনুযায়ী ৭টি পজিশন
   const roadPoints = [
