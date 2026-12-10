@@ -245,7 +245,6 @@ function buildMap() {
     const btn = document.createElement('div');
     btn.style.left = pt.x + '%';
     btn.style.bottom = pt.y + '%';
-
     if (lvlNum < unlockedLvl) {
       btn.className = 'lvl-btn gold';
       btn.innerHTML = `<span class="crown-top">👑</span>${lvlNum}<span class="stars-bot">⭐⭐⭐</span>`;
@@ -263,7 +262,7 @@ function buildMap() {
   }
 }
 
-  totalFrost = Math.max(1, frostLeft); drawBoard(); updUI();
+function goScreen(id) { totalFrost = Math.max(1, frostLeft); drawBoard(); updUI();
 }
 
 function shuffleBoard() {
