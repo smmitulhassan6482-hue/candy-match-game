@@ -23,7 +23,7 @@
   .nav-box { font-size: 19px; background: rgba(255,255,255,0.22); padding: 4px 9px; border-radius: 12px; margin-bottom: 2px; }
   #map-screen { background: #87ceeb; position: relative; overflow: hidden; }
   .bg-img { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; height: 100vh; object-fit: cover; z-index: 1; pointer-events: none; }
-  .map-scroll { flex: 1; position: relative; overflow-y: auto; overflow-x: hidden; z-index: 5; }
+  .map-scroll { position: absolute; inset: 0; overflow: hidden; z-index: 5; }
   .lvl-btn { position: absolute; width: 48px; height: 48px; margin-left: -24px; border-radius: 50%; z-index: 6; border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,0.5); cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.25), inset 0 3px 6px rgba(255,255,255,0.7); }
   .lvl-btn.gold { background: radial-gradient(circle at 35% 30%, #ffd166, #f77f00); border-color: #fff3b0; }
   .lvl-btn.current { background: radial-gradient(circle at 35% 30%, #ff4d6d, #c9184a); width: 54px; height: 54px; margin-left: -27px; border: 3.5px solid #fff; box-shadow: 0 0 0 4px rgba(255,255,255,0.6), 0 5px 10px rgba(0,0,0,0.35); }
