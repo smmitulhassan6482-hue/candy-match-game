@@ -518,33 +518,57 @@ nextLevelUnlock = function() {
 };
 
  buildSnakeMap();
-// অ্যাড আগে থেকেই লোড করে রাখা ও প্রতি লেভেল শেষে দেখানো
 let adReady = false;
-async function loadAndShowBanner() {
+const BANNER_ID = 'ca-app-pub-7190441753573832/9797906764';
+const REWARD_ID = 'ca-app-pub-7190441753573832/1599531744';
+
+async function initRealAdMob() {
   const AdMob = window.Capacitor?.Plugins?.AdMob;
   if (!AdMob) return;
   try {
-    await AdMob.initialize();
+    // চেক করার জন্য true রাখা হলো। টেস্ট অ্যাড শো করলে পরে false করে দেবেন।
+    await AdMob.initialize({ initializeForTesting: true });
+    
     await AdMob.showBanner({
-      adId: 'ca-app-pub-7190441753573832/9797906764',
+      adId: BANNER_ID,
       adSize: 'BANNER',
       position: 'BOTTOM_CENTER',
       margin: 60
     });
-    await AdMob.prepareRewardVideoAd({ adId: 'ca-app-pub-7190441753573832/1599531744' });
+
+    await AdMob.prepareRewardVideoAd({ adId: REWARD_ID });
     adReady = true;
-  } catch (e) {}
+  } catch (e) {
+    alert("AdMob Error: " + JSON.stringify(e));
+  }
 }
-setTimeout(loadAndShowBanner, 2000);
+setTimeout(initRealAdMob, 2500);
+
+async function watchAd(amt) {
+  const AdMob = window.Capacitor?.Plugins?.AdMob;
+  if (AdMob) {
+    try {
+      if (!adReady) await AdMob.prepareRewardVideoAd({ adId: REWARD_ID });
+      await AdMob.showRewardVideoAd();
+      adReady = false;
+      AdMob.prepareRewardVideoAd({ adId: REWARD_ID }).then(() => adReady = true);
+    } catch (e) {}
+  }
+  if (amt > 0) {
+    gold += amt;
+    document.querySelectorAll('.g-val').forEach(e => e.innerText = gold);
+  }
+  openPop('ad-modal');
+}
 
 nextLevelUnlock = async function() {
   const AdMob = window.Capacitor?.Plugins?.AdMob;
   if (AdMob) {
     try {
-      if (!adReady) await AdMob.prepareRewardVideoAd({ adId: 'ca-app-pub-7190441753573832/1599531744' });
+      if (!adReady) await AdMob.prepareRewardVideoAd({ adId: REWARD_ID });
       await AdMob.showRewardVideoAd();
       adReady = false;
-      AdMob.prepareRewardVideoAd({ adId: 'ca-app-pub-7190441753573832/1599531744' }).then(() => adReady = true);
+      AdMob.prepareRewardVideoAd({ adId: REWARD_ID }).then(() => adReady = true);
     } catch (e) {}
   }
   closePop('win-pop');
