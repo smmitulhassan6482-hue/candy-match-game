@@ -9,7 +9,7 @@
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; margin: 0; padding: 0; font-family: sans-serif; }
   body { height: 100vh; width: 100vw; overflow: hidden; background: #1b4332; display: flex; justify-content: center; }
   .app { width: 100%; max-width: 430px; height: 100vh; position: relative; overflow: hidden; }
-  #splash-screen { position: fixed; inset: 0; background: #1b4332 url('IMG_8503.jpeg') center/cover no-repeat; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 55px; transition: opacity 0.5s ease; }
+  #my-custom-splash { position: fixed; inset: 0; background: #1b4332 url('IMG_8503.jpeg') center/cover no-repeat; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 55px; transition: opacity 0.5s ease; }
   .loader-wrap { width: 82%; position: relative; }
   .loader-bar { width: 100%; height: 34px; background: rgba(45, 22, 6, 0.85); border-radius: 20px; border: 4px solid #ffd166; box-shadow: 0 6px 12px rgba(0,0,0,0.6), inset 0 2px 5px rgba(0,0,0,0.8); overflow: visible; position: relative; display: flex; align-items: center; justify-content: center; }
   .loader-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(90deg, #ff758f, #ffbe0b, #70e000); border-radius: 15px; transition: width 0.08s linear; }
@@ -59,7 +59,7 @@
 </head>
 <body>
 <div class="app">
-    <div id="splash-screen">
+      <div id="my-custom-splash">
     <div class="loader-wrap">
       <div class="loader-bar">
         <div class="loader-fill" id="l-fill"><span class="loader-banana">🍌</span></div>
@@ -67,6 +67,7 @@
       </div>
     </div>
   </div>
+
 
   <div id="map-screen" class="screen active">
     <img src="IMG_8262.jpeg" class="bg-img">
@@ -592,7 +593,7 @@ const loadTimer = setInterval(() => {
   if (loadPct >= 100) {
     clearInterval(loadTimer);
     setTimeout(() => {
-      const sp = document.getElementById('splash-screen');
+      const sp = document.getElementById('my-custom-splash');
       if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 500); }
     }, 300);
   }
