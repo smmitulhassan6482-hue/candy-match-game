@@ -23,21 +23,23 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare web folder
+      - name: Prepare web folder & icon
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp index.html www/
           cp *.jpeg www/ 2>/dev/null || true
           cp *.jpg www/ 2>/dev/null || true
           cp *.png www/ 2>/dev/null || true
           cp *.gif www/ 2>/dev/null || true
           cp *.mp4 www/ 2>/dev/null || true
+          cp IMG_8457.png assets/icon.png
 
       - name: Install Capacitor & Build Release APK
         run: |
           npm install
           npx cap init "Fruit Crush BD" "com.fruitcrush.bd" --web-dir=www
           npx cap add android
+          npx @capacitor/assets generate --android
           npx cap sync android
           sed -i 's/compileSdkVersion = .*/compileSdkVersion = 35/' android/variables.gradle
           sed -i 's/targetSdkVersion = .*/targetSdkVersion = 35/' android/variables.gradle
