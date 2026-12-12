@@ -39,8 +39,9 @@ jobs:
           npx cap init "Fruit Crush BD" "com.fruitcrush.bd" --web-dir=www
           npx cap add android
           npx cap sync android
-         sed -i 's/targetSdkVersion = .*/targetSdkVersion = 35/' android/variables.gradle
-         sed -i 's/<\/application>/<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7190441753573832~7251634478"\/><\/application>/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/compileSdkVersion = .*/compileSdkVersion = 35/' android/variables.gradle
+          sed -i 's/targetSdkVersion = .*/targetSdkVersion = 35/' android/variables.gradle
+          sed -i 's/<\/application>/<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7190441753573832~7251634478"\/><\/application>/' android/app/src/main/AndroidManifest.xml
           cd android
           keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias my-key -storepass 123456 -keypass 123456 -dname "CN=FruitCrush, OU=Dev, O=BD, L=Dhaka, S=Dhaka, C=BD"
           chmod +x gradlew
