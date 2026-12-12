@@ -582,7 +582,7 @@ nextLevelUnlock = async function() {
 };
 let loadPct = 0;
 const loadTimer = setInterval(() => {
-  loadPct += 4;
+  loadPct += 2;
   if (loadPct > 100) loadPct = 100;
   const fill = document.getElementById('l-fill');
   const txt = document.getElementById('l-txt');
@@ -593,9 +593,9 @@ const loadTimer = setInterval(() => {
     setTimeout(() => {
       const sp = document.getElementById('splash-screen');
       if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 500); }
-    }, 300);
+    }, 400);
   }
-}, 80);
+}, 110);
 
 </script>
 </body>
