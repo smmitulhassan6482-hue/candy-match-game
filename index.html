@@ -526,24 +526,18 @@ async function initRealAdMob() {
   const AdMob = window.Capacitor?.Plugins?.AdMob;
   if (!AdMob) return;
   try {
-    await AdMob.initialize({ initializeForTesting: true });
+    await AdMob.initialize({ initializeForTesting: false });
     
     await AdMob.showBanner({
       adId: BANNER_ID,
       adSize: 'BANNER',
       position: 'BOTTOM_CENTER',
-      margin: 60,
-      isTesting: true
+      margin: 60
     });
 
-    await AdMob.prepareRewardVideoAd({ 
-      adId: REWARD_ID,
-      isTesting: true 
-    });
+    await AdMob.prepareRewardVideoAd({ adId: REWARD_ID });
     adReady = true;
-  } catch (e) {
-    alert("AdMob Error: " + (e?.message || JSON.stringify(e)));
-  }
+  } catch (e) {}
 }
 setTimeout(initRealAdMob, 2500);
 
