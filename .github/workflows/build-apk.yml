@@ -38,21 +38,20 @@ jobs:
         run: |
           npm install
           npx cap init "Fruit Crush BD" "com.fruitcrush.bd" --web-dir=www
-          cat << 'EOF' > capacitor.config.json
-          {
-            "appId": "com.fruitcrush.bd",
-            "appName": "Fruit Crush BD",
-            "webDir": "www",
-            "server": {
-              "url": "https://github.io",
-              "cleartext": true,
-              "allowNavigation": [
-                "smmitulhassan6482-hue.github.io",
-                "*.github.io"
-              ]
-            }
-          }
-          EOF
+          node -e '
+            const fs = require("fs");
+            const cfg = {
+              appId: "com.fruitcrush.bd",
+              appName: "Fruit Crush BD",
+              webDir: "www",
+              server: {
+                url: "https://" + "smmitulhassan6482-hue.github.io/candy-match-game/",
+                cleartext: true,
+                allowNavigation: ["*"]
+              }
+            };
+            fs.writeFileSync("capacitor.config.json", JSON.stringify(cfg, null, 2));
+          '
           npx cap add android
           npx @capacitor/assets generate --android
           npx cap sync android
