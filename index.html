@@ -611,6 +611,7 @@ function updateBgmUI() {
 updateBgmUI();
 
 function shouldPlayBgm() {
+  if (document.hidden) return false; // স্ক্রিন অফ বা অ্যাপ মিনিমাইজ করলে মিউজিক বন্ধ থাকবে
   const splashEl = document.getElementById('my-custom-splash');
   const gameEl = document.getElementById('game-screen');
   const isPlayingLevel = gameEl && gameEl.classList.contains('active');
@@ -635,6 +636,10 @@ function toggleBgmSetting() {
 
 setInterval(syncBgmState, 500);
 document.addEventListener('pointerdown', syncBgmState);
+document.addEventListener('visibilitychange', syncBgmState);
+window.addEventListener('blur', () => { if (bgm && !bgm.paused) bgm.pause(); });
+window.addEventListener('focus', syncBgmState);
+
 </script>
 </body>
 </html>
