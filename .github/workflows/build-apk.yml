@@ -30,8 +30,10 @@ jobs:
           cp *.jpeg www/ 2>/dev/null || true
           cp *.jpg www/ 2>/dev/null || true
           cp *.png www/ 2>/dev/null || true
+          cp *.gif www/ 2>/dev/null || true
+          cp *.mp4 www/ 2>/dev/null || true
 
-      - name: Install Capacitor & Build APK
+      - name: Install Capacitor & Build Release APK
         run: |
           npm install
           npx cap init "Fruit Crush BD" "com.fruitcrush.bd" --web-dir=www
@@ -39,11 +41,14 @@ jobs:
           npx cap sync android
           sed -i 's/<\/application>/<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7190441753573832~7251634478"\/><\/application>/' android/app/src/main/AndroidManifest.xml
           cd android
+          keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias my-key -storepass 123456 -keypass 123456 -dname "CN=FruitCrush, OU=Dev, O=BD, L=Dhaka, S=Dhaka, C=BD"
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -n 1)/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-release-aligned.apk
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -n 1)/apksigner sign --ks release-key.jks --ks-pass pass:123456 --out app-release.apk app-release-aligned.apk
 
-      - name: Upload APK
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Fruit-Crush-BD-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Fruit-Crush-BD-Release
+          path: android/app-release.apk
