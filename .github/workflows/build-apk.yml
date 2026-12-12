@@ -45,7 +45,11 @@ jobs:
             "webDir": "www",
             "server": {
               "url": "https://github.io",
-              "cleartext": true
+              "cleartext": true,
+              "allowNavigation": [
+                "smmitulhassan6482-hue.github.io",
+                "*.github.io"
+              ]
             }
           }
           EOF
