@@ -8,11 +8,12 @@
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; margin: 0; padding: 0; font-family: sans-serif; }
   body { height: 100vh; width: 100vw; overflow: hidden; background: #1b4332; display: flex; justify-content: center; }
   .app { width: 100%; max-width: 430px; height: 100vh; position: relative; overflow: hidden; }
-  #splash-screen { position: absolute; inset: 0; background: linear-gradient(180deg, #ff758f, #ff0a54); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: hideSplash 0.5s ease 1.8s forwards; pointer-events: none; }
-  @keyframes hideSplash { to { opacity: 0; visibility: hidden; } }
-  .splash-logo { font-size: 40px; font-weight: 900; color: #ffe169; text-shadow: 0 4px 0 #800f2f; text-align: center; }
-  .loader-bar { width: 70%; height: 14px; background: rgba(0,0,0,0.3); border-radius: 10px; border: 2px solid #fff; margin-top: 20px; overflow: hidden; }
-  .loader-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #ffe169, #70e000); }
+  #splash-screen { position: absolute; inset: 0; background: url('IMG_8503.jpeg') center/cover no-repeat; z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 55px; transition: opacity 0.5s ease; }
+  .loader-wrap { width: 82%; position: relative; }
+  .loader-bar { width: 100%; height: 34px; background: rgba(45, 22, 6, 0.85); border-radius: 20px; border: 4px solid #ffd166; box-shadow: 0 6px 12px rgba(0,0,0,0.6), inset 0 2px 5px rgba(0,0,0,0.8); overflow: visible; position: relative; display: flex; align-items: center; justify-content: center; }
+  .loader-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(90deg, #ff758f, #ffbe0b, #70e000); border-radius: 15px; transition: width 0.08s linear; }
+  .loader-banana { position: absolute; right: -16px; top: 50%; transform: translateY(-50%) rotate(-15deg); font-size: 30px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.6)); }
+  .loader-text { position: relative; z-index: 5; color: #fff; font-size: 16px; font-weight: 900; text-shadow: 0 2px 3px #000; letter-spacing: 0.5px; }
   .screen { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: space-between; }
   .screen.active { display: flex; }
   .top-bar { background: linear-gradient(180deg, #ffccd5, #ff8fab); border-bottom: 3px solid #fff; border-radius: 0 0 22px 22px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; z-index: 20; }
@@ -57,10 +58,13 @@
 </head>
 <body>
 <div class="app">
-  <div id="splash-screen">
-    <div style="font-size:60px;margin-bottom:10px;">🍓🥭🍍</div>
-    <div class="splash-logo">Fruit Crush<br><span style="font-size:24px;color:#fff;">BD Edition</span></div>
-    <div class="loader-bar"><div class="loader-fill"></div></div>
+    <div id="splash-screen">
+    <div class="loader-wrap">
+      <div class="loader-bar">
+        <div class="loader-fill" id="l-fill"><span class="loader-banana">🍌</span></div>
+        <div class="loader-text" id="l-txt">Loading.. (0%)</div>
+      </div>
+    </div>
   </div>
 
   <div id="map-screen" class="screen active">
@@ -576,6 +580,22 @@ nextLevelUnlock = async function() {
   buildSnakeMap();
   goScreen('map-screen');
 };
+let loadPct = 0;
+const loadTimer = setInterval(() => {
+  loadPct += 4;
+  if (loadPct > 100) loadPct = 100;
+  const fill = document.getElementById('l-fill');
+  const txt = document.getElementById('l-txt');
+  if (fill) fill.style.width = loadPct + '%';
+  if (txt) txt.innerText = `Loading.. (${loadPct}%)`;
+  if (loadPct >= 100) {
+    clearInterval(loadTimer);
+    setTimeout(() => {
+      const sp = document.getElementById('splash-screen');
+      if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 500); }
+    }, 300);
+  }
+}, 80);
 
 </script>
 </body>
