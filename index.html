@@ -526,25 +526,28 @@ async function initRealAdMob() {
   const AdMob = window.Capacitor?.Plugins?.AdMob;
   if (!AdMob) return;
   try {
-    // চেক করার জন্য true রাখা হলো। টেস্ট অ্যাড শো করলে পরে false করে দেবেন।
     await AdMob.initialize({ initializeForTesting: true });
     
     await AdMob.showBanner({
       adId: BANNER_ID,
       adSize: 'BANNER',
       position: 'BOTTOM_CENTER',
-      margin: 60
+      margin: 60,
+      isTesting: true
     });
 
-    await AdMob.prepareRewardVideoAd({ adId: REWARD_ID });
+    await AdMob.prepareRewardVideoAd({ 
+      adId: REWARD_ID,
+      isTesting: true 
+    });
     adReady = true;
   } catch (e) {
-    alert("AdMob Error: " + JSON.stringify(e));
+    alert("AdMob Error: " + (e?.message || JSON.stringify(e)));
   }
 }
 setTimeout(initRealAdMob, 2500);
 
-async function watchAd(amt) {
+ async function watchAd(amt) {
   const AdMob = window.Capacitor?.Plugins?.AdMob;
   if (AdMob) {
     try {
