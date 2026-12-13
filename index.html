@@ -10,151 +10,112 @@
   body { height: 100vh; width: 100vw; overflow: hidden; background: #1b4332; display: flex; justify-content: center; }
   .app { width: 100%; max-width: 430px; height: 100vh; position: relative; overflow: hidden; box-shadow: 0 0 30px rgba(0,0,0,0.8); }
 
-  /* ২০ সেকেন্ডের কলা লোডিং স্ক্রিন */
   #my-custom-splash { position: fixed; inset: 0; background: #1b4332 url('IMG_8503.jpeg') center/cover no-repeat; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 55px; transition: opacity 0.5s ease; }
   .loader-wrap { width: 82%; position: relative; }
   .loader-bar { width: 100%; height: 34px; background: rgba(45, 22, 6, 0.85); border-radius: 20px; border: 4px solid #ffd166; box-shadow: 0 6px 12px rgba(0,0,0,0.6), inset 0 2px 5px rgba(0,0,0,0.8); overflow: visible; position: relative; display: flex; align-items: center; justify-content: center; }
   .loader-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(90deg, #ff758f, #ffbe0b, #70e000); border-radius: 15px; transition: width 0.08s linear; }
   .loader-banana { position: absolute; right: -16px; top: 50%; transform: translateY(-50%) rotate(-15deg); font-size: 30px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.6)); }
-  .loader-text { position: relative; z-index: 5; color: #fff; font-size: 16px; font-weight: 900; text-shadow: 0 2px 3px #000; letter-spacing: 0.5px; }
+  .loader-text { position: relative; z-index: 5; color: #fff; font-size: 16px; font-weight: 900; text-shadow: 0 2px 3px #000; }
 
-  /* লেভেল লোডিং টিপস স্ক্রিন */
-  #level-tip-screen { position: fixed; inset: 0; background: linear-gradient(180deg, #9ef01a 0%, #38b000 100%); z-index: 9800; display: none; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; }
-  .tip-card { background: rgba(255,255,255,0.25); border: 4px solid #fff; border-radius: 24px; padding: 20px 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); display: flex; align-items: center; gap: 15px; font-size: 40px; margin-bottom: 24px; animation: pulseTip 0.9s infinite alternate; }
+  #level-tip-screen { position: fixed; inset: 0; background: linear-gradient(180deg, #aacc00 0%, #55a630 100%); z-index: 9800; display: none; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; }
+  .tip-card { background: rgba(255,255,255,0.28); border: 4px solid #fff; border-radius: 24px; padding: 20px 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); display: flex; align-items: center; gap: 15px; font-size: 38px; margin-bottom: 24px; animation: pulseTip 0.9s infinite alternate; }
   @keyframes pulseTip { from { transform: scale(0.96); } to { transform: scale(1.04); } }
 
-  /* স্ক্রিন লেআউট */
   .screen { position: absolute; inset: 0; display: none; flex-direction: column; }
   .screen.active { display: flex; }
 
-  /* টপ বার */
   .top-bar { position: relative; z-index: 20; background: linear-gradient(180deg, #ff758f, #ff0a54); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #ffd166; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
   .top-pill { background: #fff0f3; border: 2px solid #ffb3c1; border-radius: 20px; padding: 4px 12px; font-weight: 900; font-size: 14px; color: #590d22; display: flex; align-items: center; gap: 6px; }
-  .gear-btn { width: 36px; height: 36px; border-radius: 50%; background: #ff0a54; border: 2px solid #fff; color: #fff; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 3px 6px rgba(0,0,0,0.3); }
+  .gear-btn { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #f4a261, #9c6644); border: 3px solid #fff; color: #fff; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.4); }
 
-  /* ম্যাপ স্ক্রিন ও লেভেল বাটন */
-  #map-screen { background: linear-gradient(180deg, #48cae4 0%, #80ed99 100%); position: relative; }
-  .map-bg-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; opacity: 0.9; pointer-events: none; }
-  #map-container { position: relative; z-index: 5; flex: 1; overflow-y: auto; padding: 30px 0 130px; scroll-behavior: smooth; }
-  .lvl-btn { width: 58px; height: 58px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; cursor: pointer; box-shadow: 0 5px 10px rgba(0,0,0,0.45); position: relative; transition: transform 0.15s; }
-  .lvl-btn:active { transform: scale(0.92); }
+  #map-screen { background: linear-gradient(180deg, #48cae4 0%, #90e0ef 25%, #80ed99 60%, #38b000 100%); height: 100vh; overflow: hidden; }
+  #map-container { flex: 1; height: calc(100vh - 115px); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 30px 0 140px; }
+  .lvl-btn { width: 58px; height: 58px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; cursor: pointer; box-shadow: 0 5px 10px rgba(0,0,0,0.45); position: relative; }
   .lvl-btn.gold { background: radial-gradient(circle at 30% 30%, #ffe169, #f77f00); border: 3px solid #fff; color: #590d22; }
   .lvl-btn.current { background: radial-gradient(circle at 30% 30%, #ff4d6d, #c9184a); border: 4px solid #ffd166; color: #fff; transform: scale(1.12); animation: bounceCur 1.2s infinite alternate; }
-  .lvl-btn.locked { background: #6c757d; border: 3px solid #adb5bd; color: #dee2e6; opacity: 0.9; }
+  .lvl-btn.locked { background: #6c757d; border: 3px solid #adb5bd; color: #dee2e6; opacity: 0.92; }
   .crown-top { position: absolute; top: -14px; font-size: 16px; }
   .stars-bot { position: absolute; bottom: -10px; font-size: 10px; letter-spacing: -1px; }
   .avatar-box { position: absolute; top: -24px; font-size: 24px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6)); }
   @keyframes bounceCur { from { transform: scale(1.08); } to { transform: scale(1.18); } }
 
-  /* বটম নেভিগেশন */
   .bot-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; height: 58px; background: linear-gradient(180deg, #ff758f, #c9184a); border-top: 3px solid #ffd166; display: flex; justify-content: space-around; align-items: center; z-index: 30; }
   .nav-btn { display: flex; flex-direction: column; align-items: center; color: #fff; font-size: 11px; font-weight: bold; cursor: pointer; }
   .nav-box { font-size: 19px; background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 12px; margin-bottom: 2px; }
 
-  /* গেম স্ক্রিন ও ভিডিওর মতো 3D গ্লোসি বোর্ড */
-  #game-screen { background: linear-gradient(180deg, #52b788 0%, #2d6a4f 60%, #74c69d 100%); justify-content: space-between; padding-bottom: 65px; }
-  .hud { background: rgba(43, 24, 16, 0.85); border-bottom: 3px solid #ffd166; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; color: #fff; }
-  .board-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px; }
-  #board { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; width: 100%; max-width: 375px; aspect-ratio: 1/1; background: rgba(16, 48, 24, 0.9); border: 5px solid #c87d32; border-radius: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.6), inset 0 0 15px rgba(0,0,0,0.7); padding: 6px; }
-  .cell { background: rgba(255, 255, 255, 0.09); border-radius: 10px; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; }
-  .cell.void { background: transparent !important; pointer-events: none; }
-  .fruit-icon { font-size: 31px; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.55)) contrast(1.15) saturate(1.25); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .frosting { font-size: 30px; background: rgba(173, 232, 244, 0.45); border: 2px solid #90e0ef; border-radius: 8px; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-  .cell.selected .fruit-icon { transform: scale(1.25); filter: drop-shadow(0 0 10px #fff); }
+  #game-screen {
+    background:
+      radial-gradient(circle at 20% 18%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 22%),
+      radial-gradient(circle at 75% 15%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 25%),
+      linear-gradient(180deg, #38b6ff 0%, #90e0ef 52%, #70e000 53%, #38b000 100%);
+    justify-content: space-between;
+    padding-bottom: 65px;
+  }
 
-  /* স্পেশাল পাওয়ার-আপস (রকেট, বোমা, রেইনবো) */
-  .cell.rocket { background: radial-gradient(circle, rgba(255,190,11,0.55), transparent); border: 2px solid #ffd166; animation: pulsePower 0.7s infinite alternate; }
-  .cell.bomb { background: radial-gradient(circle, rgba(255,0,110,0.65), transparent); border: 2px solid #ff4d6d; animation: pulsePower 0.6s infinite alternate; }
-  .cell.rainbow { background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red); border-radius: 50%; animation: spinPower 2s linear infinite; }
-  @keyframes pulsePower { from { transform: scale(0.95); } to { transform: scale(1.08); } }
+  .hud {
+    background: linear-gradient(180deg, #e09f5a 0%, #b06c2c 100%);
+    border-bottom: 4px solid #7f4f24;
+    border-radius: 0 0 22px 22px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+    margin: 0 6px;
+  }
+  .moves-badge { background: radial-gradient(circle at 30% 30%, #f4a261, #9c6644); border: 3px solid #ffe8d6; border-radius: 50%; width: 56px; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 2px 4px rgba(0,0,0,0.4); }
+  .hud-center { flex: 1; margin: 0 10px; background: rgba(92, 51, 23, 0.55); border: 2px solid #7f4f24; border-radius: 16px; padding: 6px 12px; display: flex; flex-direction: column; align-items: center; }
+
+  .board-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px 12px; width: 100%; overflow: hidden; }
+  #board {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+    gap: 3px;
+    width: 100%;
+    max-width: 355px;
+    aspect-ratio: 1/1;
+    background: rgba(15, 76, 117, 0.78);
+    border: 4px solid rgba(187, 225, 250, 0.85);
+    border-radius: 18px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.45), inset 0 0 16px rgba(15, 76, 117, 0.9);
+    padding: 6px;
+  }
+  .cell { width: 100%; height: 100%; background: rgba(255, 255, 255, 0.14); border-radius: 8px; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; }
+  .cell.void { background: transparent !important; pointer-events: none; }
+  .fruit-wrap { width: 88%; height: 88%; display: flex; align-items: center; justify-content: center; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); filter: drop-shadow(0 4px 3px rgba(0,0,0,0.45)); position: relative; }
+  .cell.selected .fruit-wrap { transform: scale(1.22); filter: drop-shadow(0 0 8px #fff); }
+
+  .jelly-bag { position: absolute; inset: -2px; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.8), rgba(200,230,255,0.35) 60%, rgba(150,200,255,0.65)); border: 2px solid #fff; border-radius: 10px; box-shadow: inset 0 0 6px #fff; pointer-events: none; z-index: 4; }
+  .stripe-belt { position: absolute; left: 4%; right: 4%; top: 42%; height: 18%; background: linear-gradient(90deg, rgba(255,255,255,0.4), #fff, rgba(255,255,255,0.4)); border-radius: 6px; box-shadow: 0 0 6px #fff; pointer-events: none; z-index: 3; }
+  .cell.bomb .fruit-wrap { animation: pulsePower 0.65s infinite alternate; filter: drop-shadow(0 0 8px #ffbe0b); }
+  .cell.rainbow .fruit-wrap { animation: spinPower 2.5s linear infinite; }
+  @keyframes pulsePower { from { transform: scale(0.94); } to { transform: scale(1.12); } }
   @keyframes spinPower { 100% { transform: rotate(360deg); } }
 
-  /* ফ্লোটিং স্কোর ও লেজার বিম */
-  .float-score { position: fixed; pointer-events: none; font-weight: 900; font-size: 22px; color: #ffbe0b; -webkit-text-stroke: 1.5px #590d22; text-shadow: 0 3px 6px rgba(0,0,0,0.5); z-index: 9000; animation: floatUpScore 0.85s ease-out forwards; }
+  .float-score { position: fixed; pointer-events: none; font-weight: 900; font-size: 21px; color: #ffbe0b; -webkit-text-stroke: 1.5px #590d22; text-shadow: 0 3px 6px rgba(0,0,0,0.5); z-index: 9000; animation: floatUpScore 0.85s ease-out forwards; }
   @keyframes floatUpScore { 0% { opacity: 1; transform: translateY(0) scale(0.7); } 50% { transform: translateY(-25px) scale(1.25); } 100% { opacity: 0; transform: translateY(-55px) scale(1); } }
-  .laser-beam-h { position: fixed; left: 0; right: 0; height: 26px; background: linear-gradient(90deg, transparent, #fff, #ffbe0b, #fff, transparent); z-index: 8500; pointer-events: none; animation: beamFlash 0.45s ease-out forwards; }
-  .laser-beam-v { position: fixed; top: 0; bottom: 0; width: 26px; background: linear-gradient(180deg, transparent, #fff, #00f5d4, #fff, transparent); z-index: 8500; pointer-events: none; animation: beamFlash 0.45s ease-out forwards; }
+  .laser-beam-h { position: fixed; left: 0; right: 0; height: 24px; background: linear-gradient(90deg, transparent, #fff, #ffbe0b, #fff, transparent); z-index: 8500; pointer-events: none; animation: beamFlash 0.45s ease-out forwards; }
+  .laser-beam-v { position: fixed; top: 0; bottom: 0; width: 24px; background: linear-gradient(180deg, transparent, #fff, #00f5d4, #fff, transparent); z-index: 8500; pointer-events: none; animation: beamFlash 0.45s ease-out forwards; }
   @keyframes beamFlash { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.8); } }
 
-  /* টিউটোরিয়াল হাত */
   #guide-hand { position: fixed; font-size: 38px; z-index: 8800; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.7)); animation: swipeHand 1.2s infinite ease-in-out; display: none; }
   @keyframes swipeHand { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(28px, 0) scale(0.9); } }
 
-  /* গেম বটম বাটন ও পপআপ */
-  .game-bot { display: flex; justify-content: center; gap: 22px; padding: 8px; }
-  .b-circle { width: 52px; height: 52px; border-radius: 50%; background: #ffbe0b; border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 8px rgba(0,0,0,0.4); cursor: pointer; }
+  .game-bot { display: flex; justify-content: space-between; align-items: center; padding: 6px 18px; }
+  .b-circle { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ffe169, #f77f00); border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.4); cursor: pointer; }
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 9200; display: none; align-items: center; justify-content: center; padding: 20px; }
   .candy-card { background: #fff0f3; border: 4px solid #ff4d6d; border-radius: 24px; padding: 24px; width: 100%; max-width: 310px; text-align: center; position: relative; box-shadow: 0 12px 30px rgba(0,0,0,0.6); }
   .x-btn { position: absolute; top: -12px; right: -12px; width: 34px; height: 34px; border-radius: 50%; background: #ff0a54; border: 3px solid #fff; color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  .pink-btn { background: linear-gradient(180deg, #ff4d6d, #c9184a); color: #fff; border: 3px solid #fff; padding: 12px 28px; border-radius: 25px; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 12px rgba(0,0,0,0.3); margin-top: 10px; }
+  .pink-btn { background: linear-gradient(180deg, #70e000, #38b000); color: #fff; border: 3px solid #fff; padding: 12px 28px; border-radius: 25px; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 12px rgba(0,0,0,0.3); margin-top: 10px; text-shadow: 0 2px 2px rgba(0,0,0,0.4); }
   .win-stars { font-size: 46px; margin: 10px 0; letter-spacing: 8px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); animation: popStars 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
   @keyframes popStars { 0% { transform: scale(0.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-  #game-screen {
-    background: linear-gradient(180deg, #38b6ff 0%, #90e0ef 52%, #70e000 53%, #38b000 100%) !important;
-  }
-  .hud {
-    background: linear-gradient(180deg, #e09f5a 0%, #b06c2c 100%) !important;
-    border-bottom: 4px solid #7f4f24 !important;
-    border-radius: 0 0 22px 22px !important;
-  }
-  .board-wrap {
-    padding: 8px 12px !important;
-    width: 100% !important;
-    overflow: hidden !important;
-  }
-  #board {
-    display: grid !important;
-    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
-    grid-template-rows: repeat(8, minmax(0, 1fr)) !important;
-    gap: 3px !important;
-    width: 100% !important;
-    max-width: 355px !important;
-    aspect-ratio: 1/1 !important;
-    background: rgba(15, 76, 117, 0.78) !important;
-    border: 4px solid rgba(187, 225, 250, 0.8) !important;
-    border-radius: 18px !important;
-    padding: 5px !important;
-  }
-  .cell {
-    width: 100% !important;
-    height: 100% !important;
-    background: rgba(255, 255, 255, 0.14) !important;
-    border-radius: 8px !important;
-    overflow: hidden !important;
-  }
-  .fruit-icon {
-    font-size: 26px !important;
-    line-height: 1 !important;
-    filter: drop-shadow(0 3px 2px rgba(0,0,0,0.45)) saturate(1.35) contrast(1.15) !important;
-  }
-  .frosting {
-    font-size: 24px !important;
-    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.85), rgba(173,232,244,0.5)) !important;
-    border: 2px solid #fff !important;
-    border-radius: 9px !important;
-  }
-   #map-screen {
-    background: linear-gradient(180deg, #48cae4 0%, #90e0ef 25%, #80ed99 60%, #38b000 100%) !important;
-    height: 100vh !important;
-    overflow: hidden !important;
-  }
-  .map-bg-video {
-    display: none !important;
-  }
-  #map-container {
-    flex: 1 !important;
-    height: calc(100vh - 115px) !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    padding: 30px 0 140px !important;
-  }
-
 </style>
 </head>
 <body>
 <div class="app">
 
-  <!-- ২০ সেকেন্ডের লোডিং স্ক্রিন -->
   <div id="my-custom-splash">
     <div class="loader-wrap">
       <div class="loader-bar">
@@ -164,23 +125,15 @@
     </div>
   </div>
 
-  <!-- লেভেল লোডিং টিপস স্ক্রিন -->
   <div id="level-tip-screen">
-    <div class="tip-card" id="tip-visual">🍌🍌🍌🍌 <span style="font-size:32px;font-weight:900;">=</span> 🚀</div>
+    <div class="tip-card" id="tip-visual"></div>
     <div style="font-size:32px;font-weight:900;text-shadow:0 3px 6px rgba(0,0,0,0.5);">Loading.....</div>
   </div>
 
-  <!-- টিউটোরিয়াল গাইড হাত -->
   <div id="guide-hand">👆</div>
-
-  <!-- ব্যাকগ্রাউন্ড মিউজিক -->
   <audio id="bg-music" src="desifreemusic_traditional_folk_nostalgia_background_music_for_documentary.mp3" loop preload="auto"></audio>
 
-  <!-- ম্যাপ স্ক্রিন -->
   <div id="map-screen" class="screen active">
-    <video class="map-bg-video" autoplay loop muted playsinline>
-      <source src="map_bg.mp4" type="video/mp4">
-    </video>
     <div class="top-bar">
       <div class="top-pill">❤️ 5 <span style="color:#2dc653;font-size:11px;">Full</span></div>
       <div class="top-pill">🪙 <span class="g-val">0</span></div>
@@ -195,44 +148,56 @@
     </div>
   </div>
 
-  <!-- গেম স্ক্রিন -->
   <div id="game-screen" class="screen">
     <div class="hud">
-      <div style="text-align:center;"><div style="font-size:12px;color:#ffd166;">Moves</div><div id="moves" style="font-size:24px;font-weight:900;">28</div></div>
-      <div style="flex:1;margin:0 14px;">
-        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin-bottom:4px;"><span>Target 🧊</span><span id="target">4</span></div>
-        <div style="width:100%;height:12px;background:#1b4332;border-radius:10px;border:2px solid #ffd166;overflow:hidden;"><div id="progress" style="width:0%;height:100%;background:#70e000;transition:width 0.3s;"></div></div>
+      <div class="moves-badge">
+        <div style="font-size:10px;font-weight:bold;color:#ffe8d6;">Moves</div>
+        <div id="moves" style="font-size:22px;font-weight:900;line-height:1;">28</div>
       </div>
-      <div class="gear-btn" onclick="openPop('settings-pop')">⚙️</div>
+      <div class="hud-center">
+        <div style="display:flex;justify-content:space-between;width:100%;font-size:13px;font-weight:900;margin-bottom:4px;">
+          <span>🧊 Target: <span id="target" style="color:#ffbe0b;">4</span></span>
+          <span>⭐ <span id="score-val" style="color:#80ed99;">0</span></span>
+        </div>
+        <div style="width:100%;height:11px;background:#3d2314;border-radius:10px;border:2px solid #ffd166;overflow:hidden;">
+          <div id="progress" style="width:0%;height:100%;background:linear-gradient(90deg,#ffbe0b,#70e000);transition:width 0.3s;"></div>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <div id="lvl-badge" style="font-size:12px;font-weight:900;color:#ffe8d6;">LEVEL 1</div>
+        <div style="font-size:12px;letter-spacing:1px;">⭐⭐⭐</div>
+      </div>
     </div>
+
     <div class="board-wrap"><div id="board"></div></div>
+
     <div class="game-bot">
-      <div class="b-circle" style="background:#ff4d6d;color:#fff;" onclick="goScreen('map-screen')">🏠</div>
-      <div class="b-circle" onclick="shuffleBoard()">🔀</div>
-      <div class="b-circle" onclick="watchAd(0)">📺</div>
+      <div class="gear-btn" onclick="openPop('settings-pop')">⚙️</div>
+      <div style="display:flex;gap:16px;">
+        <div class="b-circle" style="background:radial-gradient(circle at 30% 30%,#ff758f,#c9184a);color:#fff;" onclick="goScreen('map-screen')">🏠</div>
+        <div class="b-circle" onclick="shuffleBoard()">🔀</div>
+        <div class="b-circle" onclick="watchAd(0)">📺</div>
+      </div>
     </div>
   </div>
 
-  <!-- লেভেল শুরু পপআপ -->
   <div class="overlay" id="level-pop">
-    <div class="candy-card">
+    <div class="candy-card" style="background:#fff8eb;border-color:#d48c46;">
       <div class="x-btn" onclick="closePop('level-pop')">✕</div>
-      <h2 id="pop-lvl" style="color:#c9184a;font-size:28px;margin-bottom:8px;">Level 1</h2>
-      <p style="color:#590d22;font-weight:bold;margin-bottom:14px;">Clear all ice blocks 🧊 to win!</p>
-      <button class="pink-btn" onclick="startLevel()">Play! ▶️</button>
+      <h2 id="pop-lvl" style="color:#9c4221;font-size:28px;margin-bottom:8px;">Level 1</h2>
+      <p style="color:#5c3317;font-weight:bold;margin-bottom:14px;">Pop all jelly bags to win!</p>
+      <button class="pink-btn" onclick="startLevel()">Play!</button>
     </div>
   </div>
 
-  <!-- জয়ী হওয়ার পপআপ -->
   <div class="overlay" id="win-pop">
-    <div class="candy-card" style="background:linear-gradient(180deg,#fff0f3,#ffe5ec);">
+    <div class="candy-card" style="background:linear-gradient(180deg,#fff8eb,#ffe8cc);border-color:#f77f00;">
       <h2 id="win-head" style="color:#2b9348;font-size:24px;">Level Complete!</h2>
-      <p style="color:#590d22;font-weight:bold;margin:8px 0;">Awesome Fruit Blast! 🎉</p>
-      <button class="pink-btn" onclick="nextLevelUnlock()">Next Level ⏭️</button>
+      <p style="color:#5c3317;font-weight:bold;margin:8px 0;">Score: <span id="win-score">0</span></p>
+      <button class="pink-btn" onclick="nextLevelUnlock()">Next!</button>
     </div>
   </div>
 
-  <!-- সেটিংস পপআপ (Sound, Vibration এবং Music সহ) -->
   <div class="overlay" id="settings-pop">
     <div class="candy-card">
       <div class="x-btn" onclick="closePop('settings-pop')">✕</div>
@@ -249,11 +214,10 @@
         <span style="font-size:17px;font-weight:bold;color:#333;">🎵 Music</span>
         <input type="checkbox" id="bgm-checkbox" checked onchange="toggleBgmSetting()" style="width:22px;height:22px;accent-color:#007aff;">
       </div>
-      <button class="pink-btn" onclick="closePop('settings-pop')">Done</button>
+      <button class="pink-btn" style="background:linear-gradient(180deg,#ff4d6d,#c9184a);" onclick="closePop('settings-pop')">Done</button>
     </div>
   </div>
 
-  <!-- অ্যাড রিওয়ার্ড পপআপ -->
   <div class="overlay" id="ad-modal">
     <div class="candy-card">
       <div class="x-btn" onclick="closePop('ad-modal')">✕</div>
@@ -264,18 +228,26 @@
   </div>
 
 </div>
-
 <script>
-const FRUITS = ['🍌', '🍓', '🍏', '🫐', '🥭'];
+const SVG_FRUITS = [
+  '<svg viewBox="0 0 64 64" width="100%" height="100%"><defs><linearGradient id="gBan" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="45%" stop-color="#ffd100"/><stop offset="100%" stop-color="#e09f00"/></linearGradient></defs><path d="M46 10 C52 24, 46 48, 16 52 C12 52, 10 47, 14 44 C32 38, 38 22, 40 10 Z" fill="url(#gBan)" stroke="#b37400" stroke-width="2"/><path d="M40 10 L44 7 L46 10 Z" fill="#5c3a21"/><path d="M38 18 C36 28, 30 38, 20 43" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.8"/></svg>',
+  '<svg viewBox="0 0 64 64" width="100%" height="100%"><defs><radialGradient id="gStr" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ff8fa3"/><stop offset="45%" stop-color="#ff0a54"/><stop offset="100%" stop-color="#9d0208"/></radialGradient></defs><path d="M32 56 C16 48, 12 28, 22 20 C28 16, 36 16, 42 20 C52 28, 48 48, 32 56 Z" fill="url(#gStr)" stroke="#800f2f" stroke-width="2"/><path d="M20 20 L32 12 L44 20 L36 23 L32 18 L28 23 Z" fill="#38b000" stroke="#1b4332" stroke-width="1.5"/><circle cx="25" cy="30" r="1.8" fill="#ffe169"/><circle cx="33" cy="28" r="1.8" fill="#ffe169"/><circle cx="39" cy="33" r="1.8" fill="#ffe169"/><circle cx="28" cy="40" r="1.8" fill="#ffe169"/><circle cx="35" cy="42" r="1.8" fill="#ffe169"/><ellipse cx="24" cy="26" rx="4" ry="2.2" transform="rotate(-30 24 26)" fill="#fff" opacity="0.7"/></svg>',
+  '<svg viewBox="0 0 64 64" width="100%" height="100%"><defs><radialGradient id="gPear" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#d8f3dc"/><stop offset="45%" stop-color="#70e000"/><stop offset="100%" stop-color="#2b9348"/></radialGradient></defs><path d="M32 14 C38 14, 40 24, 44 32 C50 42, 46 56, 32 56 C18 56, 14 42, 20 32 C24 24, 26 14, 32 14 Z" fill="url(#gPear)" stroke="#1b4332" stroke-width="2"/><path d="M32 14 C32 9, 36 7, 38 8" fill="none" stroke="#5c3a21" stroke-width="3" stroke-linecap="round"/><ellipse cx="25" cy="36" rx="3.5" ry="6" transform="rotate(-15 25 36)" fill="#fff" opacity="0.65"/></svg>',
+  '<svg viewBox="0 0 64 64" width="100%" height="100%"><defs><radialGradient id="gBlue" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#90e0ef"/><stop offset="45%" stop-color="#0077b6"/><stop offset="100%" stop-color="#03045e"/></radialGradient></defs><circle cx="32" cy="34" r="22" fill="url(#gBlue)" stroke="#023e8a" stroke-width="2"/><polygon points="26,14 32,18 38,14 35,21 29,21" fill="#023e8a"/><ellipse cx="23" cy="26" rx="5" ry="3" transform="rotate(-35 23 26)" fill="#fff" opacity="0.8"/></svg>',
+  '<svg viewBox="0 0 64 64" width="100%" height="100%"><defs><radialGradient id="gMan" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ffe5ec"/><stop offset="45%" stop-color="#ff9e00"/><stop offset="100%" stop-color="#d00000"/></radialGradient></defs><circle cx="32" cy="34" r="22" fill="url(#gMan)" stroke="#9d0208" stroke-width="2"/><path d="M32 12 Q42 6 46 14 Q38 18 32 12 Z" fill="#38b000"/><ellipse cx="23" cy="26" rx="5" ry="3" transform="rotate(-35 23 26)" fill="#fff" opacity="0.75"/></svg>'
+];
+
+const SVG_BOMB = '<svg viewBox="0 0 64 64" width="100%" height="100%"><defs><radialGradient id="gBomb" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#6c757d"/><stop offset="50%" stop-color="#212529"/><stop offset="100%" stop-color="#000"/></radialGradient></defs><circle cx="32" cy="36" r="20" fill="url(#gBomb)" stroke="#ffd166" stroke-width="2.5"/><path d="M32 16 Q38 8 46 10" fill="none" stroke="#ffbe0b" stroke-width="3" stroke-linecap="round"/><circle cx="47" cy="10" r="4" fill="#ff0a54"/><ellipse cx="24" cy="28" rx="4.5" ry="2.5" transform="rotate(-35 24 28)" fill="#fff" opacity="0.7"/></svg>';
+const SVG_RAINBOW = '<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="32" r="22" fill="#fff" stroke="#ffd166" stroke-width="3"/><circle cx="32" cy="32" r="15" fill="none" stroke="#ff0a54" stroke-width="4" stroke-dasharray="12 6"/><circle cx="32" cy="32" r="8" fill="#00b4d8"/><circle cx="26" cy="24" rx="4" ry="2" fill="#fff" opacity="0.9"/></svg>';
+
 const MAX_LEVELS = 200;
 let unlockedLvl = parseInt(localStorage.getItem('fruit_lvl') || '1');
-let selLvl = unlockedLvl, gold = 0, activeTypes = 4, grid = [], specials = [], moves = 28, frostLeft = 10, totalFrost = 10, sel = null, busy = false, sx = 0, sy = 0, tCell = null;
+let selLvl = unlockedLvl, gold = 0, score = 0, activeTypes = 4, grid = [], jelly = [], specials = [], moves = 28, frostLeft = 10, totalFrost = 10, sel = null, busy = false, sx = 0, sy = 0, tCell = null;
 const ROWS = 8, COLS = 8, boardEl = document.getElementById('board');
 let audioCtx = null;
 
-const FRUIT_COLORS = ['#ffe169', '#ff2a6d', '#80ed99', '#4361ee', '#ff9e00'];
+const FRUIT_COLORS = ['#ffd100', '#ff0a54', '#70e000', '#0077b6', '#ff9e00'];
 
-// ভিডিওর মতো মিষ্টি জুসি পপ ও ব্লাস্ট সাউন্ড
 function playBlast(combo = 1, isSpecial = false) {
   if (!document.getElementById('snd-toggle')?.checked) return;
   try {
@@ -284,10 +256,10 @@ function playBlast(combo = 1, isSpecial = false) {
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    const baseFreq = (isSpecial ? 520 : 360) + (combo * 85);
+    const baseFreq = (isSpecial ? 540 : 380) + (combo * 90);
     osc.type = isSpecial ? 'triangle' : 'sine';
     osc.frequency.setValueAtTime(baseFreq, now);
-    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.75, now + 0.14);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.8, now + 0.14);
     gain.gain.setValueAtTime(0.38, now);
     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
     osc.connect(gain);
@@ -301,8 +273,8 @@ function spawnFloatScore(cell, pts) {
   const rect = cell.getBoundingClientRect();
   const el = document.createElement('div');
   el.className = 'float-score';
-  el.innerText = '+' + pts;
-  el.style.left = (rect.left + rect.width / 2 - 20) + 'px';
+  el.innerText = pts;
+  el.style.left = (rect.left + rect.width / 2 - 15) + 'px';
   el.style.top = (rect.top + rect.height / 2 - 15) + 'px';
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 850);
@@ -312,29 +284,28 @@ function triggerLaserBeam(cell, isHorizontal) {
   const rect = cell.getBoundingClientRect();
   const beam = document.createElement('div');
   beam.className = isHorizontal ? 'laser-beam-h' : 'laser-beam-v';
-  if (isHorizontal) beam.style.top = (rect.top + rect.height / 2 - 13) + 'px';
-  else beam.style.left = (rect.left + rect.width / 2 - 13) + 'px';
+  if (isHorizontal) beam.style.top = (rect.top + rect.height / 2 - 12) + 'px';
+  else beam.style.left = (rect.left + rect.width / 2 - 12) + 'px';
   document.body.appendChild(beam);
   setTimeout(() => beam.remove(), 450);
 }
 
 function blastFX(cell, fruitIdx, pts = 10) {
   const color = FRUIT_COLORS[fruitIdx] || '#ffbe0b';
-  cell.style.position = 'relative'; cell.style.overflow = 'visible'; cell.style.zIndex = '60';
   spawnFloatScore(cell, pts);
   const stain = document.createElement('div');
-  stain.style.cssText = `position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle, ${color} 25%, transparent 75%);pointer-events:none;opacity:0.95;transition:all 0.45s ease-out;transform:scale(0.6);`;
+  stain.style.cssText = 'position:absolute;inset:-4px;border-radius:50%;background:radial-gradient(circle, ' + color + ' 25%, transparent 75%);pointer-events:none;opacity:0.95;transition:all 0.45s ease-out;transform:scale(0.6);z-index:20;';
   cell.appendChild(stain);
-  requestAnimationFrame(() => { stain.style.transform = 'scale(2.1)'; stain.style.opacity = '0'; });
+  requestAnimationFrame(() => { stain.style.transform = 'scale(2.0)'; stain.style.opacity = '0'; });
   setTimeout(() => stain.remove(), 460);
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 8; i++) {
     const drop = document.createElement('div');
-    const size = 5 + Math.random() * 7;
-    drop.style.cssText = `position:absolute;width:${size}px;height:${size}px;border-radius:50%;background:${color};pointer-events:none;transition:all 0.4s ease-out;transform:translate(0,0) scale(1);opacity:1;`;
+    const size = 5 + Math.random() * 6;
+    drop.style.cssText = 'position:absolute;width:' + size + 'px;height:' + size + 'px;border-radius:50%;background:' + color + ';pointer-events:none;transition:all 0.4s ease-out;transform:translate(0,0) scale(1);opacity:1;z-index:20;';
     cell.appendChild(drop);
-    const angle = (Math.PI * 2 * i) / 10;
-    const dist = 28 + Math.random() * 28;
-    requestAnimationFrame(() => { drop.style.transform = `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px) scale(0.2)`; drop.style.opacity = '0'; });
+    const angle = (Math.PI * 2 * i) / 8;
+    const dist = 24 + Math.random() * 24;
+    requestAnimationFrame(() => { drop.style.transform = 'translate(' + (Math.cos(angle)*dist) + 'px, ' + (Math.sin(angle)*dist) + 'px) scale(0.2)'; drop.style.opacity = '0'; });
     setTimeout(() => drop.remove(), 410);
   }
 }
@@ -349,7 +320,7 @@ function closePop(id) { document.getElementById(id).style.display = 'none'; }
 function askLevel(l) {
   selLvl = l;
   const isHard = (l % 10 === 0);
-  document.getElementById('pop-lvl').innerHTML = isHard ? `Level ${l} <span style="display:block;font-size:14px;color:#ff0a54;margin-top:4px;">🔥 HARD LEVEL</span>` : `Level ${l}`;
+  document.getElementById('pop-lvl').innerHTML = isHard ? 'Level ' + l + ' <span style="display:block;font-size:14px;color:#ff0a54;margin-top:4px;">🔥 HARD LEVEL</span>' : 'Level ' + l;
   openPop('level-pop');
 }
 
@@ -358,12 +329,9 @@ function startLevel() {
   closePop('level-pop');
   const tipEl = document.getElementById('level-tip-screen');
   const visEl = document.getElementById('tip-visual');
-  const tips = [
-    '🍌🍌🍌🍌 <span style="font-size:32px;font-weight:900;">=</span> 🚀',
-    '🍓🍓🍓🍓🍓 <span style="font-size:32px;font-weight:900;">=</span> 🌈',
-    'L / T Shape <span style="font-size:32px;font-weight:900;">=</span> 💣'
-  ];
-  if (visEl) visEl.innerHTML = tips[Math.floor(Math.random() * tips.length)];
+  if (visEl) {
+    visEl.innerHTML = '<div style="width:44px;height:44px;">' + SVG_FRUITS[3] + '</div><div style="width:44px;height:44px;">' + SVG_FRUITS[3] + '</div><div style="width:44px;height:44px;">' + SVG_FRUITS[3] + '</div><div style="width:44px;height:44px;">' + SVG_FRUITS[3] + '</div><span style="font-weight:900;">=</span><div style="width:48px;height:48px;">' + SVG_BOMB + '</div>';
+  }
   if (tipEl) tipEl.style.display = 'flex';
 
   setTimeout(() => {
@@ -371,41 +339,42 @@ function startLevel() {
     const isHard = (selLvl % 10 === 0);
     moves = isHard ? 18 : (selLvl <= 10 ? 28 : 24);
     activeTypes = selLvl <= 15 ? 4 : 5;
+    score = 0;
+    document.getElementById('lvl-badge').innerText = 'LEVEL ' + selLvl;
     goScreen('game-screen');
     initGame();
   }, 1400);
 }
 
 function initGame() {
-  boardEl.innerHTML = ''; grid = []; specials = []; frostLeft = 0;
+  boardEl.innerHTML = ''; grid = []; jelly = []; specials = []; frostLeft = 0;
   const isHard = (selLvl % 10 === 0);
-  const pat = selLvl % 5;
+  const pat = selLvl % 4;
   for (let r = 0; r < ROWS; r++) {
-    grid[r] = []; specials[r] = [];
+    grid[r] = []; jelly[r] = []; specials[r] = [];
     for (let c = 0; c < COLS; c++) {
-      specials[r][c] = 0; // 0=normal, 1=rocket, 2=bomb, 3=rainbow
-      let kind = 'fruit';
-      if (!isHard && selLvl <= 5) {
-        if (r >= 3 && r <= 4 && c >= 3 && c <= 4) kind = 'frost';
-      } else if (isHard) {
-        if ((r >= 2 && r <= 5 && c >= 2 && c <= 5) && (r + c) % 2 === 0) kind = 'frost';
-      } else {
-        if (pat === 1 && r < 2 && c > 5) kind = 'void';
-        else if (pat === 1 && r >= 5 && c >= 4) kind = 'frost';
-        else if (pat === 2 && r >= 3 && r <= 4 && c >= 3 && c <= 4) kind = 'frost';
-        else if (pat === 3 && r >= 3 && r <= 4 && c >= 2 && c <= 5) kind = 'frost';
-        else if (pat === 4 && r >= 3 && r <= 5 && (r + c) % 2 === 0) kind = 'frost';
-        else if (pat === 0 && (r === 2 || r === 5) && c >= 2 && c <= 5) kind = 'frost';
-      }
+      specials[r][c] = 0; jelly[r][c] = 0;
+      let isVoid = false;
+      if ((r === 0 || r === 7) && (c === 0 || c === 7)) isVoid = true;
+      else if (pat === 1 && (r === 0 || r === 7) && (c === 1 || c === 6)) isVoid = true;
 
-      if (kind === 'void') grid[r][c] = -2;
-      else if (kind === 'frost') { grid[r][c] = 99; frostLeft++; }
-      else {
+      if (isVoid) {
+        grid[r][c] = -2;
+      } else {
         let t;
         do { t = Math.floor(Math.random() * activeTypes); }
         while ((c >= 2 && grid[r][c-1] === t && grid[r][c-2] === t) || (r >= 2 && grid[r-1][c] === t && grid[r-2][c] === t));
         grid[r][c] = t;
+
+        if (!isHard && selLvl <= 5) {
+          if (r >= 3 && r <= 4 && c >= 3 && c <= 4) { jelly[r][c] = 1; frostLeft++; }
+        } else if (isHard) {
+          if (r >= 2 && r <= 5 && c >= 2 && c <= 5 && (r + c) % 2 === 0) { jelly[r][c] = 1; frostLeft++; }
+        } else {
+          if ((r === 2 || r === 5) && c >= 2 && c <= 5) { jelly[r][c] = 1; frostLeft++; }
+        }
       }
+
       const cell = document.createElement('div');
       cell.className = grid[r][c] === -2 ? 'cell void' : 'cell';
       cell.dataset.r = r; cell.dataset.c = c;
@@ -441,22 +410,25 @@ function drawBoard() {
   const cells = boardEl.children;
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
-      const cell = cells[r * COLS + c], v = grid[r][c], sp = specials[r][c];
-      cell.style.zIndex = '1';
+      const cell = cells[r * COLS + c], v = grid[r][c], sp = specials[r][c], hasJelly = jelly[r][c] === 1;
       cell.classList.toggle('selected', sel && sel.r === r && sel.c === c);
-      cell.classList.toggle('rocket', sp === 1);
       cell.classList.toggle('bomb', sp === 2);
       cell.classList.toggle('rainbow', sp === 3);
       if (v === -2) continue;
-      cell.firstChild.style.opacity = '1'; cell.firstChild.style.transform = 'scale(1)';
-      if (v === 99) { cell.firstChild.className = 'frosting'; cell.firstChild.innerText = '🧊'; }
-      else {
-        cell.firstChild.className = 'fruit-icon';
-        if (sp === 3) cell.firstChild.innerText = '🌈';
-        else if (sp === 2) cell.firstChild.innerText = '💣';
-        else if (sp === 1) cell.firstChild.innerText = '🚀';
-        else cell.firstChild.innerText = FRUITS[v];
-      }
+
+      const wrap = cell.firstChild;
+      wrap.className = 'fruit-wrap';
+      wrap.style.opacity = '1';
+      wrap.style.transform = 'scale(1)';
+
+      let inner = '';
+      if (sp === 3) inner = SVG_RAINBOW;
+      else if (sp === 2) inner = SVG_BOMB;
+      else inner = SVG_FRUITS[v] || '';
+
+      if (sp === 1) inner += '<div class="stripe-belt"></div>';
+      if (hasJelly) inner += '<div class="jelly-bag"></div>';
+      wrap.innerHTML = inner;
     }
   }
   showTutorialHint();
@@ -482,14 +454,14 @@ function tEnd(e) {
 function tapCell(r, c) {
   const hand = document.getElementById('guide-hand');
   if (hand) hand.style.display = 'none';
-  if (busy || grid[r][c] < 0 || grid[r][c] === 99) return;
+  if (busy || grid[r][c] < 0) return;
   if (!sel) { sel = {r, c}; drawBoard(); return; }
   if (Math.abs(sel.r - r) + Math.abs(sel.c - c) === 1) { const r1 = sel.r, c1 = sel.c; sel = null; swapTry(r1, c1, r, c); }
   else { sel = {r, c}; drawBoard(); }
 }
 
 async function swapTry(r1, c1, r2, c2) {
-  if (grid[r1][c1] === 99 || grid[r2][c2] === 99 || grid[r2][c2] === -2) return;
+  if (grid[r1][c1] === -2 || grid[r2][c2] === -2) return;
   busy = true;
   [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
   [specials[r1][c1], specials[r2][c2]] = [specials[r2][c2], specials[r1][c1]];
@@ -515,9 +487,9 @@ function findM() {
         let len = 1;
         while (c + len < COLS && grid[r][c + len] === t) len++;
         if (len >= 3) {
-          for (let i = 0; i < len; i++) hSet.add(`${r},${c+i}`);
-          if (len === 4) newSpecials.push({r, c: c + 1, type: 1, fruit: t});
-          else if (len >= 5) newSpecials.push({r, c: c + 2, type: 3, fruit: t});
+          for (let i = 0; i < len; i++) hSet.add(r + ',' + (c + i));
+          if (len === 4) newSpecials.push({r: r, c: c + 1, type: 1, fruit: t});
+          else if (len >= 5) newSpecials.push({r: r, c: c + 2, type: 3, fruit: t});
         }
         c += len;
       } else c++;
@@ -533,12 +505,12 @@ function findM() {
         while (r + len < ROWS && grid[r + len][c] === t) len++;
         if (len >= 3) {
           for (let i = 0; i < len; i++) {
-            const key = `${r+i},${c}`;
-            if (hSet.has(key)) newSpecials.push({r: r + i, c, type: 2, fruit: t}); // L বা T শেপ হলে বোমা!
+            const key = (r + i) + ',' + c;
+            if (hSet.has(key)) newSpecials.push({r: r + i, c: c, type: 2, fruit: t});
             vSet.add(key);
           }
-          if (len === 4) newSpecials.push({r: r + 1, c, type: 1, fruit: t});
-          else if (len >= 5) newSpecials.push({r: r + 2, c, type: 3, fruit: t});
+          if (len === 4) newSpecials.push({r: r + 1, c: c, type: 1, fruit: t});
+          else if (len >= 5) newSpecials.push({r: r + 2, c: c, type: 3, fruit: t});
         }
         r += len;
       } else r++;
@@ -552,7 +524,7 @@ function findM() {
 
 async function runM(res, combo = 1) {
   const cells = boardEl.children;
-  let toClear = new Set(res.matches.map(m => `${m.r},${m.c}`));
+  let toClear = new Set(res.matches.map(m => m.r + ',' + m.c));
   let hasSpecialBlast = false;
 
   res.matches.forEach(({r, c}) => {
@@ -561,14 +533,14 @@ async function runM(res, combo = 1) {
       hasSpecialBlast = true;
       triggerLaserBeam(cells[r * COLS + c], true);
       triggerLaserBeam(cells[r * COLS + c], false);
-      for (let i = 0; i < COLS; i++) if (grid[r][i] !== -2) toClear.add(`${r},${i}`);
-      for (let i = 0; i < ROWS; i++) if (grid[i][c] !== -2) toClear.add(`${i},${c}`);
+      for (let i = 0; i < COLS; i++) if (grid[r][i] !== -2) toClear.add(r + ',' + i);
+      for (let i = 0; i < ROWS; i++) if (grid[i][c] !== -2) toClear.add(i + ',' + c);
     } else if (sp === 2) {
       hasSpecialBlast = true;
       for (let dr = -1; dr <= 1; dr++) {
         for (let dc = -1; dc <= 1; dc++) {
           const nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] !== -2) toClear.add(`${nr},${nc}`);
+          if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] !== -2) toClear.add(nr + ',' + nc);
         }
       }
     } else if (sp === 3) {
@@ -576,7 +548,7 @@ async function runM(res, combo = 1) {
       const targetF = grid[r][c];
       for (let rr = 0; rr < ROWS; rr++) {
         for (let cc = 0; cc < COLS; cc++) {
-          if (grid[rr][cc] === targetF) toClear.add(`${rr},${cc}`);
+          if (grid[rr][cc] === targetF) toClear.add(rr + ',' + cc);
         }
       }
     }
@@ -588,18 +560,15 @@ async function runM(res, combo = 1) {
     const [r, c] = key.split(',').map(Number);
     const cell = cells[r * COLS + c], fIdx = grid[r][c];
     const pts = (specials[r][c] > 0 ? 150 : 10) * combo;
+    score += pts;
     if (cell && fIdx >= 0) {
       blastFX(cell, fIdx, pts);
-      cell.firstChild.style.transform = 'scale(1.5)';
+      cell.firstChild.style.transform = 'scale(1.45)';
       cell.firstChild.style.opacity = '0';
     }
-    if (grid[r][c] === 99) frostLeft--;
+    if (jelly[r][c] === 1) { jelly[r][c] = 0; frostLeft--; }
     grid[r][c] = -1;
     specials[r][c] = 0;
-    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => {
-      const nr = r + dr, nc = c + dc;
-      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] === 99) { grid[nr][nc] = -1; frostLeft--; }
-    });
   });
 
   res.newSpecials.forEach(sp => {
@@ -618,7 +587,7 @@ async function runM(res, combo = 1) {
       }
     }
     for (let r = ROWS - 1; r >= 0; r--) {
-      if (grid[r][c] === -2 || grid[r][c] === 99) continue;
+      if (grid[r][c] === -2) continue;
       if (validItems.length > 0) {
         const item = validItems.pop();
         grid[r][c] = item.f; specials[r][c] = item.sp;
@@ -636,6 +605,7 @@ async function runM(res, combo = 1) {
 function updUI() {
   document.getElementById('moves').innerText = moves;
   document.getElementById('target').innerText = Math.max(0, frostLeft);
+  document.getElementById('score-val').innerText = score.toLocaleString();
   document.getElementById('progress').style.width = Math.min(100, ((totalFrost - frostLeft) / totalFrost) * 100) + '%';
 }
 
@@ -643,7 +613,8 @@ function checkEnd() {
   const hand = document.getElementById('guide-hand');
   if (hand) hand.style.display = 'none';
   if (frostLeft <= 0) {
-    document.getElementById('win-head').innerHTML = `Level ${selLvl} Complete!<div class="win-stars">⭐⭐⭐</div>`;
+    document.getElementById('win-score').innerText = score.toLocaleString();
+    document.getElementById('win-head').innerHTML = 'Level ' + selLvl + ' Complete!<div class="win-stars">⭐⭐⭐</div>';
     openPop('win-pop');
   } else if (moves <= 0) askLevel(selLvl);
 }
@@ -655,26 +626,26 @@ function buildSnakeMap() {
   if (!box) return;
   box.innerHTML = '';
 
-  const vineStraightSVG = (rev) => `
-    <svg width="36" height="24" viewBox="0 0 36 24" style="transform:${rev ? 'scaleX(-1)' : 'none'}; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.65));">
-      <path d="M2 12 H24" stroke="#8d5524" stroke-width="5" stroke-linecap="round"/>
-      <path d="M2 12 H24" stroke="#ffbe0b" stroke-width="2.5" stroke-linecap="round"/>
-      <polygon points="22,5 34,12 22,19" fill="#ffbe0b" stroke="#8d5524" stroke-width="2"/>
-      <path d="M5 12 Q10 4 15 12 T23 12" fill="none" stroke="#2b9348" stroke-width="2.5" stroke-linecap="round"/>
-      <ellipse cx="10" cy="7" rx="3.5" ry="1.8" transform="rotate(-25 10 7)" fill="#80ed99" stroke="#1b4332" stroke-width="0.8"/>
-      <ellipse cx="17" cy="17" rx="3.5" ry="1.8" transform="rotate(25 17 17)" fill="#55a630" stroke="#1b4332" stroke-width="0.8"/>
-    </svg>`;
+  const vineStraightSVG = (rev) =>
+    '<svg width="36" height="24" viewBox="0 0 36 24" style="transform:' + (rev ? 'scaleX(-1)' : 'none') + '; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.65));">' +
+      '<path d="M2 12 H24" stroke="#8d5524" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M2 12 H24" stroke="#ffbe0b" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<polygon points="22,5 34,12 22,19" fill="#ffbe0b" stroke="#8d5524" stroke-width="2"/>' +
+      '<path d="M5 12 Q10 4 15 12 T23 12" fill="none" stroke="#2b9348" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<ellipse cx="10" cy="7" rx="3.5" ry="1.8" transform="rotate(-25 10 7)" fill="#80ed99" stroke="#1b4332" stroke-width="0.8"/>' +
+      '<ellipse cx="17" cy="17" rx="3.5" ry="1.8" transform="rotate(25 17 17)" fill="#55a630" stroke="#1b4332" stroke-width="0.8"/>' +
+    '</svg>';
 
-  const vineTurnSVG = (rev) => `
-    <svg width="34" height="44" viewBox="0 0 34 44" style="transform:${rev ? 'scaleX(-1)' : 'none'}; filter:drop-shadow(0 3px 4px rgba(0,0,0,0.7));">
-      <path d="M17 40 V12" stroke="#8d5524" stroke-width="5.5" stroke-linecap="round"/>
-      <path d="M17 40 V12" stroke="#ffbe0b" stroke-width="2.8" stroke-linecap="round"/>
-      <polygon points="9,14 17,2 25,14" fill="#ffbe0b" stroke="#8d5524" stroke-width="2"/>
-      <path d="M17 36 Q26 30 17 24 T17 12" fill="none" stroke="#2b9348" stroke-width="2.8" stroke-linecap="round"/>
-      <ellipse cx="23" cy="30" rx="4" ry="2" transform="rotate(-20 23 30)" fill="#80ed99" stroke="#1b4332" stroke-width="0.8"/>
-      <ellipse cx="11" cy="21" rx="4" ry="2" transform="rotate(20 11 21)" fill="#55a630" stroke="#1b4332" stroke-width="0.8"/>
-      <circle cx="22" cy="16" r="2" fill="#ff4d6d"/>
-    </svg>`;
+  const vineTurnSVG = (rev) =>
+    '<svg width="34" height="44" viewBox="0 0 34 44" style="transform:' + (rev ? 'scaleX(-1)' : 'none') + '; filter:drop-shadow(0 3px 4px rgba(0,0,0,0.7));">' +
+      '<path d="M17 40 V12" stroke="#8d5524" stroke-width="5.5" stroke-linecap="round"/>' +
+      '<path d="M17 40 V12" stroke="#ffbe0b" stroke-width="2.8" stroke-linecap="round"/>' +
+      '<polygon points="9,14 17,2 25,14" fill="#ffbe0b" stroke="#8d5524" stroke-width="2"/>' +
+      '<path d="M17 36 Q26 30 17 24 T17 12" fill="none" stroke="#2b9348" stroke-width="2.8" stroke-linecap="round"/>' +
+      '<ellipse cx="23" cy="30" rx="4" ry="2" transform="rotate(-20 23 30)" fill="#80ed99" stroke="#1b4332" stroke-width="0.8"/>' +
+      '<ellipse cx="11" cy="21" rx="4" ry="2" transform="rotate(20 11 21)" fill="#55a630" stroke="#1b4332" stroke-width="0.8"/>' +
+      '<circle cx="22" cy="16" r="2" fill="#ff4d6d"/>' +
+    '</svg>';
 
   const totalRows = Math.ceil(MAX_LEVELS / 4);
   for (let r = totalRows - 1; r >= 0; r--) {
@@ -695,16 +666,16 @@ function buildSnakeMap() {
       const isHard = (lvl % 10 === 0);
       if (lvl < unlockedLvl) {
         btn.className = 'lvl-btn gold';
-        btn.innerHTML = `<span class="crown-top">👑</span>${lvl}<span class="stars-bot">⭐⭐⭐</span>`;
+        btn.innerHTML = '<span class="crown-top">👑</span>' + lvl + '<span class="stars-bot">⭐⭐⭐</span>';
         btn.onclick = () => askLevel(lvl);
       } else if (lvl === unlockedLvl) {
         btn.className = 'lvl-btn current';
         btn.id = 'cur-lvl-btn';
-        btn.innerHTML = `<div class="avatar-box">🐵</div>${lvl}`;
+        btn.innerHTML = '<div class="avatar-box">🐵</div>' + lvl;
         btn.onclick = () => askLevel(lvl);
       } else {
         btn.className = 'lvl-btn locked';
-        btn.innerHTML = `<span class="crown-top">${isHard ? '🔥' : '🔒'}</span>${lvl}`;
+        btn.innerHTML = '<span class="crown-top">' + (isHard ? '🔥' : '🔒') + '</span>' + lvl;
         btn.onclick = () => {};
       }
       rowDiv.appendChild(btn);
@@ -721,7 +692,7 @@ function buildSnakeMap() {
     if (lastLvlInRow < MAX_LEVELS) {
       const turnArrow = document.createElement('div');
       turnArrow.innerHTML = vineTurnSVG(isReverse);
-      turnArrow.style.cssText = `position:absolute; top:-44px; ${isReverse ? 'left:25px;' : 'right:25px;'} z-index:1; pointer-events:none;`;
+      turnArrow.style.cssText = 'position:absolute; top:-44px; ' + (isReverse ? 'left:25px;' : 'right:25px;') + ' z-index:1; pointer-events:none;';
       rowDiv.appendChild(turnArrow);
     }
 
@@ -729,11 +700,11 @@ function buildSnakeMap() {
   }
 
   setTimeout(() => { box.scrollTop = box.scrollHeight; }, 120);
+  setTimeout(() => { box.scrollTop = box.scrollHeight; }, 600);
 }
 
 buildSnakeMap();
 
-// রিয়েল Google AdMob
 let adReady = false;
 const BANNER_ID = 'ca-app-pub-7190441753573832/9797906764';
 const REWARD_ID = 'ca-app-pub-7190441753573832/1599531744';
@@ -791,7 +762,6 @@ async function nextLevelUnlock() {
   goScreen('map-screen');
 }
 
-// ২০ সেকেন্ডের লোডিং অ্যানিমেশন
 let loadPct = 0;
 const loadTimer = setInterval(() => {
   loadPct += 1;
@@ -799,7 +769,7 @@ const loadTimer = setInterval(() => {
   const fill = document.getElementById('l-fill');
   const txt = document.getElementById('l-txt');
   if (fill) fill.style.width = loadPct + '%';
-  if (txt) txt.innerText = `Loading.. (${loadPct}%)`;
+  if (txt) txt.innerText = 'Loading.. (' + loadPct + '%)';
   if (loadPct >= 100) {
     clearInterval(loadTimer);
     setTimeout(() => {
@@ -809,7 +779,6 @@ const loadTimer = setInterval(() => {
   }
 }, 200);
 
-// ব্যাকগ্রাউন্ড মিউজিক ও স্ক্রিন অফ করলে বন্ধ হওয়ার লজিক
 const bgm = document.getElementById('bg-music');
 if (bgm) bgm.volume = 0.45;
 let isBgmEnabled = localStorage.getItem('fruit_bgm_on') !== 'false';
