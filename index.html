@@ -230,35 +230,15 @@
 
 </div>
 <script>
-function cleanBg(img) {
-  if (img.dataset.cleaned) return;
-  img.dataset.cleaned = '1';
-  const c = document.createElement('canvas');
-  const w = c.width = img.naturalWidth, h = c.height = img.naturalHeight;
-  const ctx = c.getContext('2d');
-  ctx.drawImage(img, 0, 0);
-  const d = ctx.getImageData(0, 0, w, h), p = d.data;
-  const vis = new Uint8Array(w * h), q = [0, w - 1, (h - 1) * w, w * h - 1];
-  while (q.length) {
-    const idx = q.pop();
-    if (idx < 0 || idx >= w * h || vis[idx]) continue;
-    vis[idx] = 1;
-    const i = idx * 4;
-    const isWhite = p[i] > 215 && p[i+1] > 215 && p[i+2] > 215;
-    const isBlack = p[i] < 40 && p[i+1] < 40 && p[i+2] < 40;
-    if (!isWhite && !isBlack) continue;
-    p[i+3] = 0;
-    const x = idx % w;
-    if (x > 0) q.push(idx - 1);
-    if (x < w - 1) q.push(idx + 1);
-    q.push(idx - w, idx + w);
-  }
-  ctx.putImageData(d, 0, 0);
-  img.src = c.toDataURL();
-}
+const SVG_FRUITS = [
+  '<img src="IMG_8538.png" style="width:94%;height:94%;object-fit:contain;pointer-events:none;">',
+  '<img src="IMG_8539.jpeg" style="width:94%;height:94%;object-fit:contain;pointer-events:none;">',
+  '<img src="IMG_8541.jpeg" style="width:94%;height:94%;object-fit:contain;pointer-events:none;">',
+  '<img src="IMG_8542.jpeg" style="width:94%;height:94%;object-fit:contain;pointer-events:none;">',
+  '<img src="IMG_8545.jpeg" style="width:94%;height:94%;object-fit:contain;pointer-events:none;">'
+];
 
-const FRUIT_IMGS = ['IMG_8538.png', 'IMG_8539.jpeg', 'IMG_8541.jpeg', 'IMG_8542.jpeg', 'IMG_8545.jpeg'];
-const SVG_FRUITS = FRUIT_IMGS.map(function(s) {
+
   return '<img src="' + s + '" onload="cleanBg(this)" class="fruit-img">';
 });
 
