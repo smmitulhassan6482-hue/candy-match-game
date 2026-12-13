@@ -244,7 +244,7 @@ RAW_FRUITS.forEach((src, index) => {
   const img = new Image();
   img.onload = function() {
     const c = document.createElement('canvas');
-    const size = 128; // ছবিগুলো ছোট ও ফাস্ট করার জন্য 128px করা হলো
+    const size = 128;
     c.width = size; c.height = size;
     const ctx = c.getContext('2d');
     ctx.drawImage(img, 0, 0, size, size);
@@ -263,8 +263,26 @@ RAW_FRUITS.forEach((src, index) => {
         q.push(idx - size, idx + size);
       }
     }
+    let x1 = size, y1 = size, x2 = 0, y2 = 0;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (p[(y * size + x) * 4 + 3] > 0) {
+          if (x < x1) x1 = x; if (x > x2) x2 = x;
+          if (y < y1) y1 = y; if (y > y2) y2 = y;
+        }
+      }
+    }
     ctx.putImageData(d, 0, 0);
-    SVG_FRUITS[index] = '<img src="' + c.toDataURL() + '" class="fruit-img">';
+    const cw = x2 - x1 + 1, ch = y2 - y1 + 1;
+    if (cw > 0 && ch > 0) {
+      const c2 = document.createElement('canvas');
+      const s = Math.max(cw, ch);
+      c2.width = s; c2.height = s;
+      c2.getContext('2d').drawImage(c, x1, y1, cw, ch, (s - cw) / 2, (s - ch) / 2, cw, ch);
+      SVG_FRUITS[index] = '<img src="' + c2.toDataURL() + '" class="fruit-img">';
+    } else {
+      SVG_FRUITS[index] = '<img src="' + c.toDataURL() + '" class="fruit-img">';
+    }
   };
   img.src = src;
 });
