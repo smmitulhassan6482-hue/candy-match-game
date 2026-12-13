@@ -295,39 +295,60 @@ let unlockedLvl = parseInt(localStorage.getItem('fruit_lvl') || '1');
 let selLvl = unlockedLvl, gold = 0, score = 0, activeTypes = 4, grid = [], jelly = [], specials = [], moves = 28, frostLeft = 10, totalFrost = 10, sel = null, busy = false, sx = 0, sy = 0, tCell = null;
 const ROWS = 8, COLS = 8, boardEl = document.getElementById('board');
 const FRUIT_COLORS = ['#ffd100', '#ff0a54', '#70e000', '#ff7b00', '#3a86ff'];
-let audioCtx = null;
+let audioCtx = null, bgmLoop = null, noteStep = 0;
 function getAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
   return audioCtx;
 }
-function playTone(f1, f2, dur, type = 'sine', vol = 0.25, delay = 0) {
+function popSound(f1, f2, dur, type = 'sine', vol = 0.35, delay = 0) {
   if (!document.getElementById('snd-toggle')?.checked) return;
   try {
     const ctx = getAudio(), t = ctx.currentTime + delay;
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type; o.frequency.setValueAtTime(f1, t);
     if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.01, t + dur);
+    g.gain.setValueAtTime(0.01, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
   } catch (e) {}
 }
-function playSwipe() { playTone(300, 560, 0.09, 'sine', 0.18); }
+function playSwipe() { popSound(420, 780, 0.08, 'sine', 0.25); }
 function playBlast(combo = 1, isSpecial = false) {
-  const base = 380 + Math.min(combo, 8) * 80;
-  playTone(base, base * 1.65, 0.14, 'sine', 0.28);
-  playTone(base * 1.5, base * 2, 0.1, 'triangle', 0.15, 0.04);
+  const f = 480 + Math.min(combo, 7) * 95;
+  popSound(f * 0.65, f * 1.85, 0.13, 'sine', 0.42);
+  popSound(f * 1.4, f * 2.2, 0.09, 'triangle', 0.22, 0.03);
   if (isSpecial) {
-    playTone(190, 55, 0.32, 'sawtooth', 0.32);
-    [600, 850, 1150].forEach((f, i) => playTone(f, f * 1.2, 0.12, 'sine', 0.2, i * 0.05));
+    popSound(220, 45, 0.35, 'sawtooth', 0.4);
+    [700, 980, 1320, 1680].forEach((n, i) => popSound(n, n * 1.25, 0.14, 'sine', 0.25, i * 0.04));
   }
 }
 function playWin() {
   [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((n, i) => {
-    playTone(n, n * 1.01, 0.25, 'triangle', 0.28, i * 0.1);
+    popSound(n, n * 1.02, 0.28, 'triangle', 0.35, i * 0.09);
   });
 }
+function startArcadeBgm() {
+  if (bgmLoop) return;
+  const melody = [523, 659, 784, 659, 880, 784, 659, 587, 659, 784, 1046, 784, 659, 587, 523, 0];
+  bgmLoop = setInterval(() => {
+    if (document.hidden || !document.getElementById('bgm-checkbox')?.checked || document.getElementById('my-custom-splash')) return;
+    const freq = melody[noteStep++ % melody.length];
+    if (!freq) return;
+    try {
+      const ctx = getAudio(), t = ctx.currentTime;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.08, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.24);
+    } catch (e) {}
+  }, 260);
+}
 
+ document.addEventListener('pointerdown', startArcadeBgm, { once: true });
 function spawnFloatScore(cell, pts) {
   const rect = cell.getBoundingClientRect();
   const el = document.createElement('div');
