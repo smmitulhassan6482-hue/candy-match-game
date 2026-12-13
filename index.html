@@ -256,11 +256,12 @@ function cleanBg(img) {
 }
 
 const SVG_FRUITS = [
-  '<img src="IMG_8541.jpeg" onload="cleanBg(this)" style="width:100%;height:100%;transform:scale(1.25);object-fit:contain;pointer-events:none;">',
-  '<img src="IMG_8539.jpeg" onload="cleanBg(this)" style="width:100%;height:100%;transform:scale(1.25);object-fit:contain;pointer-events:none;">',
-  '<img src="IMG_8542.jpeg" onload="cleanBg(this)" style="width:100%;height:100%;transform:scale(1.25);object-fit:contain;pointer-events:none;">',
-  '<img src="IMG_8544.jpeg" onload="cleanBg(this)" style="width:100%;height:100%;transform:scale(1.25);object-fit:contain;pointer-events:none;">',
-  '<img src="IMG_8538.png" onload="cleanBg(this)" style="width:100%;height:100%;transform:scale(1.25);object-fit:contain;pointer-events:none;">'
+  '<img src="IMG_8538.png" onload="cleanBg(this)" style="width:94%;height:94%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.4));">',
+  '<img src="IMG_8539.jpeg" onload="cleanBg(this)" style="width:94%;height:94%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.4));">',
+  '<img src="IMG_8541.jpeg" onload="cleanBg(this)" style="width:94%;height:94%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.4));">',
+  '<img src="IMG_8542.jpeg" onload="cleanBg(this)" style="width:94%;height:94%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.4));">',
+  '<img src="IMG_8545.jpeg" onload="cleanBg(this)" style="width:94%;height:94%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.4));">',
+  '<img src="IMG_8546.jpeg" onload="cleanBg(this)" style="width:94%;height:94%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.4));">'
 ];
 
 const SVG_BOMB = '<svg viewBox="0 0 64 64" width="100%" height="100%"><defs><radialGradient id="gBomb" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#6c757d"/><stop offset="50%" stop-color="#212529"/><stop offset="100%" stop-color="#000"/></radialGradient></defs><circle cx="32" cy="36" r="20" fill="url(#gBomb)" stroke="#ffd166" stroke-width="2.5"/><path d="M32 16 Q38 8 46 10" fill="none" stroke="#ffbe0b" stroke-width="3" stroke-linecap="round"/><circle cx="47" cy="10" r="4" fill="#ff0a54"/><ellipse cx="24" cy="28" rx="4.5" ry="2.5" transform="rotate(-35 24 28)" fill="#fff" opacity="0.7"/></svg>';
@@ -272,7 +273,7 @@ let selLvl = unlockedLvl, gold = 0, score = 0, activeTypes = 4, grid = [], jelly
 const ROWS = 8, COLS = 8, boardEl = document.getElementById('board');
 let audioCtx = null;
 
-const FRUIT_COLORS = ['#ffd100', '#ff0a54', '#70e000', '#0077b6', '#ff9e00'];
+const FRUIT_COLORS = ['#ffd100', '#ff0a54', '#70e000', '#ff7b00', '#3a86ff', '#9b5de5'];)
 
 function playBlast(combo = 1, isSpecial = false) {
   if (!document.getElementById('snd-toggle')?.checked) return;
