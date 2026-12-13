@@ -132,7 +132,7 @@
   </div>
 
   <div id="guide-hand">👆</div>
-  <audio id="bg-music" src="desifreemusic_traditional_folk_nostalgia_background_music_for_documentary.mp3" loop preload="auto"></audio>
+  <audio id="bg-music" src="" loop preload="auto"></audio>
 
   <div id="map-screen" class="screen active">
     <div class="top-bar">
@@ -295,60 +295,37 @@ let unlockedLvl = parseInt(localStorage.getItem('fruit_lvl') || '1');
 let selLvl = unlockedLvl, gold = 0, score = 0, activeTypes = 4, grid = [], jelly = [], specials = [], moves = 28, frostLeft = 10, totalFrost = 10, sel = null, busy = false, sx = 0, sy = 0, tCell = null;
 const ROWS = 8, COLS = 8, boardEl = document.getElementById('board');
 const FRUIT_COLORS = ['#ffd100', '#ff0a54', '#70e000', '#ff7b00', '#3a86ff'];
-let audioCtx = null, bgmLoop = null, noteStep = 0;
-function getAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  return audioCtx;
-}
-function popSound(f1, f2, dur, type = 'sine', vol = 0.35, delay = 0) {
+let aCtx = null, gTimer = null, step = 0;
+const getAc = () => (aCtx = aCtx || new (window.AudioContext || window.webkitAudioContext)(), aCtx.state === 'suspended' && aCtx.resume(), aCtx);
+function tone(f1, f2, d, tp = 'sine', v = 0.35, dl = 0) {
   if (!document.getElementById('snd-toggle')?.checked) return;
   try {
-    const ctx = getAudio(), t = ctx.currentTime + delay;
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.setValueAtTime(f1, t);
-    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-    g.gain.setValueAtTime(0.01, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+    const c = getAc(), t = c.currentTime + dl, o = c.createOscillator(), g = c.createGain();
+    o.type = tp; o.frequency.setValueAtTime(f1, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0.01, t); g.gain.linearRampToValueAtTime(v, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02);
   } catch (e) {}
 }
-function playSwipe() { popSound(420, 780, 0.08, 'sine', 0.25); }
-function playBlast(combo = 1, isSpecial = false) {
-  const f = 480 + Math.min(combo, 7) * 95;
-  popSound(f * 0.65, f * 1.85, 0.13, 'sine', 0.42);
-  popSound(f * 1.4, f * 2.2, 0.09, 'triangle', 0.22, 0.03);
-  if (isSpecial) {
-    popSound(220, 45, 0.35, 'sawtooth', 0.4);
-    [700, 980, 1320, 1680].forEach((n, i) => popSound(n, n * 1.25, 0.14, 'sine', 0.25, i * 0.04));
-  }
+const playSwipe = () => tone(420, 780, 0.08, 'sine', 0.25);
+function playBlast(cb = 1, sp = false) {
+  const f = 480 + Math.min(cb, 7) * 95;
+  tone(f * 0.65, f * 1.85, 0.13, 'sine', 0.42);
+  if (sp) { tone(220, 45, 0.35, 'sawtooth', 0.4); [700, 1050, 1450].forEach((n, i) => tone(n, n * 1.2, 0.12, 'sine', 0.25, i * 0.04)); }
 }
-function playWin() {
-  [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((n, i) => {
-    popSound(n, n * 1.02, 0.28, 'triangle', 0.35, i * 0.09);
-  });
-}
-function startArcadeBgm() {
-  if (bgmLoop) return;
-  const melody = [523, 659, 784, 659, 880, 784, 659, 587, 659, 784, 1046, 784, 659, 587, 523, 0];
-  bgmLoop = setInterval(() => {
-    if (document.hidden || !document.getElementById('bgm-checkbox')?.checked || document.getElementById('my-custom-splash')) return;
-    const freq = melody[noteStep++ % melody.length];
-    if (!freq) return;
-    try {
-      const ctx = getAudio(), t = ctx.currentTime;
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(freq, t);
-      g.gain.setValueAtTime(0.001, t);
-      g.gain.linearRampToValueAtTime(0.08, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.24);
-    } catch (e) {}
+const playWin = () => [523, 659, 784, 1046, 1318].forEach((n, i) => tone(n, n * 1.02, 0.28, 'triangle', 0.35, i * 0.09));
+function runGameBgm() {
+  if (gTimer) return;
+  const notes = [523, 659, 784, 659, 880, 784, 659, 587, 659, 784, 1046, 784, 659, 587, 523, 0];
+  gTimer = setInterval(() => {
+    const gs = document.getElementById('game-screen');
+    if (document.hidden || !gs || getComputedStyle(gs).display === 'none' || !document.getElementById('bgm-checkbox')?.checked) return;
+    const fq = notes[step++ % notes.length];
+    if (fq) tone(fq, fq, 0.22, 'triangle', 0.09);
   }, 260);
 }
-
- document.addEventListener('pointerdown', startArcadeBgm, { once: true });
+document.addEventListener('pointerdown', runGameBgm, { once: true });
 function spawnFloatScore(cell, pts) {
   const rect = cell.getBoundingClientRect();
   const el = document.createElement('div');
@@ -871,7 +848,9 @@ function updateBgmUI() {
 }
 updateBgmUI();
 function shouldPlayBgm() {
-  return !document.hidden && !document.getElementById('my-custom-splash');
+  if (document.hidden || document.getElementById('my-custom-splash')) return false;
+  const g = document.getElementById('game-screen');
+  return !g || getComputedStyle(g).display === 'none';
 }
 
 function syncBgmState() {
