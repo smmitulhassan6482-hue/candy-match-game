@@ -523,7 +523,7 @@ function zap(a, b) {
 }
 
 function flyRkt(c1, c2, fr) {
- playSound('line');
+ playSound('rocket');
  return new Promise(ok => {
     const a = c1.getBoundingClientRect(), b = c2.getBoundingClientRect(), br = boardEl.getBoundingClientRect();
     const rk = Object.assign(document.createElement('img'), { src: SP_IMGS[4] });
@@ -564,12 +564,17 @@ function tone(f1, f2, d, tp = 'sine', v = 0.35, dl = 0) {
 const SFX = {
   bg: new Audio('Background .mp3'),
   bomb: new Audio('Bomb blast.mp3'),
-  clearBtn: new Audio('Clear fruit button.mp3'),
   line: new Audio('Clear line.mp3'),
   click: new Audio('Click button .mp3'),
-  collect: new Audio('Collect Fruit.mp3'),
-  drop: new Audio('Fruit Drop.mp3')
+  fruitBlast: new Audio('Fruit blast.mp3'),
+  drop: new Audio('Fruit going down.mp3'),
+  rocket: new Audio('Roket blast.wav'),
+  star: new Audio('Star receiver .mp3'),
+  superBlast: new Audio('Super blast retro (mp3cut.net).wav'),
+  collectTop: new Audio('Upore fruit:tiles collect.mp3'),
+  coin: new Audio('coin-recieved-230517.mp3')
 };
+
 SFX.bg.loop = true;
 SFX.bg.volume = 0.32;
 
@@ -588,9 +593,9 @@ function playSound(k) {
 
 const playSwipe = () => playSound('drop');
 function playBlast(cb = 1, sp = false) {
-  playSound(sp ? 'bomb' : 'collect');
+  playSound(sp ? 'bomb' : 'fruitBlast');
 }
-const playWin = () => playSound('collect');
+const playWin = () => playSound('star');
 function runGameBgm() { playSound('bg'); }
 
 document.addEventListener('pointerdown', (e) => {
@@ -598,13 +603,11 @@ document.addEventListener('pointerdown', (e) => {
   if (e.target.closest('button, .btn, .level-node, .b-item')) playSound('click');
 });
 
-// গেম থেকে বের হলে বা মিনিমাইজ করলে মিউজিক সাথে সাথে বন্ধ হবে
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) SFX.bg.pause();
   else playSound('bg');
 });
 window.addEventListener('pagehide', () => SFX.bg.pause());
-
 
 function spawnFloatScore(cell, pts) {
   const rect = cell.getBoundingClientRect();
@@ -862,7 +865,7 @@ async function swapTry(r1, c1, r2, c2) {
         }
       }
       specials[rbPos.r][rbPos.c] = 0;
-      playBlast(6, true);
+       playSound('superBlast');
       await superLightningBlast(srcCell, targetCells);
       await runM({ matches: zapMatches, newSpecials: [] });
       checkEnd();
@@ -1035,7 +1038,8 @@ if (rkts.length) await Promise.all(rkts);
       }
     }
   }
-  drawBoard(); await wait(220);
+  playSound('drop');
+ drawBoard(); await wait(220);
   const nxt = findM();
   if (nxt.matches.length) await runM(nxt, combo + 1);
 }
@@ -1045,6 +1049,7 @@ function updUI() {
   document.getElementById('target').innerText = Math.max(0, frostLeft);
   document.getElementById('score-val').innerText = score.toLocaleString();
   document.getElementById('progress').style.width = Math.min(100, ((totalFrost - frostLeft) / totalFrost) * 100) + '%';
+  playSound('collectTop');
 }
 
 function checkEnd() {
@@ -1054,7 +1059,8 @@ function checkEnd() {
     document.getElementById('win-score').innerText = score.toLocaleString();
     document.getElementById('win-head').innerHTML = 'Level ' + selLvl + ' Complete!<div class="win-stars">⭐⭐⭐</div>';
     openPop('win-pop');
-    playWin();
+    playSound('star');
+    setTimeout(() => playSound('coin'), 450);
   } else if (moves <= 0) askLevel(selLvl);
 }
 
