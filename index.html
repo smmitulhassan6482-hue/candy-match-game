@@ -524,6 +524,7 @@ function zap(a, b) {
 
 function flyRkt(c1, c2, fr) {
  playSound('rocket');
+  setTimeout(() => playSound('line'), 80);
  return new Promise(ok => {
     const a = c1.getBoundingClientRect(), b = c2.getBoundingClientRect(), br = boardEl.getBoundingClientRect();
     const rk = Object.assign(document.createElement('img'), { src: SP_IMGS[4] });
@@ -576,7 +577,9 @@ const SFX = {
 };
 
 SFX.bg.loop = true;
-SFX.bg.volume = 0.32;
+// সব সাউন্ড আগে থেকেই মেমোরিতে লোড করে রাখা (যাতে একদম দেরি না হয়)
+Object.values(SFX).forEach(a => { a.preload = 'auto'; a.load(); });
+ SFX.bg.volume = 0.32;
 
 function playSound(k) {
   const a = SFX[k];
@@ -587,7 +590,9 @@ function playSound(k) {
   }
   a.pause();
   a.currentTime = 0;
-  a.volume = 0.9;
+  // রকেট, লাইন ক্লিয়ার ও সুপার ব্লাস্টের সাউন্ড ফাস্ট করা যাতে অ্যানিমেশনের সাথে মিলে যায়
+  a.playbackRate = (k === 'rocket' || k === 'line' || k === 'superBlast') ? 1.35 : 1.0;
+  a.volume = 0.95;
   a.play().catch(() => {});
 }
 
