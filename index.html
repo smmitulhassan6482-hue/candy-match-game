@@ -420,7 +420,6 @@ RAW_FRUITS.forEach((src, index) => {
   };
   img.src = src;
 });
-
 const SP_IMGS = { 1: 'IMG_8618.png', 2: 'IMG_8620.png', 3: 'IMG_8611.png', 4: 'IMG_8619.png' };
 const HUES = ['0deg', '105deg', '35deg', '215deg', '50deg'];
 const getSpImg = (sp) => {
@@ -514,7 +513,7 @@ function triggerLaserBeam(cell, isHorizontal) {
   document.body.appendChild(beam);
   setTimeout(() => beam.remove(), 440);
 }
-
+let activeBits = 0;
 function blastFX(cell, fruitIdx, pts = 10) {
     spawnFloatScore(cell, pts);
     const rect = cell.getBoundingClientRect();
@@ -524,21 +523,24 @@ function blastFX(cell, fruitIdx, pts = 10) {
     const imgEl = cell.querySelector('img');
     const imgSrc = imgEl ? imgEl.src : (RAW_FRUITS[fruitIdx] || '');
 
-    // মূল ফলটি মুহূর্তেই ফেটে ভ্যানিশ হয়ে যাবে
     if (cell.firstElementChild) {
         cell.firstElementChild.classList.add('instant-burst');
     }
 
-    const slices = ['0% 0%', '100% 0%', '0% 100%', '100% 100%', '50% 20%', '20% 80%', '80% 50%'];
+    if (activeBits > 45) return;
 
-    // ১৪টি ছোট-বড় টুকরো ও রসের ফোঁটা ছিটকে নিচে পড়বে
-    for (let i = 0; i < 14; i++) {
+    const slices = ['0% 0%', '100% 0%', '0% 100%', '100% 100%', '50% 20%', '20% 80%', '80% 50%'];
+    const total = activeBits > 18 ? 4 : 12;
+    const frag = document.createDocumentFragment();
+
+    for (let i = 0; i < total; i++) {
+        activeBits++;
         const bit = document.createElement('div');
         bit.className = 'fruit-splatter';
         
-        const isSmallDrop = i >= 8;
+        const isSmallDrop = i >= Math.floor(total * 0.6);
         const size = isSmallDrop ? (5 + Math.random() * 4) : (10 + Math.random() * 6);
-        const angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.4 - 0.2);
+        const angle = (Math.PI * 2 * i) / total + (Math.random() * 0.4 - 0.2);
         const spread = 24 + Math.random() * 38;
         const sx = Math.cos(angle) * spread;
         const sy = Math.sin(angle) * spread - 16;
@@ -555,11 +557,11 @@ function blastFX(cell, fruitIdx, pts = 10) {
         bit.style.setProperty('--sx', sx + 'px');
         bit.style.setProperty('--sy', sy + 'px');
 
-        document.body.appendChild(bit);
-        setTimeout(() => bit.remove(), 700);
+        frag.appendChild(bit);
+        setTimeout(() => { bit.remove(); activeBits--; }, 700);
     }
+    document.body.appendChild(frag);
 }
-
 function goScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
