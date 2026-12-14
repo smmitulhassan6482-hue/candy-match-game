@@ -605,9 +605,6 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => SFX.bg.pause());
 
-  runGameBgm();
-  if (e.target.closest('button, .btn, .level-node, .b-item')) playSound('click');
-});
 
 function spawnFloatScore(cell, pts) {
   const rect = cell.getBoundingClientRect();
