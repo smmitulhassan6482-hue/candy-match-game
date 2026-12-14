@@ -245,24 +245,23 @@
 .fruit-splatter {
     box-shadow: none !important;
 }
-/* সুপার ব্লাস্টের বিদ্যুৎ রশ্মি ও টার্গেট ফলের গ্লো */
 .lightning-beam {
     position: fixed;
     height: 4px;
-    background: linear-gradient(90deg, #ffffff, #00f2fe, #ffffff);
-    box-shadow: 0 0 10px #00f2fe, 0 0 20px #ffffff;
+    background: linear-gradient(90deg, #ffffff, #00e5ff, #ffffff);
+    box-shadow: 0 0 8px #00e5ff, 0 0 16px #ffffff;
     border-radius: 4px;
     transform-origin: 0 50%;
     pointer-events: none;
     z-index: 9900;
-    animation: beamStrike 0.35s ease-out forwards;
+    animation: beamFade 0.38s ease-out forwards;
 }
 
-@keyframes beamStrike {
-    0% { opacity: 0; transform: scaleX(0) rotate(var(--ang)); }
-    30% { opacity: 1; transform: scaleX(1) rotate(var(--ang)); }
-    80% { opacity: 1; transform: scaleX(1) rotate(var(--ang)); }
-    100% { opacity: 0; transform: scaleX(1) rotate(var(--ang)); }
+@keyframes beamFade {
+    0% { opacity: 0; }
+    25% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { opacity: 0; }
 }
 
 .target-shock {
