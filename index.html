@@ -142,13 +142,14 @@
   50% { opacity: 1; transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(90deg); }
   100% { opacity: 0; transform: translate(calc(var(--tx) * 1.4), calc(var(--ty) * 1.4)) scale(0.2) rotate(180deg); }
 }
-.smooth-pop {
-  animation: jellyPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+.instant-burst {
+    animation: quickVanish 0.14s ease-out forwards !important;
 }
-@keyframes jellyPop {
-  0% { transform: scale(1); opacity: 1; filter: brightness(1); }
-  45% { transform: scale(1.38); opacity: 0.95; filter: brightness(1.7); }
-  100% { transform: scale(0.15); opacity: 0; filter: brightness(2); }
+
+@keyframes quickVanish {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: 0.7; }
+    100% { transform: scale(0); opacity: 0; }
 }
 .flash-streak-h {
   position: fixed; left: 0; right: 0; height: 34px; pointer-events: none; z-index: 9400;
@@ -206,31 +207,31 @@
     0% { transform: scale(0.85) translateY(0); opacity: 0.9; }
     100% { transform: scale(1.35) translateY(-2px); opacity: 1; }
 }
-/* ফলের আসল টুকরো ছিটকে উঠে নিচে ঝরে পড়ার অ্যানিমেশন */
-.fruit-chunk {
+.fruit-splatter {
     position: fixed;
     pointer-events: none;
-    z-index: 9700;
-    background-size: 240% 240%;
-    border-radius: 45% 55% 40% 60%;
-    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.7);
-    animation: chunkFall 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    z-index: 9800;
+    background-size: 280% 280%;
+    border-radius: 50% 40% 55% 45%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.85);
+    animation: splatterGravity 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes chunkFall {
+@keyframes splatterGravity {
     0% {
         opacity: 1;
-        transform: translate(-50%, -50%) scale(0.9) rotate(0deg);
+        transform: translate(-50%, -50%) scale(1.1) rotate(0deg);
     }
-    30% {
+    28% {
         opacity: 1;
-        transform: translate(var(--tx), var(--peak-y)) scale(1.1) rotate(120deg);
+        transform: translate(var(--sx), var(--sy)) scale(1) rotate(110deg);
     }
     100% {
         opacity: 0;
-        transform: translate(calc(var(--tx) * 1.4), var(--drop-y)) scale(0.45) rotate(320deg);
+        transform: translate(calc(var(--sx) * 1.35), calc(var(--sy) + 75px)) scale(0.35) rotate(290deg);
     }
 }
+
 
 </style>
 </head>
@@ -507,37 +508,42 @@ function blastFX(cell, fruitIdx, pts = 10) {
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
 
-    if (cell.firstElementChild) {
-        cell.firstElementChild.classList.add('smooth-pop');
-    }
-
     const imgEl = cell.querySelector('img');
     const imgSrc = imgEl ? imgEl.src : (RAW_FRUITS[fruitIdx] || '');
-    const offsets = ['0% 0%', '100% 0%', '0% 100%', '100% 100%', '50% 50%', '25% 75%'];
 
-    for (let i = 0; i < 6; i++) {
-        const piece = document.createElement('div');
-        piece.className = 'fruit-chunk';
-        const size = 11 + Math.floor(Math.random() * 6);
-        const sideX = (Math.random() - 0.5) * 95;
-        const peakY = -20 - Math.random() * 28;
-        const dropY = 65 + Math.random() * 55;
+    // মূল ফলটি মুহূর্তেই ফেটে ভ্যানিশ হয়ে যাবে
+    if (cell.firstElementChild) {
+        cell.firstElementChild.classList.add('instant-burst');
+    }
 
-        Object.assign(piece.style, {
+    const slices = ['0% 0%', '100% 0%', '0% 100%', '100% 100%', '50% 20%', '20% 80%', '80% 50%'];
+
+    // ১৪টি ছোট-বড় টুকরো ও রসের ফোঁটা ছিটকে নিচে পড়বে
+    for (let i = 0; i < 14; i++) {
+        const bit = document.createElement('div');
+        bit.className = 'fruit-splatter';
+        
+        const isSmallDrop = i >= 8;
+        const size = isSmallDrop ? (5 + Math.random() * 4) : (10 + Math.random() * 6);
+        const angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.4 - 0.2);
+        const spread = 24 + Math.random() * 38;
+        const sx = Math.cos(angle) * spread;
+        const sy = Math.sin(angle) * spread - 16;
+
+        Object.assign(bit.style, {
             width: size + 'px',
             height: size + 'px',
             left: cx + 'px',
             top: cy + 'px',
             backgroundImage: `url("${imgSrc}")`,
-            backgroundPosition: offsets[i % offsets.length]
+            backgroundPosition: slices[i % slices.length]
         });
 
-        piece.style.setProperty('--tx', sideX + 'px');
-        piece.style.setProperty('--peak-y', peakY + 'px');
-        piece.style.setProperty('--drop-y', dropY + 'px');
+        bit.style.setProperty('--sx', sx + 'px');
+        bit.style.setProperty('--sy', sy + 'px');
 
-        document.body.appendChild(piece);
-        setTimeout(() => piece.remove(), 760);
+        document.body.appendChild(bit);
+        setTimeout(() => bit.remove(), 700);
     }
 }
 
