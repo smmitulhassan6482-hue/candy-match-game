@@ -126,7 +126,7 @@
 .sparkle-star {
   position: fixed; pointer-events: none; z-index: 9500;
   color: #fff; text-shadow: 0 0 8px #fde047, 0 0 14px #fff;
-  font-size: 16px; animation: twinklePop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  font-size: 16px; animation: twinklePop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes twinklePop {
   0% { opacity: 1; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
@@ -134,7 +134,7 @@
   100% { opacity: 0; transform: translate(calc(var(--tx) * 1.4), calc(var(--ty) * 1.4)) scale(0.2) rotate(180deg); }
 }
 .smooth-pop {
-  animation: jellyPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+  animation: jellyPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
 }
 @keyframes jellyPop {
   0% { transform: scale(1); opacity: 1; filter: brightness(1); }
@@ -145,13 +145,13 @@
   position: fixed; left: 0; right: 0; height: 34px; pointer-events: none; z-index: 9400;
   background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.95) 20%, #fde047 50%, rgba(255,255,255,0.95) 80%, transparent 100%);
   box-shadow: 0 0 25px #fff, 0 0 45px #38bdf8;
-  animation: streakH 0.42s ease-out forwards;
+  animation: streakH 0.68s ease-out forwards;
 }
 .flash-streak-v {
   position: fixed; top: 0; bottom: 0; width: 34px; pointer-events: none; z-index: 9400;
   background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.95) 20%, #fde047 50%, rgba(255,255,255,0.95) 80%, transparent 100%);
   box-shadow: 0 0 25px #fff, 0 0 45px #38bdf8;
-  animation: streakV 0.42s ease-out forwards;
+  animation: streakV 0.68s ease-out forwards;
 }
 @keyframes streakH {
   0% { opacity: 0; transform: scaleX(0.1) scaleY(1.5); }
@@ -748,9 +748,6 @@ async function runM(res, combo = 1) {
     score += pts;
     if (cell && fIdx >= 0) {
       blastFX(cell, fIdx, pts);
-      cell.firstChild.style.transform = 'scale(1.45)';
-      cell.firstChild.style.opacity = '0';
-    }
     if (jelly[r][c] === 1) { jelly[r][c] = 0; frostLeft--; }
     grid[r][c] = -1;
     specials[r][c] = 0;
@@ -761,7 +758,7 @@ async function runM(res, combo = 1) {
     specials[sp.r][sp.c] = sp.type;
   });
 
-  updUI(); await wait(320);
+  updUI(); await wait(620);
 
   for (let c = 0; c < COLS; c++) {
     let validItems = [];
@@ -782,7 +779,7 @@ async function runM(res, combo = 1) {
       }
     }
   }
-  drawBoard(); await wait(220);
+  drawBoard(); await wait(350);
   const nxt = findM();
   if (nxt.matches.length) await runM(nxt, combo + 1);
 }
