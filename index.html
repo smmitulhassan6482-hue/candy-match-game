@@ -715,7 +715,7 @@ async function runM(res, combo = 1) {
   const cells = boardEl.children;
   let toClear = new Set(res.matches.map(m => m.r + ',' + m.c));
   let hasSpecialBlast = false;
-  let rkts =[]:
+  let rkts =[];
 
   res.matches.forEach(({r, c}) => {
     const sp = specials[r][c];
