@@ -112,6 +112,18 @@
   .win-stars { font-size: 46px; margin: 10px 0; letter-spacing: 8px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); animation: popStars 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
   @keyframes popStars { 0% { transform: scale(0.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 .fruit-img { width: 94%; height: 94%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.4)); }
+.lightning-beam {
+  position: fixed; height: 6px; background: #fff; border-radius: 4px;
+  box-shadow: 0 0 12px #38bdf8, 0 0 24px #facc15, 0 0 36px #fff;
+  transform-origin: 0 50%; pointer-events: none; z-index: 9999;
+  animation: zapFlash 0.38s ease-out forwards;
+}
+@keyframes zapFlash {
+  0% { opacity: 1; transform: scaleY(1.8); }
+  50% { opacity: 1; transform: scaleY(0.7); }
+  100% { opacity: 0; transform: scaleY(0.1); }
+}
+
 </style>
 </head>
 <body>
@@ -287,8 +299,17 @@ RAW_FRUITS.forEach((src, index) => {
   img.src = src;
 });
 
-const SVG_BOMB = '<svg viewBox="0 0 64 64" width="100%" height="100%"><defs><radialGradient id="gBomb" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#6c757d"/><stop offset="50%" stop-color="#212529"/><stop offset="100%" stop-color="#000"/></radialGradient></defs><circle cx="32" cy="36" r="20" fill="url(#gBomb)" stroke="#ffd166" stroke-width="2.5"/><path d="M32 16 Q38 8 46 10" fill="none" stroke="#ffbe0b" stroke-width="3" stroke-linecap="round"/><circle cx="47" cy="10" r="4" fill="#ff0a54"/><ellipse cx="24" cy="28" rx="4.5" ry="2.5" transform="rotate(-35 24 28)" fill="#fff" opacity="0.7"/></svg>';
-const SVG_RAINBOW = '<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="32" r="22" fill="#fff" stroke="#ffd166" stroke-width="3"/><circle cx="32" cy="32" r="15" fill="none" stroke="#ff0a54" stroke-width="4" stroke-dasharray="12 6"/><circle cx="32" cy="32" r="8" fill="#00b4d8"/><circle cx="26" cy="24" rx="4" ry="2" fill="#fff" opacity="0.9"/></svg>';
+const SP_IMGS = { 1: 'IMG_8618.png', 2: 'IMG_8620.png', 3: 'IMG_8611.png', 4: 'IMG_8619.png' };
+const HUES = ['0deg', '105deg', '35deg', '215deg', '50deg'];
+const getSpImg = (sp, fr) => `<img src="${SP_IMGS[sp]}" class="fruit-img" style="filter:hue-rotate(${sp===3?'0deg':HUES[fr]||'0deg'}) drop-shadow(0 3px 5px rgba(0,0,0,0.5))">`;
+function zap(a, b) {
+  if (!a || !b) return;
+  const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
+  const x1 = r1.left + r1.width/2, y1 = r1.top + r1.height/2, x2 = r2.left + r2.width/2, y2 = r2.top + r2.height/2;
+  const el = Object.assign(document.createElement('div'), { className: 'lightning-beam' });
+  Object.assign(el.style, { left: x1+'px', top: y1+'px', width: Math.hypot(x2-x1, y2-y1)+'px', transform: `rotate(${Math.atan2(y2-y1, x2-x1)*180/Math.PI}deg)` });
+  document.body.appendChild(el); setTimeout(() => el.remove(), 400);
+}
 
 const MAX_LEVELS = 200;
 let unlockedLvl = parseInt(localStorage.getItem('fruit_lvl') || '1');
@@ -387,7 +408,7 @@ function startLevel() {
   const tipEl = document.getElementById('level-tip-screen');
   const visEl = document.getElementById('tip-visual');
   if (visEl) {
-    visEl.innerHTML = '<div style="width:44px;height:44px;">' + SVG_FRUITS[3] + '</div><div style="width:44px;height:44px;">' + SVG_FRUITS[3] + '</div><div style="width:44px;height:44px;">' + SVG_FRUITS[3] + '</div><div style="width:44px;height:44px;">' + SVG_FRUITS[3] + '</div><span style="font-weight:900;">=</span><div style="width:48px;height:48px;">' + SVG_BOMB + '</div>';
+    visEl.innerHTML = '<div style="width:44px;height:44px;">' + SVG_FRUITS[0] + '</div><div style="width:44px;height:44px;">' + SVG_FRUITS[0] + '</div><div style="width:44px;height:44px;">' + SVG_FRUITS[0] + '</div><div style="width:44px;height:44px;">' + SVG_FRUITS[0] + '</div><span style="font-weight:900;">=</span><div style="width:48px;height:48px;">' + getSpImg(1, 0) + '</div>';
   }
   if (tipEl) tipEl.style.display = 'flex';
 
@@ -469,7 +490,7 @@ function drawBoard() {
     for (let c = 0; c < COLS; c++) {
       const cell = cells[r * COLS + c], v = grid[r][c], sp = specials[r][c], hasJelly = jelly[r][c] === 1;
       cell.classList.toggle('selected', sel && sel.r === r && sel.c === c);
-      cell.classList.toggle('bomb', sp === 2);
+      cell.classList.toggle('bomb', sp === 2 || sp === 4);
       cell.classList.toggle('rainbow', sp === 3);
       if (v === -2) continue;
 
@@ -478,12 +499,7 @@ function drawBoard() {
       wrap.style.opacity = '1';
       wrap.style.transform = 'scale(1)';
 
-      let inner = '';
-      if (sp === 3) inner = SVG_RAINBOW;
-      else if (sp === 2) inner = SVG_BOMB;
-      else inner = SVG_FRUITS[v] || '';
-
-      if (sp === 1) inner += '<div class="stripe-belt"></div>';
+      let inner = sp > 0 ? getSpImg(sp, v) : (SVG_FRUITS[v] || '');
       if (hasJelly) inner += '<div class="jelly-bag"></div>';
       wrap.innerHTML = inner;
     }
@@ -521,9 +537,33 @@ async function swapTry(r1, c1, r2, c2) {
   if (grid[r1][c1] === -2 || grid[r2][c2] === -2) return;
   busy = true;
   playSwipe();
- [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
+  [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
   [specials[r1][c1], specials[r2][c2]] = [specials[r2][c2], specials[r1][c1]];
   drawBoard(); await wait(180);
+
+  let rbPos = null, targetFruit = -1;
+  if (specials[r1][c1] === 3 && grid[r2][c2] >= 0) { rbPos = {r: r1, c: c1}; targetFruit = grid[r2][c2]; }
+  else if (specials[r2][c2] === 3 && grid[r1][c1] >= 0) { rbPos = {r: r2, c: c2}; targetFruit = grid[r1][c1]; }
+
+  if (rbPos) {
+    moves--; updUI();
+    const cells = boardEl.children;
+    const srcCell = cells[rbPos.r * COLS + rbPos.c];
+    let zapMatches = [{r: rbPos.r, c: rbPos.c}];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (grid[r][c] === targetFruit) {
+          zapMatches.push({r, c});
+          zap(srcCell, cells[r * COLS + c]);
+        }
+      }
+    }
+    playBlast(6, true);
+    await wait(260);
+    await runM({ matches: zapMatches, newSpecials: [] }, 2);
+    checkEnd(); busy = false; return;
+  }
+
   let res = findM();
   if (!res.matches.length) {
     [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
@@ -534,8 +574,18 @@ async function swapTry(r1, c1, r2, c2) {
 }
 
 function findM() {
-  let hSet = new Set(), vSet = new Set();
+  let hSet = new Set(), vSet = new Set(), sqSet = new Set();
   let newSpecials = [];
+
+  for (let r = 0; r < ROWS - 1; r++) {
+    for (let c = 0; c < COLS - 1; c++) {
+      let t = grid[r][c];
+      if (t >= 0 && t < activeTypes && grid[r][c+1] === t && grid[r+1][c] === t && grid[r+1][c+1] === t) {
+        [r+','+c, r+','+(c+1), (r+1)+','+c, (r+1)+','+(c+1)].forEach(k => sqSet.add(k));
+        newSpecials.push({r: r, c: c, type: 4, fruit: t});
+      }
+    }
+  }
 
   for (let r = 0; r < ROWS; r++) {
     let c = 0;
@@ -575,7 +625,7 @@ function findM() {
     }
   }
 
-  const all = new Set([...hSet, ...vSet]);
+  const all = new Set([...hSet, ...vSet, ...sqSet]);
   const matches = Array.from(all).map(x => { const [r, c] = x.split(',').map(Number); return {r, c}; });
   return { matches, newSpecials };
 }
@@ -587,10 +637,11 @@ async function runM(res, combo = 1) {
 
   res.matches.forEach(({r, c}) => {
     const sp = specials[r][c];
+    const srcCell = cells[r * COLS + c];
     if (sp === 1) {
       hasSpecialBlast = true;
-      triggerLaserBeam(cells[r * COLS + c], true);
-      triggerLaserBeam(cells[r * COLS + c], false);
+      triggerLaserBeam(srcCell, true);
+      triggerLaserBeam(srcCell, false);
       for (let i = 0; i < COLS; i++) if (grid[r][i] !== -2) toClear.add(r + ',' + i);
       for (let i = 0; i < ROWS; i++) if (grid[i][c] !== -2) toClear.add(i + ',' + c);
     } else if (sp === 2) {
@@ -606,9 +657,31 @@ async function runM(res, combo = 1) {
       const targetF = grid[r][c];
       for (let rr = 0; rr < ROWS; rr++) {
         for (let cc = 0; cc < COLS; cc++) {
-          if (grid[rr][cc] === targetF) toClear.add(rr + ',' + cc);
+          if (grid[rr][cc] === targetF) {
+            toClear.add(rr + ',' + cc);
+            zap(srcCell, cells[rr * COLS + cc]);
+          }
         }
       }
+    } else if (sp === 4) {
+      hasSpecialBlast = true;
+      let targets = [];
+      for (let rr = 0; rr < ROWS; rr++) {
+        for (let cc = 0; cc < COLS; cc++) {
+          if (jelly[rr][cc] === 1 && !toClear.has(rr + ',' + cc)) targets.push({r: rr, c: cc});
+        }
+      }
+      if (!targets.length) {
+        for (let rr = 0; rr < ROWS; rr++) {
+          for (let cc = 0; cc < COLS; cc++) {
+            if (grid[rr][cc] >= 0 && !toClear.has(rr + ',' + cc)) targets.push({r: rr, c: cc});
+          }
+        }
+      }
+      targets.sort(() => Math.random() - 0.5).slice(0, 3).forEach(t => {
+        toClear.add(t.r + ',' + t.c);
+        zap(srcCell, cells[t.r * COLS + t.c]);
+      });
     }
   });
 
