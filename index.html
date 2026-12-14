@@ -364,12 +364,12 @@ function flyRkt(c1, c2, fr) {
     const rk = Object.assign(document.createElement('img'), { src: SP_IMGS[4] });
     rk.style.cssText = `position:fixed;width:68px;height:68px;z-index:9999;pointer-events:none;filter:hue-rotate(${HUES[fr]||'0deg'}) drop-shadow(0 12px 14px rgba(0,0,0,0.6))`;
     document.body.appendChild(rk);
-    const st = performance.now();
+    const st = performance.now(); let px = a.left, py = a.top;
     (function loop(now) {
       const t = Math.min(1, (now - st) / 800), ang = t * Math.PI * 2;
       const x = t < .65 ? (a.left + (br.left + br.width/2 + Math.cos(ang)*110 - a.left)*(t/.65)) : (br.left + br.width/2 + 110 + (b.left - (br.left + br.width/2 + 110))*((t-.65)/.35));
       const y = t < .65 ? (a.top + (br.top + br.height/2 + Math.sin(ang)*110 - a.top)*(t/.65)) : (br.top + br.height/2 + (b.top - (br.top + br.height/2))*((t-.65)/.35));
-      rk.style.left = x + 'px'; rk.style.top = y + 'px'; rk.style.transform = `scale(${t<.65?1.5:1.2}) rotate(${ang*57}deg)`;
+      rk.style.left = x + 'px'; rk.style.top = y + 'px'; rk.style.transform = `scale(${t<.65?1.5:1.2}) rotate(${Math.atan2(y-py, x-px)*57.3 + 45}deg)`; px = x; py = y;
       const sm = document.createElement('div');
       sm.style.cssText = `position:fixed;left:${x+30}px;top:${y+30}px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.85);z-index:9998;pointer-events:none;transition:all .5s`;
       document.body.appendChild(sm); requestAnimationFrame(() => { sm.style.transform = 'scale(2.5)'; sm.style.opacity = '0'; }); setTimeout(() => sm.remove(), 500);
@@ -717,55 +717,43 @@ async function runM(res, combo = 1) {
   let hasSpecialBlast = false;
   let rkts =[];
 
-  res.matches.forEach(({r, c}) => {
-    const sp = specials[r][c];
-    const srcCell = cells[r * COLS + c];
-    if (sp === 1) {
-      hasSpecialBlast = true;
-      triggerLaserBeam(srcCell, true);
-      triggerLaserBeam(srcCell, false);
-      for (let i = 0; i < COLS; i++) if (grid[r][i] !== -2) toClear.add(r + ',' + i);
-      for (let i = 0; i < ROWS; i++) if (grid[i][c] !== -2) toClear.add(i + ',' + c);
-    } else if (sp === 2) {
-      hasSpecialBlast = true;
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
+   let doneSp = new Set(), added = true;
+  while (added) {
+    added = false;
+    Array.from(toClear).forEach(key => {
+      if (doneSp.has(key)) return;
+      doneSp.add(key);
+      const [r, c] = key.split(',').map(Number), sp = specials[r][c], srcCell = cells[r * COLS + c];
+      if (!sp) return;
+      hasSpecialBlast = true; added = true;
+      if (sp === 1) {
+        triggerLaserBeam(srcCell, true); triggerLaserBeam(srcCell, false);
+        for (let i = 0; i < COLS; i++) if (grid[r][i] !== -2) toClear.add(r + ',' + i);
+        for (let i = 0; i < ROWS; i++) if (grid[i][c] !== -2) toClear.add(i + ',' + c);
+      } else if (sp === 2) {
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
           const nr = r + dr, nc = c + dc;
           if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] !== -2) toClear.add(nr + ',' + nc);
         }
-      }
-    } else if (sp === 3) {
-      hasSpecialBlast = true;
-      const targetF = grid[r][c];
-      for (let rr = 0; rr < ROWS; rr++) {
-        for (let cc = 0; cc < COLS; cc++) {
-          if (grid[rr][cc] === targetF) {
-            toClear.add(rr + ',' + cc);
-            zap(srcCell, cells[rr * COLS + cc]);
-          }
+      } else if (sp === 3) {
+        const tf = grid[r][c];
+        for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++)
+          if (grid[rr][cc] === tf) { toClear.add(rr + ',' + cc); zap(srcCell, cells[rr * COLS + cc]); }
+      } else if (sp === 4) {
+        let tg = [];
+        for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++)
+          if (jelly[rr][cc] === 1 && !toClear.has(rr + ',' + cc)) tg.push({r: rr, c: cc});
+        if (!tg.length) for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++)
+          if (grid[rr][cc] >= 0 && !toClear.has(rr + ',' + cc)) tg.push({r: rr, c: cc});
+        if (tg.length) {
+          const t = tg[Math.floor(Math.random() * tg.length)];
+          toClear.add(t.r + ',' + t.c);
+          rkts.push(flyRkt(srcCell, cells[t.r * COLS + t.c], grid[r][c]));
         }
       }
-    } else if (sp === 4) {
-      hasSpecialBlast = true;
-      let targets = [];
-      for (let rr = 0; rr < ROWS; rr++) {
-        for (let cc = 0; cc < COLS; cc++) {
-          if (jelly[rr][cc] === 1 && !toClear.has(rr + ',' + cc)) targets.push({r: rr, c: cc});
-        }
-      }
-      if (!targets.length) {
-        for (let rr = 0; rr < ROWS; rr++) {
-          for (let cc = 0; cc < COLS; cc++) {
-            if (grid[rr][cc] >= 0 && !toClear.has(rr + ',' + cc)) targets.push({r: rr, c: cc});
-          }
-        }
-      }
-      targets.sort(() => Math.random() - 0.5).slice(0, 3).forEach(t => {
-        toClear.add(t.r + ',' + t.c);
-         rkts.push(flyRkt(srcCell, cells[t.r * COLS + t.c], grid[r][c]));
-      });
-    }
-  });
+    });
+  }
+ 
 if (rkts.length) await Promise.all(rkts);
   playBlast(combo, hasSpecialBlast);
 
