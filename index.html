@@ -460,20 +460,22 @@ const getSpImg = (sp) => {
 function zap(a, b) {
   if (!a || !b) return;
   const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
-  const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2;
+  let x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2;
   const x2 = r2.left + r2.width / 2, y2 = r2.top + r2.height / 2;
   const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
-  let pts = `0,15`;
-  for (let i = 1; i < 6; i++) {
-    const r = i / 6, off = (i % 2 === 0 ? 1 : -1) * (6 + Math.random() * 6);
-    pts += ` ${r * len},${15 + off}`;
+  const nx = -dy / len, ny = dx / len, steps = 5;
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    const j = i < steps ? (i % 2 === 0 ? 1 : -1) * (8 + Math.random() * 8) : 0;
+    const px = r1.left + r1.width / 2 + dx * t + nx * j;
+    const py = r1.top + r1.height / 2 + dy * t + ny * j;
+    const seg = document.createElement('div');
+    seg.className = 'lightning-beam';
+    seg.style.cssText = `left:${x1}px;top:${y1 - 3}px;width:${Math.hypot(px - x1, py - y1) + 2}px;transform:rotate(${Math.atan2(py - y1, px - x1) * 180 / Math.PI}deg);`;
+    document.body.appendChild(seg);
+    setTimeout(() => seg.remove(), 380);
+    x1 = px; y1 = py;
   }
-  pts += ` ${len},15`;
-  const svg = document.createElementNS('http://w3.org', 'svg');
-  svg.style.cssText = `position:fixed;left:${x1}px;top:${y1 - 15}px;width:${len}px;height:30px;overflow:visible;pointer-events:none;z-index:9999;transform-origin:0 15px;transform:rotate(${Math.atan2(dy, dx) * 180 / Math.PI}deg);filter:drop-shadow(0 0 6px #00e5ff);`;
-  svg.innerHTML = `<polyline points="${pts}" fill="none" stroke="#00e5ff" stroke-width="6" stroke-linecap="round"/><polyline points="${pts}" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>`;
-  document.body.appendChild(svg);
-  setTimeout(() => svg.remove(), 380);
 }
 
 function flyRkt(c1, c2, fr) {
