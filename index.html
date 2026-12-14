@@ -748,6 +748,7 @@ async function runM(res, combo = 1) {
     score += pts;
     if (cell && fIdx >= 0) {
       blastFX(cell, fIdx, pts);
+    }
     if (jelly[r][c] === 1) { jelly[r][c] = 0; frostLeft--; }
     grid[r][c] = -1;
     specials[r][c] = 0;
