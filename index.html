@@ -171,6 +171,32 @@
   animation: puffOut 0.6s ease-out forwards;
 }
 @keyframes puffOut { to { opacity: 0; transform: translate(-50%, -50%) scale(2.8); } }
+/* বুস্টার বড়, উজ্জ্বল ও চকচকে (Glossy) করার স্টাইল */
+.booster-glow {
+    transform: scale(1.75) !important;
+    z-index: 10;
+    filter: brightness(1.18) contrast(1.15) drop-shadow(0 0 8px #ffd700) !important;
+    animation: boosterShine 1.1s infinite alternate;
+}
+@keyframes boosterShine {
+    0% { transform: scale(1.68); filter: brightness(1.1) drop-shadow(0 0 6px #ffae00); }
+    100% { transform: scale(1.85); filter: brightness(1.35) drop-shadow(0 0 14px #fff700); }
+}
+/* রকেটের পেছনের ও বোমার সলতের আগুনের অ্যানিমেশন */
+.flame-fx {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 15%, #ffea00 45%, #ff3300 80%, transparent 100%);
+    pointer-events: none;
+    z-index: 15;
+    animation: burnFire 0.14s infinite alternate;
+}
+@keyframes burnFire {
+    0% { transform: scale(0.85) translateY(0); opacity: 0.9; }
+    100% { transform: scale(1.35) translateY(-2px); opacity: 1; }
+}
 
 </style>
 </head>
@@ -349,7 +375,12 @@ RAW_FRUITS.forEach((src, index) => {
 
 const SP_IMGS = { 1: 'IMG_8618.png', 2: 'IMG_8620.png', 3: 'IMG_8611.png', 4: 'IMG_8619.png' };
 const HUES = ['0deg', '105deg', '35deg', '215deg', '50deg'];
-const getSpImg = (sp, fr) => `<img src="${SP_IMGS[sp]}" class="fruit-img" style="transform:scale(1.42);filter:hue-rotate(${sp===3?'0deg':HUES[fr]||'0deg'}) drop-shadow(0 3px 5px rgba(0,0,0,0.5))">`;
+const getSpImg = (sp) => {
+    let fire = '';
+    if (sp === 2) fire = '<div class="flame-fx" style="top:-6px;right:4px;"></div>';
+    if (sp === 4) fire = '<div class="flame-fx" style="bottom:-4px;left:4px;"></div>';
+    return `<img src="${SP_IMGS[sp]}" class="fruit-img booster-glow">${fire}`;
+};
 function zap(a, b) {
   if (!a || !b) return;
   const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
