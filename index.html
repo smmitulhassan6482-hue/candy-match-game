@@ -469,48 +469,49 @@ function zap(a, b) {
   document.body.appendChild(cvs);
   const ctx = cvs.getContext('2d');
 
-  const drawBolt = () => {
+  // ভিডিওর মতো উজ্জ্বল রঙিন আভা (নীল, সবুজ, হলুদ, গোলাপি)
+  const beamColors = ['#00e5ff', '#39ff14', '#ffe600', '#ff2a85'];
+  const glowCol = beamColors[Math.floor(Math.random() * beamColors.length)];
+
+  const drawRainbowBolt = () => {
     ctx.clearRect(0, 0, cvs.width, cvs.height);
     const dx = tx - sx, dy = ty - sy, len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len, ny = dx / len, steps = 9;
+    const nx = -dy / len, ny = dx / len, steps = 7;
     const pts = [[sx, sy]];
 
     for (let i = 1; i < steps; i++) {
       const t = i / steps;
-      const jitter = (Math.random() - 0.5) * 28;
-      pts.push([sx + dx * t + nx * jitter, sy + dy * t + ny * jitter]);
+      const wave = Math.sin(t * Math.PI * 2) * 10 + (Math.random() - 0.5) * 16;
+      pts.push([sx + dx * t + nx * wave, sy + dy * t + ny * wave]);
     }
     pts.push([tx, ty]);
 
-    // উজ্জ্বল নীল বিদ্যুতের আভা ও মূল তীক্ষ্ণ সাদা রেখা
-    [ ['#00e5ff', 6, 15], ['#ffffff', 2.2, 4] ].forEach(([col, w, blur]) => {
+    // বাইরের উজ্জ্বল রঙিন আভা ও ভেতরের উজ্জ্বল সাদা কোর
+    [[glowCol, 8, 18], ['#ffffff', 3, 6]].forEach(([col, w, blur]) => {
       ctx.beginPath();
       ctx.strokeStyle = col;
       ctx.lineWidth = w;
-      ctx.shadowColor = '#00e5ff';
+      ctx.shadowColor = glowCol;
       ctx.shadowBlur = blur;
-      ctx.lineJoin = 'miter';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       pts.forEach(([x, y], idx) => idx ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
       ctx.stroke();
     });
 
-    // মাঝখান থেকে ছোট ১-২টি বিদ্যুতের শাখা বের হওয়া
-    const bIdx = 2 + Math.floor(Math.random() * 4);
-    const [bx, by] = pts[bIdx];
+    // টার্গেট ফলের ওপর সোনালি আলোর ঝলক
     ctx.beginPath();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.4;
-    ctx.moveTo(bx, by);
-    ctx.lineTo(bx + (Math.random() - 0.5) * 35, by + (Math.random() - 0.5) * 35);
-    ctx.stroke();
+    ctx.arc(tx, ty, 12 + Math.random() * 5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 230, 0, 0.45)';
+    ctx.fill();
   };
 
-  drawBolt();
-  const flicker = setInterval(drawBolt, 45);
+  drawRainbowBolt();
+  const flicker = setInterval(drawRainbowBolt, 45);
   setTimeout(() => {
     clearInterval(flicker);
     cvs.remove();
-  }, 360);
+  }, 420);
 }
 
 function flyRkt(c1, c2, fr) {
