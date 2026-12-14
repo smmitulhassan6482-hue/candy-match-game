@@ -592,85 +592,17 @@ function blastFX(cell, fruitIdx, pts = 10) {
     document.body.appendChild(frag);
 }
 
- async function superLightningBlast(sourceCell, targetCells) {
-    const cvs = document.createElement('canvas');
-    cvs.width = window.innerWidth;
-    cvs.height = window.innerHeight;
-    cvs.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9900;';
-    document.body.appendChild(cvs);
-    const ctx = cvs.getContext('2d');
-
-    try {
-       if (!sourceCell || !Array.isArray(targetCells)) return;
-targetCells = targetCells.filter(el => el && typeof el.getBoundingClientRect === 'function');
-     const sb = sourceCell.getBoundingClientRect();
-        const sx = sb.left + sb.width / 2;
-        const sy = sb.top + sb.height / 2;
-
-        const pts = targetCells.map((cell, i) => {
-            const tb = cell.getBoundingClientRect();
-            return {
-                cell,
-                tx: tb.left + tb.width / 2,
-                ty: tb.top + tb.height / 2,
-                delay: i * 30,
-                shocked: false
-            };
-        });
-
-        const start = performance.now();
-        const totalTime = pts.length * 30 + 280;
-
-        await new Promise((resolve) => {
-            function draw(now) {
-                const elapsed = now - start;
-                ctx.clearRect(0, 0, cvs.width, cvs.height);
-
-                pts.forEach((p) => {
-                    if (elapsed >= p.delay && elapsed <= p.delay + 260) {
-                        if (!p.shocked && p.cell.firstElementChild) {
-                            p.cell.firstElementChild.classList.add('target-shock');
-                            p.shocked = true;
-                        }
-                        const dx = p.tx - sx, dy = p.ty - sy;
-                        const len = Math.hypot(dx, dy) || 1;
-                        const nx = -dy / len, ny = dx / len;
-
-                        ctx.beginPath();
-                        ctx.moveTo(sx, sy);
-                        for (let s = 1; s < 7; s++) {
-                            const t = s / 7;
-                            const jitter = (Math.random() - 0.5) * 24;
-                            ctx.lineTo(sx + dx * t + nx * jitter, sy + dy * t + ny * jitter);
-                        }
-                        ctx.lineTo(p.tx, p.ty);
-
-                        ctx.strokeStyle = '#00e5ff';
-                        ctx.lineWidth = 6;
-                        ctx.shadowColor = '#00e5ff';
-                        ctx.shadowBlur = 14;
-                        ctx.stroke();
-
-                        ctx.strokeStyle = '#ffffff';
-                        ctx.lineWidth = 2.5;
-                        ctx.shadowBlur = 0;
-                        ctx.stroke();
-                    }
-                });
-
-                if (elapsed < totalTime) {
-                    requestAnimationFrame(draw);
-                } else {
-                    resolve();
-                }
-               }
-            });
-    } finally {
-        cvs.remove();
-    }
+ async function superLightningBlast(srcCell, targetCells) {
+  if (!srcCell || !targetCells.length) return;
+  targetCells.forEach((cell, i) => {
+    setTimeout(() => {
+      zap(srcCell, cell);
+      if (cell.firstElementChild) cell.firstElementChild.classList.add('target-shock');
+    }, i * 25);
+  });
+  await wait(Math.min(450, targetCells.length * 25 + 150));
 }
 
-  
 function goScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
