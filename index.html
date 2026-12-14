@@ -601,7 +601,9 @@ function blastFX(cell, fruitIdx, pts = 10) {
     const ctx = cvs.getContext('2d');
 
     try {
-        const sb = sourceCell.getBoundingClientRect();
+       if (!sourceCell || !Array.isArray(targetCells)) return;
+targetCells = targetCells.filter(el => el && typeof el.getBoundingClientRect === 'function');
+     const sb = sourceCell.getBoundingClientRect();
         const sx = sb.left + sb.width / 2;
         const sy = sb.top + sb.height / 2;
 
@@ -823,34 +825,44 @@ async function swapTry(r1, c1, r2, c2) {
   specials[r1][c1] = s2; specials[r2][c2] = s1;
   drawBoard(); await wait(180);
 
-  if (s1 > 0 && s2 > 0) {
-    moves--; updUI();
-    await runM({ matches: [{r: r1, c: c1}, {r: r2, c: c2}], newSpecials: [] }, 2);
-    checkEnd(); busy = false; return;
-  }
-
-  let rbPos = null, targetFruit = -1;
+    let rbPos = null, targetFruit = -1;
   if (specials[r1][c1] === 3 && grid[r2][c2] >= 0) { rbPos = {r: r1, c: c1}; targetFruit = grid[r2][c2]; }
   else if (specials[r2][c2] === 3 && grid[r1][c1] >= 0) { rbPos = {r: r2, c: c2}; targetFruit = grid[r1][c1]; }
 
-    if (rbPos) {
-    moves--; updUI();
-    const cells = boardEl.children, srcCell = cells[rbPos.r * COLS + rbPos.c];
-    const pick = (targetFruit >= 0 && targetFruit < 5) ? targetFruit : Math.floor(Math.random() * 5);
-    let zapMatches = [{r: rbPos.r, c: rbPos.c}];
-    let targetCells = [];
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        if (grid[r][c] === pick) {
-          zapMatches.push({r, c});
-          targetCells.push(cells[r * COLS + c]);
+  if (rbPos) {
+    try {
+      moves--; updUI();
+      const cells = boardEl.children, srcCell = cells[rbPos.r * COLS + rbPos.c];
+      const pick = (targetFruit >= 0 && targetFruit < 5) ? targetFruit : Math.floor(Math.random() * 5);
+      let zapMatches = [{r: rbPos.r, c: rbPos.c}];
+      let targetCells = [];
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (grid[r][c] === pick) {
+            zapMatches.push({r, c});
+            if (cells[r * COLS + c]) targetCells.push(cells[r * COLS + c]);
+          }
         }
       }
+      playBlast(6, true);
+      await superLightningBlast(srcCell, targetCells);
+      await runM({ matches: zapMatches, newSpecials: [] });
+      checkEnd();
+    } finally {
+      busy = false;
     }
-    playBlast(6, true);
-    await superLightningBlast(srcCell, targetCells);
-    await runM({ matches: zapMatches, newSpecials: [] });
-    checkEnd(); busy = false; return;
+    return;
+  }
+
+  if (s1 > 0 && s2 > 0) {
+    try {
+      moves--; updUI();
+      await runM({ matches: [{r: r1, c: c1}, {r: r2, c: c2}], newSpecials: [] }, 2);
+      checkEnd();
+    } finally {
+      busy = false;
+    }
+    return;
   } 
 
   let res = findM();
