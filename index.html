@@ -245,6 +245,35 @@
 .fruit-splatter {
     box-shadow: none !important;
 }
+/* সুপার ব্লাস্টের বিদ্যুৎ রশ্মি ও টার্গেট ফলের গ্লো */
+.lightning-beam {
+    position: fixed;
+    height: 4px;
+    background: linear-gradient(90deg, #ffffff, #00f2fe, #ffffff);
+    box-shadow: 0 0 10px #00f2fe, 0 0 20px #ffffff;
+    border-radius: 4px;
+    transform-origin: 0 50%;
+    pointer-events: none;
+    z-index: 9900;
+    animation: beamStrike 0.35s ease-out forwards;
+}
+
+@keyframes beamStrike {
+    0% { opacity: 0; transform: scaleX(0) rotate(var(--ang)); }
+    30% { opacity: 1; transform: scaleX(1) rotate(var(--ang)); }
+    80% { opacity: 1; transform: scaleX(1) rotate(var(--ang)); }
+    100% { opacity: 0; transform: scaleX(1) rotate(var(--ang)); }
+}
+
+.target-shock {
+    animation: shockPulse 0.35s ease-in-out !important;
+    filter: brightness(1.6) drop-shadow(0 0 12px #ffd700) !important;
+}
+
+@keyframes shockPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.25) rotate(8deg); }
+}
 
 </style>
 </head>
@@ -562,6 +591,36 @@ function blastFX(cell, fruitIdx, pts = 10) {
     }
     document.body.appendChild(frag);
 }
+async function superLightningBlast(sourceCell, targetCells) {
+    const sb = sourceCell.getBoundingClientRect();
+    const sx = sb.left + sb.width / 2;
+    const sy = sb.top + sb.height / 2;
+
+    targetCells.forEach((cell, idx) => {
+        setTimeout(() => {
+            const tb = cell.getBoundingClientRect();
+            const tx = tb.left + tb.width / 2;
+            const ty = tb.top + tb.height / 2;
+            const dist = Math.hypot(tx - sx, ty - sy);
+            const angle = Math.atan2(ty - sy, tx - sx) * (180 / Math.PI);
+
+            const beam = document.createElement('div');
+            beam.className = 'lightning-beam';
+            beam.style.width = dist + 'px';
+            beam.style.left = sx + 'px';
+            beam.style.top = sy + 'px';
+            beam.style.setProperty('--ang', angle + 'deg');
+            document.body.appendChild(beam);
+
+            if (cell.firstElementChild) cell.firstElementChild.classList.add('target-shock');
+            setTimeout(() => beam.remove(), 360);
+        }, idx * 35); // একটার পর একটা বিদ্যুতের ঝলক ছুটবে
+    });
+
+    await wait(targetCells.length * 35 + 220);
+}
+
+ 
 function goScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -726,23 +785,24 @@ async function swapTry(r1, c1, r2, c2) {
   if (specials[r1][c1] === 3 && grid[r2][c2] >= 0) { rbPos = {r: r1, c: c1}; targetFruit = grid[r2][c2]; }
   else if (specials[r2][c2] === 3 && grid[r1][c1] >= 0) { rbPos = {r: r2, c: c2}; targetFruit = grid[r1][c1]; }
 
-  if (rbPos) {
+   if (rbPos) {
     moves--; updUI();
     const cells = boardEl.children, srcCell = cells[rbPos.r * COLS + rbPos.c];
     let zapMatches = [{r: rbPos.r, c: rbPos.c}];
+    let targetCells = [];
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         if (grid[r][c] === targetFruit) {
           zapMatches.push({r, c});
-          zap(srcCell, cells[r * COLS + c]);
+          targetCells.push(cells[r * COLS + c]);
         }
       }
     }
     playBlast(6, true);
-    await wait(260);
-    await runM({ matches: zapMatches, newSpecials: [] }, 2);
+    await superLightningBlast(srcCell, targetCells);
+    await runM({ matches: zapMatches, newSpecials: [] });
     checkEnd(); busy = false; return;
-  }
+  } 
 
   let res = findM();
   if (!res.matches.length) {
