@@ -591,36 +591,72 @@ function blastFX(cell, fruitIdx, pts = 10) {
     }
     document.body.appendChild(frag);
 }
-async function superLightningBlast(sourceCell, targetCells) {
+
+ async function superLightningBlast(sourceCell, targetCells) {
     const sb = sourceCell.getBoundingClientRect();
     const sx = sb.left + sb.width / 2;
     const sy = sb.top + sb.height / 2;
+
+    const svg = document.createElementNS('http://w3.org', 'svg');
+    svg.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9900;overflow:visible;';
+    document.body.appendChild(svg);
+
+    const buildPath = (x1, y1, x2, y2) => {
+        const segs = 7;
+        let path = `M ${x1} ${y1}`;
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        for (let i = 1; i < segs; i++) {
+            const ratio = i / segs;
+            const shift = (Math.random() - 0.5) * 26;
+            path += ` L ${x1 + dx * ratio + nx * shift} ${y1 + dy * ratio + ny * shift}`;
+        }
+        return path + ` L ${x2} ${y2}`;
+    };
 
     targetCells.forEach((cell, idx) => {
         setTimeout(() => {
             const tb = cell.getBoundingClientRect();
             const tx = tb.left + tb.width / 2;
             const ty = tb.top + tb.height / 2;
-            const dist = Math.hypot(tx - sx, ty - sy);
-            const angle = Math.atan2(ty - sy, tx - sx) * (180 / Math.PI);
 
-            const beam = document.createElement('div');
-            beam.className = 'lightning-beam';
-            beam.style.width = dist + 'px';
-            beam.style.left = sx + 'px';
-            beam.style.top = sy + 'px';
-            beam.style.setProperty('--ang', angle + 'deg');
-            document.body.appendChild(beam);
+            const glowLine = document.createElementNS('http://w3.org', 'path');
+            const coreLine = document.createElementNS('http://w3.org', 'path');
+            glowLine.setAttribute('fill', 'none');
+            glowLine.setAttribute('stroke', '#00e5ff');
+            glowLine.setAttribute('stroke-width', '7');
+            glowLine.setAttribute('stroke-linecap', 'round');
+            glowLine.style.filter = 'blur(3px)';
 
+            coreLine.setAttribute('fill', 'none');
+            coreLine.setAttribute('stroke', '#ffffff');
+            coreLine.setAttribute('stroke-width', '2.8');
+            coreLine.setAttribute('stroke-linecap', 'round');
+
+            const animateRay = () => {
+                const d = buildPath(sx, sy, tx, ty);
+                glowLine.setAttribute('d', d);
+                coreLine.setAttribute('d', d);
+            };
+            animateRay();
+            svg.append(glowLine, coreLine);
+
+            const timer = setInterval(animateRay, 55);
             if (cell.firstElementChild) cell.firstElementChild.classList.add('target-shock');
-            setTimeout(() => beam.remove(), 360);
-        }, idx * 35); // একটার পর একটা বিদ্যুতের ঝলক ছুটবে
+
+            setTimeout(() => {
+                clearInterval(timer);
+                glowLine.remove();
+                coreLine.remove();
+            }, 340);
+        }, idx * 35);
     });
 
-    await wait(targetCells.length * 35 + 220);
+    await wait(targetCells.length * 35 + 260);
+    svg.remove();
 }
-
- 
+  
 function goScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
