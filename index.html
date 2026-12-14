@@ -206,30 +206,29 @@
     0% { transform: scale(0.85) translateY(0); opacity: 0.9; }
     100% { transform: scale(1.35) translateY(-2px); opacity: 1; }
 }
-/* ফলের রসের ফোঁটা ছিটকে পড়ার ইফেক্ট (Juice Splash Droplets) */
-.juice-drop {
+/* ফলের আসল টুকরো ছিটকে উঠে নিচে ঝরে পড়ার অ্যানিমেশন */
+.fruit-chunk {
     position: fixed;
-    border-radius: 50% 50% 50% 10%;
     pointer-events: none;
-    z-index: 9600;
-    box-shadow: inset -2px -2px 4px rgba(0, 0, 0, 0.25), 
-                inset 2px 2px 4px rgba(255, 255, 255, 0.85),
-                0 2px 5px rgba(0, 0, 0, 0.3);
-    animation: juiceSplash 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    z-index: 9700;
+    background-size: 240% 240%;
+    border-radius: 45% 55% 40% 60%;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+    animation: chunkFall 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
-@keyframes juiceSplash {
+@keyframes chunkFall {
     0% {
         opacity: 1;
-        transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+        transform: translate(-50%, -50%) scale(0.9) rotate(0deg);
     }
-    55% {
+    30% {
         opacity: 1;
-        transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(140deg);
+        transform: translate(var(--tx), var(--peak-y)) scale(1.1) rotate(120deg);
     }
     100% {
         opacity: 0;
-        transform: translate(calc(var(--dx) * 1.25), calc(var(--dy) + 38px)) scale(0.3) rotate(240deg);
+        transform: translate(calc(var(--tx) * 1.4), var(--drop-y)) scale(0.45) rotate(320deg);
     }
 }
 
@@ -503,26 +502,42 @@ function triggerLaserBeam(cell, isHorizontal) {
 }
 
 function blastFX(cell, fruitIdx, pts = 10) {
-    const palette = ['#ff1e56', '#3b82f6', '#55a630', '#9d4edd', '#ff9e00'];
-    const c = palette[fruitIdx] || '#ffbe0b';
     spawnFloatScore(cell, pts);
-    const b = cell.getBoundingClientRect();
-    const ox = b.left + b.width / 2, oy = b.top + b.height / 2;
-    if (cell.firstElementChild) cell.firstElementChild.classList.add('smooth-pop');
-    for (let k = 0; k < 10; k++) {
-        const drop = document.createElement('span');
-        drop.className = 'juice-drop';
-        const d = (k % 3) * 3 + 6;
-        const theta = (Math.PI * 2 * k) / 10 + (Math.random() * 0.5 - 0.25);
-        const reach = 26 + Math.random() * 34;
-        Object.assign(drop.style, {
-            width: d + 'px', height: d + 'px', background: c,
-            left: ox + 'px', top: oy + 'px'
+    const rect = cell.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    if (cell.firstElementChild) {
+        cell.firstElementChild.classList.add('smooth-pop');
+    }
+
+    const imgEl = cell.querySelector('img');
+    const imgSrc = imgEl ? imgEl.src : (RAW_FRUITS[fruitIdx] || '');
+    const offsets = ['0% 0%', '100% 0%', '0% 100%', '100% 100%', '50% 50%', '25% 75%'];
+
+    for (let i = 0; i < 6; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'fruit-chunk';
+        const size = 11 + Math.floor(Math.random() * 6);
+        const sideX = (Math.random() - 0.5) * 95;
+        const peakY = -20 - Math.random() * 28;
+        const dropY = 65 + Math.random() * 55;
+
+        Object.assign(piece.style, {
+            width: size + 'px',
+            height: size + 'px',
+            left: cx + 'px',
+            top: cy + 'px',
+            backgroundImage: `url("${imgSrc}")`,
+            backgroundPosition: offsets[i % offsets.length]
         });
-        drop.style.setProperty('--dx', (Math.cos(theta) * reach) + 'px');
-        drop.style.setProperty('--dy', (Math.sin(theta) * reach - 14) + 'px');
-        document.body.appendChild(drop);
-        setTimeout(() => drop.remove(), 660);
+
+        piece.style.setProperty('--tx', sideX + 'px');
+        piece.style.setProperty('--peak-y', peakY + 'px');
+        piece.style.setProperty('--drop-y', dropY + 'px');
+
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 760);
     }
 }
 
