@@ -460,11 +460,22 @@ const getSpImg = (sp) => {
 function zap(a, b) {
   if (!a || !b) return;
   const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
-  const x1 = r1.left + r1.width/2, y1 = r1.top + r1.height/2, x2 = r2.left + r2.width/2, y2 = r2.top + r2.height/2;
-  const el = Object.assign(document.createElement('div'), { className: 'lightning-beam' });
-  Object.assign(el.style, { left: x1+'px', top: y1+'px', width: Math.hypot(x2-x1, y2-y1)+'px', transform: `rotate(${Math.atan2(y2-y1, x2-x1)*180/Math.PI}deg)` });
-  document.body.appendChild(el); setTimeout(() => el.remove(), 400);
+  const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2;
+  const x2 = r2.left + r2.width / 2, y2 = r2.top + r2.height / 2;
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+  let pts = `0,15`;
+  for (let i = 1; i < 6; i++) {
+    const r = i / 6, off = (i % 2 === 0 ? 1 : -1) * (6 + Math.random() * 6);
+    pts += ` ${r * len},${15 + off}`;
+  }
+  pts += ` ${len},15`;
+  const svg = document.createElementNS('http://w3.org', 'svg');
+  svg.style.cssText = `position:fixed;left:${x1}px;top:${y1 - 15}px;width:${len}px;height:30px;overflow:visible;pointer-events:none;z-index:9999;transform-origin:0 15px;transform:rotate(${Math.atan2(dy, dx) * 180 / Math.PI}deg);filter:drop-shadow(0 0 6px #00e5ff);`;
+  svg.innerHTML = `<polyline points="${pts}" fill="none" stroke="#00e5ff" stroke-width="6" stroke-linecap="round"/><polyline points="${pts}" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>`;
+  document.body.appendChild(svg);
+  setTimeout(() => svg.remove(), 380);
 }
+
 function flyRkt(c1, c2, fr) {
   return new Promise(ok => {
     const a = c1.getBoundingClientRect(), b = c2.getBoundingClientRect(), br = boardEl.getBoundingClientRect();
