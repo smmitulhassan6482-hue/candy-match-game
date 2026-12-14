@@ -231,7 +231,20 @@
         transform: translate(calc(var(--sx) * 1.35), calc(var(--sy) + 75px)) scale(0.35) rotate(290deg);
     }
 }
+/* গেম সুপার ফাস্ট ও স্মুথ করার অপ্টিমাইজেশন */
+.cell, .fruit-wrap, .fruit-img, .fruit-splatter, .float-score {
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+}
 
+.fruit-wrap, .fruit-img {
+    filter: none !important;
+}
+
+.fruit-splatter {
+    box-shadow: none !important;
+}
 
 </style>
 </head>
@@ -859,7 +872,7 @@ if (rkts.length) await Promise.all(rkts);
     specials[sp.r][sp.c] = sp.type;
   });
 
-  updUI(); await wait(620);
+  updUI(); await wait(450);
 
   for (let c = 0; c < COLS; c++) {
     let validItems = [];
@@ -880,7 +893,7 @@ if (rkts.length) await Promise.all(rkts);
       }
     }
   }
-  drawBoard(); await wait(350);
+  drawBoard(); await wait(220);
   const nxt = findM();
   if (nxt.matches.length) await runM(nxt, combo + 1);
 }
