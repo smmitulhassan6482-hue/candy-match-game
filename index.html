@@ -206,6 +206,32 @@
     0% { transform: scale(0.85) translateY(0); opacity: 0.9; }
     100% { transform: scale(1.35) translateY(-2px); opacity: 1; }
 }
+/* ফলের রসের ফোঁটা ছিটকে পড়ার ইফেক্ট (Juice Splash Droplets) */
+.juice-drop {
+    position: fixed;
+    border-radius: 50% 50% 50% 10%;
+    pointer-events: none;
+    z-index: 9600;
+    box-shadow: inset -2px -2px 4px rgba(0, 0, 0, 0.25), 
+                inset 2px 2px 4px rgba(255, 255, 255, 0.85),
+                0 2px 5px rgba(0, 0, 0, 0.3);
+    animation: juiceSplash 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes juiceSplash {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+    }
+    55% {
+        opacity: 1;
+        transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(140deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(calc(var(--dx) * 1.25), calc(var(--dy) + 38px)) scale(0.3) rotate(240deg);
+    }
+}
 
 </style>
 </head>
@@ -477,36 +503,27 @@ function triggerLaserBeam(cell, isHorizontal) {
 }
 
 function blastFX(cell, fruitIdx, pts = 10) {
-  const color = FRUIT_COLORS[fruitIdx] || '#ffbe0b';
-  spawnFloatScore(cell, pts);
-  const rect = cell.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-
-  // ১. স্মুথ বাউন্স ও মিলিয়ে যাওয়া
-  if (cell.firstChild) cell.firstChild.classList.add('smooth-pop');
-
-  // ২. ঝিলিমিলি তারা (Sparkles) ছড়িয়ে পড়া
-  const stars = ['✦', '✨', '⋆'];
-  for (let i = 0; i < 6; i++) {
-    const sp = document.createElement('div');
-    sp.className = 'sparkle-star';
-    sp.innerText = stars[i % stars.length];
-    const ang = (Math.PI * 2 * i) / 6 + (Math.random() * 0.4);
-    const dist = 22 + Math.random() * 24;
-    sp.style.left = cx + 'px';
-    sp.style.top = cy + 'px';
-    sp.style.setProperty('--tx', (Math.cos(ang) * dist) + 'px');
-    sp.style.setProperty('--ty', (Math.sin(ang) * dist) + 'px');
-    document.body.appendChild(sp);
-    setTimeout(() => sp.remove(), 560);
-  }
-
-  // ৩. ফলের রসের রঙিন আভা
-  const stain = document.createElement('div');
-  stain.style.cssText = 'position:absolute;inset:-4px;border-radius:50%;background:radial-gradient(circle, ' + color + ' 30%, transparent 75%);pointer-events:none;opacity:0.9;transition:all 0.38s ease-out;transform:scale(0.5);z-index:20;';
-  cell.appendChild(stain);
-  requestAnimationFrame(() => { stain.style.transform = 'scale(1.9)'; stain.style.opacity = '0'; });
-  setTimeout(() => stain.remove(), 400);
+    const palette = ['#ff1e56', '#3b82f6', '#55a630', '#9d4edd', '#ff9e00'];
+    const c = palette[fruitIdx] || '#ffbe0b';
+    spawnFloatScore(cell, pts);
+    const b = cell.getBoundingClientRect();
+    const ox = b.left + b.width / 2, oy = b.top + b.height / 2;
+    if (cell.firstElementChild) cell.firstElementChild.classList.add('smooth-pop');
+    for (let k = 0; k < 10; k++) {
+        const drop = document.createElement('span');
+        drop.className = 'juice-drop';
+        const d = (k % 3) * 3 + 6;
+        const theta = (Math.PI * 2 * k) / 10 + (Math.random() * 0.5 - 0.25);
+        const reach = 26 + Math.random() * 34;
+        Object.assign(drop.style, {
+            width: d + 'px', height: d + 'px', background: c,
+            left: ox + 'px', top: oy + 'px'
+        });
+        drop.style.setProperty('--dx', (Math.cos(theta) * reach) + 'px');
+        drop.style.setProperty('--dy', (Math.sin(theta) * reach - 14) + 'px');
+        document.body.appendChild(drop);
+        setTimeout(() => drop.remove(), 660);
+    }
 }
 
 function goScreen(id) {
