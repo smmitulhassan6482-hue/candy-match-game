@@ -523,7 +523,8 @@ function zap(a, b) {
 }
 
 function flyRkt(c1, c2, fr) {
-  return new Promise(ok => {
+ playSound('line');
+ return new Promise(ok => {
     const a = c1.getBoundingClientRect(), b = c2.getBoundingClientRect(), br = boardEl.getBoundingClientRect();
     const rk = Object.assign(document.createElement('img'), { src: SP_IMGS[4] });
     rk.style.cssText = `position:fixed;width:68px;height:68px;z-index:9999;pointer-events:none;filter:hue-rotate(${HUES[fr]||'0deg'}) drop-shadow(0 12px 14px rgba(0,0,0,0.6))`;
@@ -570,13 +571,18 @@ const SFX = {
   drop: new Audio('Fruit Drop.mp3')
 };
 SFX.bg.loop = true;
-SFX.bg.volume = 0.35;
+SFX.bg.volume = 0.32;
 
 function playSound(k) {
-  if (!SFX[k] || (typeof muted !== 'undefined' && muted)) return;
-  if (k === 'bg') { SFX.bg.play().catch(() => {}); return; }
-  const a = SFX[k].cloneNode();
-  a.volume = 0.85;
+  const a = SFX[k];
+  if (!a || (typeof muted !== 'undefined' && muted)) return;
+  if (k === 'bg') {
+    if (!document.hidden && a.paused) a.play().catch(() => {});
+    return;
+  }
+  a.pause();
+  a.currentTime = 0;
+  a.volume = 0.9;
   a.play().catch(() => {});
 }
 
@@ -586,7 +592,19 @@ function playBlast(cb = 1, sp = false) {
 }
 const playWin = () => playSound('collect');
 function runGameBgm() { playSound('bg'); }
+
 document.addEventListener('pointerdown', (e) => {
+  runGameBgm();
+  if (e.target.closest('button, .btn, .level-node, .b-item')) playSound('click');
+});
+
+// গেম থেকে বের হলে বা মিনিমাইজ করলে মিউজিক সাথে সাথে বন্ধ হবে
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) SFX.bg.pause();
+  else playSound('bg');
+});
+window.addEventListener('pagehide', () => SFX.bg.pause());
+
   runGameBgm();
   if (e.target.closest('button, .btn, .level-node, .b-item')) playSound('click');
 });
