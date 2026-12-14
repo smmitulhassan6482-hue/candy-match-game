@@ -661,8 +661,6 @@ function blastFX(cell, fruitIdx, pts = 10) {
                 } else {
                     resolve();
                 }
-            }
-            requestAnimationFrame(draw);
         });
     } finally {
         cvs.remove();
@@ -834,14 +832,15 @@ async function swapTry(r1, c1, r2, c2) {
   if (specials[r1][c1] === 3 && grid[r2][c2] >= 0) { rbPos = {r: r1, c: c1}; targetFruit = grid[r2][c2]; }
   else if (specials[r2][c2] === 3 && grid[r1][c1] >= 0) { rbPos = {r: r2, c: c2}; targetFruit = grid[r1][c1]; }
 
-   if (rbPos) {
+    if (rbPos) {
     moves--; updUI();
     const cells = boardEl.children, srcCell = cells[rbPos.r * COLS + rbPos.c];
+    const pick = (targetFruit >= 0 && targetFruit < 5) ? targetFruit : Math.floor(Math.random() * 5);
     let zapMatches = [{r: rbPos.r, c: rbPos.c}];
     let targetCells = [];
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
-        if (grid[r][c] === targetFruit) {
+        if (grid[r][c] === pick) {
           zapMatches.push({r, c});
           targetCells.push(cells[r * COLS + c]);
         }
