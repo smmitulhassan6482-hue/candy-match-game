@@ -774,7 +774,7 @@ async function swapTry(r1, c1, r2, c2) {
   if (specials[r1][c1] === 3 && grid[r2][c2] >= 0) { rbPos = {r: r1, c: c1}; targetFruit = grid[r2][c2]; }
   else if (specials[r2][c2] === 3 && grid[r1][c1] >= 0) { rbPos = {r: r2, c: c2}; targetFruit = grid[r1][c1]; }
 
-  if (rbPos) {
+    if (rbPos) {
     try {
       moves--; updUI();
       const cells = boardEl.children, srcCell = cells[rbPos.r * COLS + rbPos.c];
@@ -783,12 +783,13 @@ async function swapTry(r1, c1, r2, c2) {
       let targetCells = [];
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
-          if (grid[r][c] === pick) {
+          if (grid[r][c] === pick && !(r === rbPos.r && c === rbPos.c)) {
             zapMatches.push({r, c});
             if (cells[r * COLS + c]) targetCells.push(cells[r * COLS + c]);
           }
         }
       }
+      specials[rbPos.r][rbPos.c] = 0;
       playBlast(6, true);
       await superLightningBlast(srcCell, targetCells);
       await runM({ matches: zapMatches, newSpecials: [] });
@@ -808,7 +809,8 @@ async function swapTry(r1, c1, r2, c2) {
       busy = false;
     }
     return;
-  } 
+  }
+
 
   let res = findM();
   if (!res.matches.length) {
