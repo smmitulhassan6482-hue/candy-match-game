@@ -560,24 +560,37 @@ function tone(f1, f2, d, tp = 'sine', v = 0.35, dl = 0) {
     o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02);
   } catch (e) {}
 }
-const playSwipe = () => tone(420, 780, 0.08, 'sine', 0.25);
+const SFX = {
+  bg: new Audio('Background .mp3'),
+  bomb: new Audio('Bomb blast.mp3'),
+  clearBtn: new Audio('Clear fruit button.mp3'),
+  line: new Audio('Clear line.mp3'),
+  click: new Audio('Click button .mp3'),
+  collect: new Audio('Collect Fruit.mp3'),
+  drop: new Audio('Fruit Drop.mp3')
+};
+SFX.bg.loop = true;
+SFX.bg.volume = 0.35;
+
+function playSound(k) {
+  if (!SFX[k] || (typeof muted !== 'undefined' && muted)) return;
+  if (k === 'bg') { SFX.bg.play().catch(() => {}); return; }
+  const a = SFX[k].cloneNode();
+  a.volume = 0.85;
+  a.play().catch(() => {});
+}
+
+const playSwipe = () => playSound('drop');
 function playBlast(cb = 1, sp = false) {
-  const f = 480 + Math.min(cb, 7) * 95;
-  tone(f * 0.65, f * 1.85, 0.13, 'sine', 0.42);
-  if (sp) { tone(220, 45, 0.35, 'sawtooth', 0.4); [700, 1050, 1450].forEach((n, i) => tone(n, n * 1.2, 0.12, 'sine', 0.25, i * 0.04)); }
+  playSound(sp ? 'bomb' : 'collect');
 }
-const playWin = () => [523, 659, 784, 1046, 1318].forEach((n, i) => tone(n, n * 1.02, 0.28, 'triangle', 0.35, i * 0.09));
-function runGameBgm() {
-  if (gTimer) return;
-  const notes = [523, 659, 784, 659, 880, 784, 659, 587, 659, 784, 1046, 784, 659, 587, 523, 0];
-  gTimer = setInterval(() => {
-    const gs = document.getElementById('game-screen');
-    if (document.hidden || !gs || getComputedStyle(gs).display === 'none' || !document.getElementById('bgm-checkbox')?.checked) return;
-    const fq = notes[step++ % notes.length];
-    if (fq) tone(fq, fq, 0.22, 'triangle', 0.09);
-  }, 260);
-}
-document.addEventListener('pointerdown', runGameBgm, { once: true });
+const playWin = () => playSound('collect');
+function runGameBgm() { playSound('bg'); }
+document.addEventListener('pointerdown', (e) => {
+  runGameBgm();
+  if (e.target.closest('button, .btn, .level-node, .b-item')) playSound('click');
+});
+
 function spawnFloatScore(cell, pts) {
   const rect = cell.getBoundingClientRect();
   const el = document.createElement('div');
