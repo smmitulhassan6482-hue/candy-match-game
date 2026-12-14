@@ -307,7 +307,7 @@ RAW_FRUITS.forEach((src, index) => {
     const size = 128;
     c.width = size; c.height = size;
     const ctx = c.getContext('2d');
-    ctx.drawImage(img, 0, 0, size, size);
+    const sc = Math.min(size / img.naturalWidth, size / img.naturalHeight), nw = img.naturalWidth * sc, nh = img.naturalHeight * sc; ctx.drawImage(img, (size - nw) / 2, (size - nh) / 2, nw, nh);
     const d = ctx.getImageData(0, 0, size, size), p = d.data;
     const vis = new Uint8Array(size * size), q = [0, size - 1, (size - 1) * size, size * size - 1];
     while (q.length) {
@@ -349,7 +349,7 @@ RAW_FRUITS.forEach((src, index) => {
 
 const SP_IMGS = { 1: 'IMG_8618.png', 2: 'IMG_8620.png', 3: 'IMG_8611.png', 4: 'IMG_8619.png' };
 const HUES = ['0deg', '105deg', '35deg', '215deg', '50deg'];
-const getSpImg = (sp, fr) => `<img src="${SP_IMGS[sp]}" class="fruit-img" style="filter:hue-rotate(${sp===3?'0deg':HUES[fr]||'0deg'}) drop-shadow(0 3px 5px rgba(0,0,0,0.5))">`;
+const getSpImg = (sp, fr) => `<img src="${SP_IMGS[sp]}" class="fruit-img" style="transform:scale(1.42);filter:hue-rotate(${sp===3?'0deg':HUES[fr]||'0deg'}) drop-shadow(0 3px 5px rgba(0,0,0,0.5))">`;
 function zap(a, b) {
   if (!a || !b) return;
   const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
@@ -357,6 +357,25 @@ function zap(a, b) {
   const el = Object.assign(document.createElement('div'), { className: 'lightning-beam' });
   Object.assign(el.style, { left: x1+'px', top: y1+'px', width: Math.hypot(x2-x1, y2-y1)+'px', transform: `rotate(${Math.atan2(y2-y1, x2-x1)*180/Math.PI}deg)` });
   document.body.appendChild(el); setTimeout(() => el.remove(), 400);
+}
+function flyRkt(c1, c2, fr) {
+  return new Promise(ok => {
+    const a = c1.getBoundingClientRect(), b = c2.getBoundingClientRect(), br = boardEl.getBoundingClientRect();
+    const rk = Object.assign(document.createElement('img'), { src: SP_IMGS[4] });
+    rk.style.cssText = `position:fixed;width:68px;height:68px;z-index:9999;pointer-events:none;filter:hue-rotate(${HUES[fr]||'0deg'}) drop-shadow(0 12px 14px rgba(0,0,0,0.6))`;
+    document.body.appendChild(rk);
+    const st = performance.now();
+    (function loop(now) {
+      const t = Math.min(1, (now - st) / 800), ang = t * Math.PI * 2;
+      const x = t < .65 ? (a.left + (br.left + br.width/2 + Math.cos(ang)*110 - a.left)*(t/.65)) : (br.left + br.width/2 + 110 + (b.left - (br.left + br.width/2 + 110))*((t-.65)/.35));
+      const y = t < .65 ? (a.top + (br.top + br.height/2 + Math.sin(ang)*110 - a.top)*(t/.65)) : (br.top + br.height/2 + (b.top - (br.top + br.height/2))*((t-.65)/.35));
+      rk.style.left = x + 'px'; rk.style.top = y + 'px'; rk.style.transform = `scale(${t<.65?1.5:1.2}) rotate(${ang*57}deg)`;
+      const sm = document.createElement('div');
+      sm.style.cssText = `position:fixed;left:${x+30}px;top:${y+30}px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.85);z-index:9998;pointer-events:none;transition:all .5s`;
+      document.body.appendChild(sm); requestAnimationFrame(() => { sm.style.transform = 'scale(2.5)'; sm.style.opacity = '0'; }); setTimeout(() => sm.remove(), 500);
+      t < 1 ? requestAnimationFrame(loop) : (rk.remove(), ok());
+    })(st);
+  });
 }
 
 const MAX_LEVELS = 200;
@@ -696,6 +715,7 @@ async function runM(res, combo = 1) {
   const cells = boardEl.children;
   let toClear = new Set(res.matches.map(m => m.r + ',' + m.c));
   let hasSpecialBlast = false;
+  let rkts =;
 
   res.matches.forEach(({r, c}) => {
     const sp = specials[r][c];
@@ -742,11 +762,11 @@ async function runM(res, combo = 1) {
       }
       targets.sort(() => Math.random() - 0.5).slice(0, 3).forEach(t => {
         toClear.add(t.r + ',' + t.c);
-        zap(srcCell, cells[t.r * COLS + t.c]);
+         rkts.push(flyRkt(srcCell, cells[t.r * COLS + t.c], grid[r][c]));
       });
     }
   });
-
+if (rkts.length) await Promise.all(rkts);
   playBlast(combo, hasSpecialBlast);
 
   toClear.forEach(key => {
