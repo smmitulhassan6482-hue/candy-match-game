@@ -273,7 +273,13 @@
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.25) rotate(8deg); }
 }
+.sp-col-0 { filter: hue-rotate(0deg) saturate(1.3) brightness(1.15) drop-shadow(0 0 10px #ff1e56) !important; }
+.sp-col-1 { filter: hue-rotate(210deg) saturate(1.5) brightness(1.2) drop-shadow(0 0 10px #00b4d8) !important; }
+.sp-col-2 { filter: hue-rotate(105deg) saturate(1.4) brightness(1.2) drop-shadow(0 0 10px #38b000) !important; }
+.sp-col-3 { filter: hue-rotate(275deg) saturate(1.4) brightness(1.2) drop-shadow(0 0 10px #9d4edd) !important; }
+.sp-col-4 { filter: hue-rotate(32deg) saturate(1.5) brightness(1.25) drop-shadow(0 0 10px #ff9e00) !important; }
 
+ 
 </style>
 </head>
 <body>
@@ -450,12 +456,14 @@ RAW_FRUITS.forEach((src, index) => {
 });
 const SP_IMGS = { 1: 'IMG_8618.png', 2: 'IMG_8620.png', 3: 'IMG_8611.png', 4: 'IMG_8619.png' };
 const HUES = ['0deg', '105deg', '35deg', '215deg', '50deg'];
-const getSpImg = (sp) => {
-    let fire = '';
-    if (sp === 2) fire = '<div class="flame-fx" style="top:-6px;right:4px;"></div>';
-    if (sp === 4) fire = '<div class="flame-fx" style="bottom:-4px;left:4px;"></div>';
-    return `<img src="${SP_IMGS[sp]}" class="fruit-img booster-glow">${fire}`;
+const getSpImg = (sp, fr = 0) => {
+  let fire = '';
+  if (sp === 2) fire = '<div class="flame-fx" style="top:-6px;right:4px;"></div>';
+  if (sp === 4) fire = '<div class="flame-fx" style="bottom:-4px;left:4px;"></div>';
+  const colorClass = (sp === 2 || sp === 4) ? `sp-col-${fr}` : '';
+  return `<img src="${SP_IMGS[sp]}" class="fruit-img booster-glow ${colorClass}">${fire}`;
 };
+
 function zap(a, b) {
   if (!a || !b) return;
   const r1 = a.getBoundingClientRect(), r2 = b.getBoundingClientRect();
