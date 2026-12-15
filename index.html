@@ -259,11 +259,12 @@
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.25) rotate(8deg); }
 }
-.sp-col-0 { filter: hue-rotate(330deg) saturate(1.7); }
-.sp-col-1 { filter: hue-rotate(195deg) saturate(1.6); }
-.sp-col-2 { filter: hue-rotate(90deg)  saturate(1.6); }
-.sp-col-3 { filter: hue-rotate(260deg) saturate(1.6); }
-.sp-col-4 { filter: hue-rotate(12deg)  saturate(1.6); }
+/* ০: লাল স্ট্রবেরি, ১: নীল ব্লুবেরি, ২: সবুজ আপেল, ৩: বেগুনি আঙুর, ৪: কমলা */
+.sp-col-0 { filter: hue-rotate(0deg)   saturate(1.2); }
+.sp-col-1 { filter: hue-rotate(215deg) saturate(1.4); }
+.sp-col-2 { filter: hue-rotate(105deg) saturate(1.3); }
+.sp-col-3 { filter: hue-rotate(275deg) saturate(1.3); }
+.sp-col-4 { filter: hue-rotate(28deg)  saturate(1.4); }
 
 </style>
 </head>
@@ -440,14 +441,19 @@ RAW_FRUITS.forEach((src, index) => {
   img.src = src;
 });
 const SP_IMGS = { 1: 'IMG_8618.png', 2: 'IMG_8620.png', 3: 'IMG_8611.png', 4: 'IMG_8619.png' };
-const HUES = ['330deg', '195deg', '90deg', '260deg', '12deg'];
+const HUES = ['0deg', '215deg', '105deg', '275deg', '28deg'];)
 const getSpImg = (sp, fr = 0) => {
-  const icon = (sp === 2 || sp === 3)
-    ? `<img src="${RAW_FRUITS[fr]}" style="position:absolute;width:44%;height:44%;bottom:5%;right:5%;border-radius:50%;border:1px solid #fff;">`
-    : '';
-  return `<img src="${SP_IMGS[sp]}" class="fruit-img sp-col-${fr}">${icon}`;
+  if (sp === 4) {
+    return `<img src="${SP_IMGS[4]}" class="fruit-img sp-col-${fr}">`;
+  }
+  if (sp === 1 || sp === 2) {
+    return `<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+      <img src="${SP_IMGS[sp]}" class="fruit-img">
+      <img src="${RAW_FRUITS[fr]}" style="position:absolute;width:54%;height:54%;border-radius:50%;object-fit:contain;pointer-events:none;">
+    </div>`;
+  }
+  return `<img src="${SP_IMGS[3]}" class="fruit-img">`;
 };
-
 
 function zap(a, b) {
   if (!a || !b) return;
@@ -988,20 +994,25 @@ async function runM(res, combo = 1) {
       const [r, c] = key.split(',').map(Number), sp = specials[r][c], srcCell = cells[r * COLS + c];
       if (!sp) return;
       hasSpecialBlast = true; added = true;
-      if (sp === 1) {
-        triggerLaserBeam(srcCell, true); triggerLaserBeam(srcCell, false);
+            if (sp === 1) {
+        // চিপসের প্যাকেট: লম্বালম্বি ও আড়াআড়ি পুরো লাইন ফাটবে
+        triggerLaserBeam(srcCell, true);
+        triggerLaserBeam(srcCell, false);
         for (let i = 0; i < COLS; i++) if (grid[r][i] !== -2) toClear.add(r + ',' + i);
         for (let i = 0; i < ROWS; i++) if (grid[i][c] !== -2) toClear.add(i + ',' + c);
       } else if (sp === 2) {
+        // বোম্ব: আশপাশের ৩x৩ ঘর ফাটবে
         for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
           const nr = r + dr, nc = c + dc;
           if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] !== -2) toClear.add(nr + ',' + nc);
         }
       } else if (sp === 3) {
-        const tf = grid[r][c] === 99 ? Math.floor(Math.random() * activeTypes) : grid[r][c];
+        // ৫ কালার সুপার বোম্ব: বোর্ডের ওই কালারের সব ফল ফাটবে
+        const tf = (grid[r][c] >= 0 && grid[r][c] < activeTypes) ? grid[r][c] : Math.floor(Math.random() * activeTypes);
         for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++)
           if (grid[rr][cc] === tf) { toClear.add(rr + ',' + cc); zap(srcCell, cells[rr * COLS + cc]); }
       } else if (sp === 4) {
+        // রকেট: একটি টার্গেট বা জেলিতে উড়ে গিয়ে ফাটাবে
         let tg = [];
         for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++)
           if (jelly[rr][cc] === 1 && !toClear.has(rr + ',' + cc)) tg.push({r: rr, c: cc});
@@ -1013,8 +1024,6 @@ async function runM(res, combo = 1) {
           rkts.push(flyRkt(srcCell, cells[t.r * COLS + t.c], grid[r][c]));
         }
       }
-    });
-  }
 
   if (rkts.length) await Promise.all(rkts);
   playBlast(combo, hasSpecialBlast);
