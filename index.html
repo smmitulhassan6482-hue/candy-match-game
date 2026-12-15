@@ -872,16 +872,21 @@ function findM() {
   let hSet = new Set(), vSet = new Set(), sqSet = new Set();
   let newSpecials = [];
 
+  // ১. ২x২ বর্গাকারে ৪টি একই ফল মিললে -> বোম্ব (type: 2)
   for (let r = 0; r < ROWS - 1; r++) {
     for (let c = 0; c < COLS - 1; c++) {
       let t = grid[r][c];
       if (t >= 0 && t < activeTypes && grid[r][c+1] === t && grid[r+1][c] === t && grid[r+1][c+1] === t) {
-        [r+','+c, r+','+(c+1), (r+1)+','+c, (r+1)+','+(c+1)].forEach(k => sqSet.add(k));
-        newSpecials.push({r: r, c: c, type: 2, fruit: t});
+        const keys = [r+','+c, r+','+(c+1), (r+1)+','+c, (r+1)+','+(c+1)];
+        if (!keys.some(k => sqSet.has(k))) {
+          keys.forEach(k => sqSet.add(k));
+          newSpecials.push({ r: r, c: c, type: 2, fruit: t });
+        }
       }
     }
   }
 
+  // ২. পাশাপাশি (Horizontal) ৩, ৪ বা ৫টি একই ফল মিললে
   for (let r = 0; r < ROWS; r++) {
     let c = 0;
     while (c < COLS) {
@@ -891,14 +896,15 @@ function findM() {
         while (c + len < COLS && grid[r][c + len] === t) len++;
         if (len >= 3) {
           for (let i = 0; i < len; i++) hSet.add(r + ',' + (c + i));
-          if (len === 4) newSpecials.push({r: r, c: c + 1, type: 4, fruit: t});
-          else if (len >= 5) newSpecials.push({r: r, c: c + 2, type: 3, fruit: t});
+          if (len === 4) newSpecials.push({ r: r, c: c + 1, type: 4, fruit: t });
+          else if (len >= 5) newSpecials.push({ r: r, c: c + 2, type: 3, fruit: t });
         }
         c += len;
       } else c++;
     }
   }
 
+  // ৩. উপর-নিচ (Vertical) এবং L বা T শেপে মিললে -> চিপসের প্যাকেট (type: 1)
   for (let c = 0; c < COLS; c++) {
     let r = 0;
     while (r < ROWS) {
@@ -907,21 +913,31 @@ function findM() {
         let len = 1;
         while (r + len < ROWS && grid[r + len][c] === t) len++;
         if (len >= 3) {
+          let isLT = false;
           for (let i = 0; i < len; i++) {
             const key = (r + i) + ',' + c;
-            if (hSet.has(key)) newSpecials.push({r: r + i, c: c, type: 2, fruit: t});
+            if (hSet.has(key) && !isLT) {
+              isLT = true;
+              newSpecials = newSpecials.filter(sp => !(sp.r === r + i && sp.c === c));
+              newSpecials.push({ r: r + i, c: c, type: 1, fruit: t });
+            }
             vSet.add(key);
           }
-          if (len === 4) newSpecials.push({r: r + 1, c: c, type: 4, fruit: t});
-          else if (len >= 5) newSpecials.push({r: r + 2, c: c, type: 3, fruit: t});
+          if (!isLT) {
+            if (len === 4) newSpecials.push({ r: r + 1, c: c, type: 4, fruit: t });
+            else if (len >= 5) newSpecials.push({ r: r + 2, c: c, type: 3, fruit: t });
+          }
         }
         r += len;
       } else r++;
     }
   }
 
-  const all = new Set([...hSet, ...vSet, ...sqSet]);
-  const matches = Array.from(all).map(x => { const [r, c] = x.split(',').map(Number); return {r, c}; });
+  let allKeys = new Set([...hSet, ...vSet, ...sqSet]);
+  let matches = Array.from(allKeys).map(k => {
+    const [r, c] = k.split(',').map(Number);
+    return { r, c };
+  });
   return { matches, newSpecials };
 }
 
