@@ -277,13 +277,11 @@
 <body>
 <div class="app">
 
-  <div id="my-custom-splash">
-    <div class="loader-wrap">
-      <div class="loader-bar">
-        <div class="loader-fill" id="l-fill"><span class="loader-banana">🍌</span></div>
-        <div class="loader-text" id="l-txt">Loading.. (0%)</div>
-      </div>
+    <div id="my-custom-splash" style="position:fixed;inset:0;z-index:99999;background:#1b4332 url('Loading image.JPG') center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:65px;transition:opacity 0.4s;">
+    <div style="width:72%;max-width:280px;height:14px;background:rgba(0,0,0,0.6);border-radius:10px;overflow:hidden;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.6);">
+      <div id="l-fill" style="width:0%;height:100%;background:linear-gradient(90deg,#ffbe0b,#fb5607);transition:width 0.1s;"></div>
     </div>
+    <div id="l-txt" style="color:#fff;font-weight:bold;font-size:16px;margin-top:8px;text-shadow:0 2px 4px #000;">Loading.. (0%)</div>
   </div>
 
   <div id="level-tip-screen">
