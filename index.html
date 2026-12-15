@@ -260,11 +260,11 @@
     50% { transform: scale(1.25) rotate(8deg); }
 }
 /* ০: লাল স্ট্রবেরি, ১: নীল ব্লুবেরি, ২: সবুজ আপেল, ৩: বেগুনি আঙুর, ৪: কমলা */
-.sp-col-0 { filter: brightness(1.25) contrast(0.95) drop-shadow(0 0 8px #ff5c8a) !important; }
-.sp-col-1 { filter: hue-rotate(210deg) brightness(1.42) contrast(0.92) drop-shadow(0 0 8px #4cc9f0) !important; }
-.sp-col-2 { filter: hue-rotate(105deg) brightness(1.50) contrast(0.90) drop-shadow(0 0 8px #80ed99) !important; }
-.sp-col-3 { filter: hue-rotate(275deg) brightness(1.42) contrast(0.92) drop-shadow(0 0 8px #e0aaff) !important; }
-.sp-col-4 { filter: hue-rotate(38deg) brightness(1.45) contrast(0.92) drop-shadow(0 0 8px #ffd166) !important; }
+.sp-col-0 { filter: hue-rotate(330deg) saturate(1.8) brightness(1.1) drop-shadow(0 0 8px #ff0a54) !important; }
+.sp-col-1 { filter: hue-rotate(195deg) saturate(1.7) brightness(1.15) drop-shadow(0 0 8px #00b4d8) !important; }
+.sp-col-2 { filter: hue-rotate(90deg)  saturate(1.7) brightness(1.2) drop-shadow(0 0 8px #70e000) !important; }
+.sp-col-3 { filter: hue-rotate(260deg) saturate(1.7) brightness(1.1) drop-shadow(0 0 8px #9d4edd) !important; }
+.sp-col-4 { filter: hue-rotate(12deg)  saturate(1.6) brightness(1.2) drop-shadow(0 0 8px #ff8500) !important; }
 
 </style>
 </head>
@@ -441,7 +441,7 @@ RAW_FRUITS.forEach((src, index) => {
   img.src = src;
 });
 const SP_IMGS = { 1: 'IMG_8618.png', 2: 'IMG_8620.png', 3: 'IMG_8611.png', 4: 'IMG_8619.png' };
-const HUES = ['0deg', '105deg', '35deg', '215deg', '50deg'];
+const HUES = ['330deg', '195deg', '90deg', '260deg', '12deg'];
 const getSpImg = (sp, fr = 0) => {
   const glow = (sp === 4) ? '<div class="flame-fx"></div>' : '';
   const colorClass = (sp === 1 || sp === 2 || sp === 4) ? `sp-col-${fr}` : '';
@@ -960,9 +960,9 @@ async function runM(res, combo = 1) {
   const cells = boardEl.children;
   let toClear = new Set(res.matches.map(m => m.r + ',' + m.c));
   let hasSpecialBlast = false;
-  let rkts =[];
+  let rkts = [];
 
-   let doneSp = new Set(), added = true;
+  let doneSp = new Set(), added = true;
   while (added) {
     added = false;
     Array.from(toClear).forEach(key => {
@@ -981,7 +981,7 @@ async function runM(res, combo = 1) {
           if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] !== -2) toClear.add(nr + ',' + nc);
         }
       } else if (sp === 3) {
-        const tf = grid[r][c];
+        const tf = grid[r][c] === 99 ? Math.floor(Math.random() * activeTypes) : grid[r][c];
         for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++)
           if (grid[rr][cc] === tf) { toClear.add(rr + ',' + cc); zap(srcCell, cells[rr * COLS + cc]); }
       } else if (sp === 4) {
@@ -998,8 +998,8 @@ async function runM(res, combo = 1) {
       }
     });
   }
- 
-if (rkts.length) await Promise.all(rkts);
+
+  if (rkts.length) await Promise.all(rkts);
   playBlast(combo, hasSpecialBlast);
 
   toClear.forEach(key => {
@@ -1007,7 +1007,7 @@ if (rkts.length) await Promise.all(rkts);
     const cell = cells[r * COLS + c], fIdx = grid[r][c];
     const pts = (specials[r][c] > 0 ? 150 : 10) * combo;
     score += pts;
-    if (cell && fIdx >= 0) {
+    if (cell && fIdx >= 0 && fIdx < 5) {
       blastFX(cell, fIdx, pts);
     }
     if (jelly[r][c] === 1) { jelly[r][c] = 0; frostLeft--; }
@@ -1015,19 +1015,21 @@ if (rkts.length) await Promise.all(rkts);
     specials[r][c] = 0;
   });
 
-    res.newSpecials.forEach(ns => {
+  // নতুন রকেট ও বোম্ব তৈরির সময় ম্যাচ হওয়া ফলের সঠিক কালার সেট করা
+  res.newSpecials.forEach(ns => {
     const spType = ns.type || ns.sp;
-    const fId = (typeof ns.fruit === 'number') ? ns.fruit : ((typeof ns.fr === 'number') ? ns.fr : Math.floor(Math.random() * activeTypes));
+    const fId = (typeof ns.fruit === 'number' && ns.fruit >= 0) ? ns.fruit : 0;
     grid[ns.r][ns.c] = (spType === 3) ? 99 : fId;
     specials[ns.r][ns.c] = spType;
   });
 
   updUI(); await wait(450);
 
+  // গ্র্যাভিটি ফিক্স: রেইনবো বল (99) এবং সব স্পেশাল আইটেম যেন নিচে নামতে পারে
   for (let c = 0; c < COLS; c++) {
     let validItems = [];
     for (let r = 0; r < ROWS; r++) {
-      if (grid[r][c] >= 0 && grid[r][c] < activeTypes) {
+      if (grid[r][c] >= 0) {
         validItems.push({ f: grid[r][c], sp: specials[r][c] });
         grid[r][c] = -1; specials[r][c] = 0;
       }
@@ -1044,7 +1046,7 @@ if (rkts.length) await Promise.all(rkts);
     }
   }
   playSound('drop');
- drawBoard(); await wait(220);
+  drawBoard(); await wait(220);
   const nxt = findM();
   if (nxt.matches.length) await runM(nxt, combo + 1);
 }
