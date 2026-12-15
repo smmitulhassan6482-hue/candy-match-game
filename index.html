@@ -250,32 +250,6 @@
     backface-visibility: hidden;
 }
 
-.fruit-wrap, .fruit-img {
-    filter: none !important;
-}
-
-.fruit-splatter {
-    box-shadow: none !important;
-}
-.lightning-beam {
-    position: fixed;
-    height: 4px;
-    background: linear-gradient(90deg, #ffffff, #00e5ff, #ffffff);
-    box-shadow: 0 0 8px #00e5ff, 0 0 16px #ffffff;
-    border-radius: 4px;
-    transform-origin: 0 50%;
-    pointer-events: none;
-    z-index: 9900;
-    animation: beamFade 0.38s ease-out forwards;
-}
-
-@keyframes beamFade {
-    0% { opacity: 0; }
-    25% { opacity: 1; }
-    85% { opacity: 1; }
-    100% { opacity: 0; }
-}
-
 .target-shock {
     animation: shockPulse 0.35s ease-in-out !important;
     filter: brightness(1.6) drop-shadow(0 0 12px #ffd700) !important;
@@ -903,21 +877,20 @@ async function swapTry(r1, c1, r2, c2) {
 
 
   let res = findM();
-    if (!res.matches.length && (s1 > 0 || s2 > 0)) {
-    const spots = [s1 > 0 ? {r: r1, c: c1} : null, s2 > 0 ? {r: r2, c: c2} : null].filter(Boolean);
+      if (!res.matches.length) {
     const dirs = [[[0,-1],[0,1]], [[0,-2],[0,-1]], [[0,1],[0,2]], [[-1,0],[1,0]], [[-2,0],[-1,0]], [[1,0],[2,0]]];
-    for (const pos of spots) {
-      const fCol = grid[pos.r][pos.c];
+    for (const pos of [{r: r1, c: c1}, {r: r2, c: c2}]) {
+      const col = grid[pos.r][pos.c];
       for (const [[dr1,dc1],[dr2,dc2]] of dirs) {
         const aR = pos.r+dr1, aC = pos.c+dc1, bR = pos.r+dr2, bC = pos.c+dc2;
-        if (grid[aR]?.[aC] === fCol && grid[bR]?.[bC] === fCol) {
-          res = { matches: [pos, {r: aR, c: aC}, {r: bR, c: bC}], newSpecials: [] };
-          break;
+        if (grid[aR]?.[aC] === col && grid[bR]?.[bC] === col && (specials[pos.r][pos.c] > 0 || specials[aR][aC] > 0 || specials[bR][bC] > 0)) {
+          res = { matches: [pos, {r: aR, c: aC}, {r: bR, c: bC}], newSpecials: [] }; break;
         }
       }
       if (res.matches.length) break;
     }
   }
+
  if (!res.matches.length) {
     grid[r1][c1] = f1; grid[r2][c2] = f2;
     specials[r1][c1] = s1; specials[r2][c2] = s2;
@@ -935,7 +908,7 @@ function findM() {
       let t = grid[r][c];
       if (t >= 0 && t < activeTypes && grid[r][c+1] === t && grid[r+1][c] === t && grid[r+1][c+1] === t) {
         [r+','+c, r+','+(c+1), (r+1)+','+c, (r+1)+','+(c+1)].forEach(k => sqSet.add(k));
-        newSpecials.push({r: r, c: c, type: 4, fruit: t});
+        newSpecials.push({r: r, c: c, type: 2, fruit: t});
       }
     }
   }
@@ -949,7 +922,7 @@ function findM() {
         while (c + len < COLS && grid[r][c + len] === t) len++;
         if (len >= 3) {
           for (let i = 0; i < len; i++) hSet.add(r + ',' + (c + i));
-          if (len === 4) newSpecials.push({r: r, c: c + 1, type: 1, fruit: t});
+          if (len === 4) newSpecials.push({r: r, c: c + 1, type: 4, fruit: t});
           else if (len >= 5) newSpecials.push({r: r, c: c + 2, type: 3, fruit: t});
         }
         c += len;
@@ -970,7 +943,7 @@ function findM() {
             if (hSet.has(key)) newSpecials.push({r: r + i, c: c, type: 2, fruit: t});
             vSet.add(key);
           }
-          if (len === 4) newSpecials.push({r: r + 1, c: c, type: 1, fruit: t});
+          if (len === 4) newSpecials.push({r: r + 1, c: c, type: 4, fruit: t});
           else if (len >= 5) newSpecials.push({r: r + 2, c: c, type: 3, fruit: t});
         }
         r += len;
