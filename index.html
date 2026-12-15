@@ -199,20 +199,28 @@
     0% { transform: scale(1.6); }
     100% { transform: scale(1.75); }
 }
+/* রকেটের পেছনের সরু ও তীক্ষ্ণ আগুনের শিখা */
 .flame-fx {
     position: absolute;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #ffffff 15%, #ffea00 45%, #ff3300 80%, transparent 100%);
+    width: 10px;
+    height: 22px;
+    bottom: -3px;
+    left: 3px;
+    border-radius: 50% 50% 10% 50%;
+    transform: rotate(45deg);
+    transform-origin: top right;
+    background: linear-gradient(135deg, #ffffff 10%, #ffea00 45%, #ff4500 80%, transparent 100%);
+    filter: drop-shadow(0 0 6px #ff5500);
     pointer-events: none;
     z-index: 15;
-    animation: burnFire 0.14s infinite alternate;
+    animation: burnFire 0.12s infinite alternate;
 }
+
 @keyframes burnFire {
-    0% { transform: scale(0.85) translateY(0); opacity: 0.9; }
-    100% { transform: scale(1.35) translateY(-2px); opacity: 1; }
+    0% { transform: rotate(45deg) scaleY(0.8) scaleX(0.9); opacity: 0.9; }
+    100% { transform: rotate(45deg) scaleY(1.3) scaleX(1.05); opacity: 1; }
 }
+
 
 .fruit-splatter {
     position: fixed;
