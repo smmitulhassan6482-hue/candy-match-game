@@ -286,12 +286,12 @@
     50% { transform: scale(1.25) rotate(8deg); }
 }
 /* ০: লাল স্ট্রবেরি, ১: নীল ব্লুবেরি, ২: সবুজ আপেল, ৩: বেগুনি আঙুর, ৪: কমলা */
-.sp-col-0 { filter: hue-rotate(0deg) brightness(1.2) drop-shadow(0 0 8px #ff4d6d) !important; }
-.sp-col-1 { filter: hue-rotate(215deg) brightness(1.25) drop-shadow(0 0 8px #4cc9f0) !important; }
-.sp-col-2 { filter: hue-rotate(110deg) saturate(1.2) brightness(1.3) drop-shadow(0 0 8px #70e000) !important; }
-.sp-col-3 { filter: hue-rotate(275deg) brightness(1.25) drop-shadow(0 0 8px #c77dff) !important; }
-.sp-col-4 { filter: hue-rotate(40deg) brightness(1.3) drop-shadow(0 0 8px #ffd166) !important; }
- 
+.sp-col-0 { filter: brightness(1.25) contrast(0.95) drop-shadow(0 0 8px #ff5c8a) !important; }
+.sp-col-1 { filter: hue-rotate(210deg) brightness(1.42) contrast(0.92) drop-shadow(0 0 8px #4cc9f0) !important; }
+.sp-col-2 { filter: hue-rotate(105deg) brightness(1.50) contrast(0.90) drop-shadow(0 0 8px #80ed99) !important; }
+.sp-col-3 { filter: hue-rotate(275deg) brightness(1.42) contrast(0.92) drop-shadow(0 0 8px #e0aaff) !important; }
+.sp-col-4 { filter: hue-rotate(38deg) brightness(1.45) contrast(0.92) drop-shadow(0 0 8px #ffd166) !important; }
+
 </style>
 </head>
 <body>
@@ -1042,10 +1042,12 @@ if (rkts.length) await Promise.all(rkts);
     specials[r][c] = 0;
   });
 
-  res.newSpecials.forEach(sp => {
-    grid[sp.r][sp.c] = sp.fruit;
-    specials[sp.r][sp.c] = sp.type;
-  });
+  res.newSpecials.forEach(ns => {
+  const spType = ns.type || ns.sp;
+  const fId = (ns.fruit !== undefined) ? ns.fruit : ns.fr;
+  grid[ns.r][ns.c] = (spType === 3) ? 99 : fId;
+  specials[ns.r][ns.c] = spType;
+});
 
   updUI(); await wait(450);
 
