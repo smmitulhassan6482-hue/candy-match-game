@@ -116,9 +116,9 @@
   height: 135% !important;
   max-width: none !important;
   max-height: none !important;
-  mix-blend-mode: multiply;
   z-index: 8;
 }
+
   .game-bot { display: flex; justify-content: space-between; align-items: center; padding: 6px 18px; }
   .b-circle { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ffe169, #f77f00); border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.4); cursor: pointer; }
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 9200; display: none; align-items: center; justify-content: center; padding: 20px; }
@@ -453,12 +453,13 @@ const getSpImg = (sp, fr = 0) => {
     return `<img src="${SP_IMGS[4]}" class="fruit-img booster-img sp-col-${fr}">`;
   }
   if (sp === 1 || sp === 2) {
+    const baseImg = sp === 1 ? 'IMG_8618.png' : 'IMG_8620.png';
     return `<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
-      <img src="${SP_IMGS[sp]}" class="fruit-img booster-img">
-      <img src="${RAW_FRUITS[fr]}" style="position:absolute;width:62%;height:62%;border-radius:50%;object-fit:contain;pointer-events:none;z-index:7;">
+      <img src="${baseImg}" class="fruit-img booster-img">
+      <img src="${RAW_FRUITS[fr]}" style="position:absolute;width:64%;height:64%;object-fit:contain;z-index:12;filter:drop-shadow(0 1px 2px #000);">
     </div>`;
   }
-  return `<img src="${SP_IMGS[3]}" class="fruit-img booster-img">`;
+  return `<img src="IMG_8611.png" class="fruit-img booster-img">`;
 };
 
 function zap(a, b) {
