@@ -875,29 +875,45 @@ async function swapTry(r1, c1, r2, c2) {
     return;
   }
 
+   let res = findM();
 
-  let res = findM();
-      if (!res.matches.length) {
-    const dirs = [[[0,-1],[0,1]], [[0,-2],[0,-1]], [[0,1],[0,2]], [[-1,0],[1,0]], [[-2,0],[-1,0]], [[1,0],[2,0]]];
-    for (const pos of [{r: r1, c: c1}, {r: r2, c: c2}]) {
+  // রকেট বা বোম্ব (sp: 1, 2, 4) একই কালারের ২টি ফলের সাথে সোয়াপ করলে যেন সাথে সাথে ফাটে:
+  if (!res.matches.length) {
+    const dirs = [
+      [[0, -1], [0, 1]], [[0, -2], [0, -1]], [[0, 1], [0, 2]],
+      [[-1, 0], [1, 0]], [[-2, 0], [-1, 0]], [[1, 0], [2, 0]]
+    ];
+    for (const pos of [{ r: r1, c: c1 }, { r: r2, c: c2 }]) {
       const col = grid[pos.r][pos.c];
-      for (const [[dr1,dc1],[dr2,dc2]] of dirs) {
-        const aR = pos.r+dr1, aC = pos.c+dc1, bR = pos.r+dr2, bC = pos.c+dc2;
-        if (grid[aR]?.[aC] === col && grid[bR]?.[bC] === col && (specials[pos.r][pos.c] > 0 || specials[aR][aC] > 0 || specials[bR][bC] > 0)) {
-          res = { matches: [pos, {r: aR, c: aC}, {r: bR, c: bC}], newSpecials: [] }; break;
+      if (col < 0 || col >= activeTypes) continue;
+      for (const [[dr1, dc1], [dr2, dc2]] of dirs) {
+        const aR = pos.r + dr1, aC = pos.c + dc1;
+        const bR = pos.r + dr2, bC = pos.c + dc2;
+        if (
+          aR >= 0 && aR < ROWS && aC >= 0 && aC < COLS &&
+          bR >= 0 && bR < ROWS && bC >= 0 && bC < COLS &&
+          grid[aR][aC] === col && grid[bR][bC] === col
+        ) {
+          res = {
+            matches: [pos, { r: aR, c: aC }, { r: bR, c: bC }],
+            newSpecials: []
+          };
+          break;
         }
       }
       if (res.matches.length) break;
     }
   }
 
- if (!res.matches.length) {
+  // যদি এরপরও ম্যাচ না হয়, তবে আগের জায়গায় ফিরে যাবে
+  if (!res.matches.length) {
     grid[r1][c1] = f1; grid[r2][c2] = f2;
     specials[r1][c1] = s1; specials[r2][c2] = s2;
     drawBoard(); await wait(160); busy = false; return;
   }
+
   moves--; updUI(); await runM(res, 1); checkEnd(); busy = false;
-}
+} 
 
 function findM() {
   let hSet = new Set(), vSet = new Set(), sqSet = new Set();
