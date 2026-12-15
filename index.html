@@ -408,24 +408,10 @@ const SP_IMGS = {
 const HUES = ['0deg', '215deg', '105deg', '275deg', '28deg'];
 
 function getSpImg(kind, idx) {
-  const box = document.createElement('div');
-  box.style.cssText = 'position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;';
-  if (kind === 2) {
-    const fruit = document.createElement('img');
-    fruit.src = RAW_FRUITS[idx];
-    fruit.style.cssText = 'width:100%;height:100%;object-fit:contain;z-index:10;';
-    const fuse = document.createElement('img');
-    fuse.src = SP_IMGS[2];
-    fuse.className = 'booster-img';
-    fuse.style.cssText = 'position:absolute;inset:0;z-index:12;mix-blend-mode:lighten;pointer-events:none;';
-    box.append(fruit, fuse);
-  } else {
-    const icon = document.createElement('img');
-    icon.src = SP_IMGS[kind];
-    icon.className = kind === 3 ? 'fruit-img booster-img' : `fruit-img booster-img sp-col-${idx}`;
-    box.appendChild(icon);
+  if (kind === 2 || kind === 3) {
+    return `<img src="${SP_IMGS[kind]}" class="fruit-img booster-img">`;
   }
-  return box.outerHTML;
+  return `<img src="${SP_IMGS[kind]}" class="fruit-img booster-img sp-col-${idx}">`;
 }
 
 function zap(a, b) {
