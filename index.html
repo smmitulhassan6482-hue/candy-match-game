@@ -1024,7 +1024,8 @@ async function runM(res, combo = 1) {
           rkts.push(flyRkt(srcCell, cells[t.r * COLS + t.c], grid[r][c]));
         }
       }
-
+    });
+  }
   if (rkts.length) await Promise.all(rkts);
   playBlast(combo, hasSpecialBlast);
 
