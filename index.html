@@ -182,39 +182,7 @@
 }
 @keyframes puffOut { to { opacity: 0; transform: translate(-50%, -50%) scale(2.8); } }
 /* বুস্টার বড়, উজ্জ্বল ও চকচকে (Glossy) করার স্টাইল */
- #loading-screen .booster-glow {
-    transform: none !important;
-    filter: none !important;
-    animation: none !important;
-}
-#loading-screen .flame-fx {
-    display: none !important;
-}
-.booster-glow {
-    transform: scale(1.65) !important;
-    z-index: 10;
-    animation: boosterPulse 1.1s infinite alternate;
-}
-@keyframes boosterPulse {
-    0% { transform: scale(1.6); }
-    100% { transform: scale(1.75); }
-}
-
-/* রকেটের পেছনের ও বোমার সলতের আগুনের অ্যানিমেশন */
-.flame-fx {
-    position: absolute;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #ffffff 15%, #ffea00 45%, #ff3300 80%, transparent 100%);
-    pointer-events: none;
-    z-index: 15;
-    animation: burnFire 0.14s infinite alternate;
-}
-@keyframes burnFire {
-    0% { transform: scale(0.85) translateY(0); opacity: 0.9; }
-    100% { transform: scale(1.35) translateY(-2px); opacity: 1; }
-}
+ #
 .fruit-splatter {
     position: fixed;
     pointer-events: none;
