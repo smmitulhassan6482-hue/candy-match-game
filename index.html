@@ -6,7 +6,24 @@
 <title>Fruit Crush BD</title>
 <link rel="icon" type="image/jpeg" href="App icon image.JPEG">
 <style>
-  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+  * { -webkit-tap-highlight-color: transparent; user-select: none; }
+#board, .cell, .fruit-wrap, .fruit-img, .booster-img {
+  will-change: transform;
+  transform: translateZ(0);
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+.fruit-wrap { width: 92%; height: 92%; display: flex; align-items: center; justify-content: center; position: relative; pointer-events: none; }
+.fruit-img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.booster-img { width: 132% !important; height: 132% !important; max-width: none !important; max-height: none !important; z-index: 8; }
+.sp-col-0 { filter: hue-rotate(0deg); }
+.sp-col-1 { filter: hue-rotate(215deg); }
+.sp-col-2 { filter: hue-rotate(105deg); }
+.sp-col-3 { filter: hue-rotate(275deg); }
+.sp-col-4 { filter: hue-rotate(28deg); }
+
+ 
+ * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
   body { height: 100vh; width: 100vw; overflow: hidden; background: #1b4332; display: flex; justify-content: center; }
   .app { width: 100%; max-width: 430px; height: 100vh; position: relative; overflow: hidden; box-shadow: 0 0 30px rgba(0,0,0,0.8); }
 
@@ -265,12 +282,6 @@
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.25) rotate(8deg); }
 }
-/* ০: লাল স্ট্রবেরি, ১: নীল ব্লুবেরি, ২: সবুজ আপেল, ৩: বেগুনি আঙুর, ৪: কমলা */
-.sp-col-0 { filter: hue-rotate(0deg)   saturate(1.0); }
-.sp-col-1 { filter: hue-rotate(215deg) saturate(1.05); }
-.sp-col-2 { filter: hue-rotate(105deg) saturate(1.0); }
-.sp-col-3 { filter: hue-rotate(275deg) saturate(1.05); }
-.sp-col-4 { filter: hue-rotate(28deg)  saturate(1.05); }
 
 </style>
 </head>
@@ -587,52 +598,9 @@ function triggerLaserBeam(cell, isHorizontal) {
 }
 let activeBits = 0;
 function blastFX(cell, fruitIdx, pts = 10) {
-    spawnFloatScore(cell, pts);
-    const rect = cell.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-
-    const imgEl = cell.querySelector('img');
-    const imgSrc = imgEl ? imgEl.src : (RAW_FRUITS[fruitIdx] || '');
-
-    if (cell.firstElementChild) {
-        cell.firstElementChild.classList.add('instant-burst');
-    }
-
-    if (activeBits > 45) return;
-
-    const slices = ['0% 0%', '100% 0%', '0% 100%', '100% 100%', '50% 20%', '20% 80%', '80% 50%'];
-    const total = activeBits > 18 ? 4 : 12;
-    const frag = document.createDocumentFragment();
-
-    for (let i = 0; i < total; i++) {
-        activeBits++;
-        const bit = document.createElement('div');
-        bit.className = 'fruit-splatter';
-        
-        const isSmallDrop = i >= Math.floor(total * 0.6);
-        const size = isSmallDrop ? (5 + Math.random() * 4) : (10 + Math.random() * 6);
-        const angle = (Math.PI * 2 * i) / total + (Math.random() * 0.4 - 0.2);
-        const spread = 24 + Math.random() * 38;
-        const sx = Math.cos(angle) * spread;
-        const sy = Math.sin(angle) * spread - 16;
-
-        Object.assign(bit.style, {
-            width: size + 'px',
-            height: size + 'px',
-            left: cx + 'px',
-            top: cy + 'px',
-            backgroundImage: `url("${imgSrc}")`,
-            backgroundPosition: slices[i % slices.length]
-        });
-
-        bit.style.setProperty('--sx', sx + 'px');
-        bit.style.setProperty('--sy', sy + 'px');
-
-        frag.appendChild(bit);
-        setTimeout(() => { bit.remove(); activeBits--; }, 700);
-    }
-    document.body.appendChild(frag);
+  if (!cell) return;
+  if (typeof spawnFloatScore === 'function') spawnFloatScore(cell, pts);
+  if (cell.firstElementChild) cell.firstElementChild.classList.add('instant-pop');
 }
 
  async function superLightningBlast(srcCell, targetCells) {
