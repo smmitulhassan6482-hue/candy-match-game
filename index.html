@@ -259,12 +259,11 @@
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.25) rotate(8deg); }
 }
-/* ০: লাল স্ট্রবেরি, ১: নীল ব্লুবেরি, ২: সবুজ আপেল, ৩: বেগুনি আঙুর, ৪: কমলা */
-.sp-col-0 { filter: hue-rotate(330deg) saturate(1.8) brightness(1.1) drop-shadow(0 0 8px #ff0a54) !important; }
-.sp-col-1 { filter: hue-rotate(195deg) saturate(1.7) brightness(1.15) drop-shadow(0 0 8px #00b4d8) !important; }
-.sp-col-2 { filter: hue-rotate(90deg)  saturate(1.7) brightness(1.2) drop-shadow(0 0 8px #70e000) !important; }
-.sp-col-3 { filter: hue-rotate(260deg) saturate(1.7) brightness(1.1) drop-shadow(0 0 8px #9d4edd) !important; }
-.sp-col-4 { filter: hue-rotate(12deg)  saturate(1.6) brightness(1.2) drop-shadow(0 0 8px #ff8500) !important; }
+.sp-col-0 { filter: hue-rotate(330deg) saturate(1.7); }
+.sp-col-1 { filter: hue-rotate(195deg) saturate(1.6); }
+.sp-col-2 { filter: hue-rotate(90deg)  saturate(1.6); }
+.sp-col-3 { filter: hue-rotate(260deg) saturate(1.6); }
+.sp-col-4 { filter: hue-rotate(12deg)  saturate(1.6); }
 
 </style>
 </head>
@@ -443,10 +442,12 @@ RAW_FRUITS.forEach((src, index) => {
 const SP_IMGS = { 1: 'IMG_8618.png', 2: 'IMG_8620.png', 3: 'IMG_8611.png', 4: 'IMG_8619.png' };
 const HUES = ['330deg', '195deg', '90deg', '260deg', '12deg'];
 const getSpImg = (sp, fr = 0) => {
-  const glow = (sp === 4) ? '<div class="flame-fx"></div>' : '';
-  const colorClass = (sp === 1 || sp === 2 || sp === 4) ? `sp-col-${fr}` : '';
-  return `<img src="${SP_IMGS[sp]}" class="fruit-img booster-glow ${colorClass}">${glow}`;
+  const icon = (sp === 2 || sp === 3)
+    ? `<img src="${RAW_FRUITS[fr]}" style="position:absolute;width:44%;height:44%;bottom:5%;right:5%;border-radius:50%;border:1px solid #fff;">`
+    : '';
+  return `<img src="${SP_IMGS[sp]}" class="fruit-img sp-col-${fr}">${icon}`;
 };
+
 
 function zap(a, b) {
   if (!a || !b) return;
