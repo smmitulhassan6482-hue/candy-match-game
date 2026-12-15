@@ -464,7 +464,7 @@ RAW_FRUITS.forEach((src, index) => {
 const SP_IMGS = { 1: 'IMG_8618.png', 2: 'IMG_8620.png', 3: 'IMG_8611.png', 4: 'IMG_8619.png' };
 const HUES = ['0deg', '105deg', '35deg', '215deg', '50deg'];
 const getSpImg = (sp, fr = 0) => {
-  const fire = (sp === 1 || sp === 4) ? '<div class="flame-fx" style="bottom:2px;left:4px;"></div>' : '';
+  const fire = (sp === 1 || sp === 1) ? '<div class="flame-fx" style="bottom:2px;left:4px;"></div>' : '';
   const colorClass = (sp === 1 || sp === 2 || sp === 4) ? `sp-col-${fr}` : '';
   return `<img src="${SP_IMGS[sp]}" class="fruit-img booster-glow ${colorClass}">${fire}`;
 };
