@@ -123,9 +123,7 @@
   @keyframes beamFlash { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.8); } }
 
   #guide-hand { position: fixed; font-size: 38px; z-index: 8800; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.7)); animation: swipeHand 1.2s infinite ease-in-out; display: none; }
-  @keyframes swipeHand { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(28px, 0) scale(0.9); } }
-  .fruit-wrap { width: 140%; height: 140%; display: flex; align-items: center; justify-content: center; position: relative; pointer-events: none; transition: transform 0.15s; }
-.fruit-img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  @keyframes swipeHand { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(28px, 0) scale(0.9); } 
   .booster-img {
   width: 140% !important;
   height: 140% !important;
@@ -220,25 +218,6 @@
     0% { transform: scale(1.6); }
     100% { transform: scale(1.75); }
 }
-/* রকেটের পেছনের সরু ও তীক্ষ্ণ আগুনের শিখা */
-.flame-fx {
-    position: absolute;
-    width: 10px;
-    height: 18px;
-    bottom: -5px;
-    left: -2px;
-    border-radius: 50%;
-    transform: rotate(225deg);
-    background: linear-gradient(180deg, #ffffff 15%, #ffe600 55%, #ff5500 90%, transparent 100%);
-    pointer-events: none;
-    z-index: 15;
-    animation: burnFire 0.12s infinite alternate;
-}
-
-@keyframes burnFire {
-    0% { transform: rotate(225deg) scaleY(0.8); opacity: 0.85; }
-    100% { transform: rotate(225deg) scaleY(1.25); opacity: 1; }
-}
 
 .fruit-splatter {
     position: fixed;
@@ -281,7 +260,7 @@
     50% { transform: scale(1.25) rotate(8deg); }
 }
 .cell { aspect-ratio: 1 / 1 !important; display: flex !important; align-items: center !important; justify-content: center !important; position: relative !important; }
-.fruit-wrap { width: 110% !important; height: 110% !important; display: flex !important; align-items: center !important; justify-content: center !important; position: relative !important; }
+.fruit-wrap { width: 140% !important; height: 140% !important; display: flex !important; align-items: center !important; justify-content: center !important; position: relative !important; }
 .fruit-img { width: 112% !important; height: 112% !important; max-width: none !important; max-height: none !important; object-fit: contain !important; display: block !important; }
 .jelly-bag { position: absolute !important; inset: -4% !important; width: 108% !important; height: 108% !important; z-index: 5 !important; pointer-events: none !important; }
 
