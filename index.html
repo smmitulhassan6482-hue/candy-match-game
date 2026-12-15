@@ -459,8 +459,8 @@ const HUES = ['0deg', '105deg', '35deg', '215deg', '50deg'];
 const getSpImg = (sp, fr = 0) => {
   let fire = '';
   if (sp === 2) fire = '<div class="flame-fx" style="top:-6px;right:4px;"></div>';
-  if (sp === 4) fire = '<div class="flame-fx" style="bottom:-4px;left:4px;"></div>';
-  const colorClass = (sp === 2 || sp === 4) ? `sp-col-${fr}` : '';
+  if (sp === 1 || sp === 4) fire = '<div class="flame-fx" style="bottom:-4px;left:4px;"></div>';
+  const colorClass = (sp === 1 || sp === 2 || sp === 4) ? `sp-col-${fr}` : '';
   return `<img src="${SP_IMGS[sp]}" class="fruit-img booster-glow ${colorClass}">${fire}`;
 };
 
@@ -893,7 +893,22 @@ async function swapTry(r1, c1, r2, c2) {
 
 
   let res = findM();
-  if (!res.matches.length) {
+    if (!res.matches.length && (s1 > 0 || s2 > 0)) {
+    const spots = [s1 > 0 ? {r: r1, c: c1} : null, s2 > 0 ? {r: r2, c: c2} : null].filter(Boolean);
+    const dirs = [[[0,-1],[0,1]], [[0,-2],[0,-1]], [[0,1],[0,2]], [[-1,0],[1,0]], [[-2,0],[-1,0]], [[1,0],[2,0]]];
+    for (const pos of spots) {
+      const fCol = grid[pos.r][pos.c];
+      for (const [[dr1,dc1],[dr2,dc2]] of dirs) {
+        const aR = pos.r+dr1, aC = pos.c+dc1, bR = pos.r+dr2, bC = pos.c+dc2;
+        if (grid[aR]?.[aC] === fCol && grid[bR]?.[bC] === fCol) {
+          res = { matches: [pos, {r: aR, c: aC}, {r: bR, c: bC}], newSpecials: [] };
+          break;
+        }
+      }
+      if (res.matches.length) break;
+    }
+  }
+ if (!res.matches.length) {
     grid[r1][c1] = f1; grid[r2][c2] = f2;
     specials[r1][c1] = s1; specials[r2][c2] = s2;
     drawBoard(); await wait(160); busy = false; return;
