@@ -447,19 +447,33 @@ RAW_FRUITS.forEach((src, index) => {
   img.src = src;
 });
 const SP_IMGS = { 1: 'IMG_8618.png', 2: 'IMG_8620.png', 3: 'IMG_8611.png', 4: 'IMG_8619.png' };
-const HUES = ['0deg', '215deg', '105deg', '275deg', '28deg'];
+Object.keys(SP_IMGS).forEach(k => {
+  const im = new Image(); im.crossOrigin = 'Anonymous'; im.src = SP_IMGS[k];
+  im.onload = () => {
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height);
+    for (let i = 0; i < d.data.length; i += 4) {
+      const r = d.data[i], g = d.data[i+1], b = d.data[i+2];
+      if ((r > 235 && g > 235 && b > 235) || (r < 25 && g < 25 && b < 25)) d.data[i+3] = 0;
+    }
+    x.putImageData(d, 0, 0); SP_IMGS[k] = c.toDataURL();
+  };
+});
+ const HUES = ['0deg', '215deg', '105deg', '275deg', '28deg'];
 const getSpImg = (sp, fr = 0) => {
   if (sp === 4) {
     return `<img src="${SP_IMGS[4]}" class="fruit-img booster-img sp-col-${fr}">`;
   }
   if (sp === 1 || sp === 2) {
-    const baseImg = sp === 1 ? 'IMG_8618.png' : 'IMG_8620.png';
+    const baseImg = sp === 1 ? SP_IMGS[1] : SP_IMGS[2];
+    const fruitSrc = (typeof FRUITS !== 'undefined' && FRUITS[fr]) ? FRUITS[fr] : RAW_FRUITS[fr];
     return `<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
       <img src="${baseImg}" class="fruit-img booster-img">
-      <img src="${RAW_FRUITS[fr]}" style="position:absolute;width:64%;height:64%;object-fit:contain;z-index:12;filter:drop-shadow(0 1px 2px #000);">
+      <img src="${fruitSrc}" style="position:absolute;width:62%;height:62%;object-fit:contain;z-index:12;pointer-events:none;">
     </div>`;
   }
-  return `<img src="IMG_8611.png" class="fruit-img booster-img">`;
+  return `<img src="${SP_IMGS[3]}" class="fruit-img booster-img">`;
 };
 
 function zap(a, b) {
