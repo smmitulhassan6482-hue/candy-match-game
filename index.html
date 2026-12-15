@@ -1042,12 +1042,12 @@ if (rkts.length) await Promise.all(rkts);
     specials[r][c] = 0;
   });
 
-  res.newSpecials.forEach(ns => {
-  const spType = ns.type || ns.sp;
-  const fId = (ns.fruit !== undefined) ? ns.fruit : ns.fr;
-  grid[ns.r][ns.c] = (spType === 3) ? 99 : fId;
-  specials[ns.r][ns.c] = spType;
-});
+    res.newSpecials.forEach(ns => {
+    const spType = ns.type || ns.sp;
+    const fId = (typeof ns.fruit === 'number') ? ns.fruit : ((typeof ns.fr === 'number') ? ns.fr : Math.floor(Math.random() * activeTypes));
+    grid[ns.r][ns.c] = (spType === 3) ? 99 : fId;
+    specials[ns.r][ns.c] = spType;
+  });
 
   updUI(); await wait(450);
 
