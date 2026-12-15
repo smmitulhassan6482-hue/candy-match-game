@@ -27,12 +27,16 @@ jobs:
         run: |
           mkdir -p www assets
           cp index.html www/
-          cp *.jpeg www/ 2>/dev/null || true
+                    cp *.jpeg www/ 2>/dev/null || true
+          cp *.JPEG www/ 2>/dev/null || true
           cp *.jpg www/ 2>/dev/null || true
+          cp *.JPG www/ 2>/dev/null || true
           cp *.png www/ 2>/dev/null || true
+          cp *.PNG www/ 2>/dev/null || true
           cp *.gif www/ 2>/dev/null || true
-          cp *.mp4 www/ 2>/dev/null || true
-          cp IMG_8457.png assets/icon.png
+          cp *.mp3 www/ 2>/dev/null || true
+          cp *.wav www/ 2>/dev/null || true
+          cp "App icon image.JPEG" assets/icon.png
 
       - name: Install Capacitor & Build Live Release APK
         run: |
