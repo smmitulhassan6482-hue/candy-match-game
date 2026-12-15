@@ -839,20 +839,34 @@ async function swapTry(r1, c1, r2, c2) {
     return;
   }
 
-      let res = findM();
-  if (!res.matches.length && (specials[r1][c1] > 0 || specials[r2][c2] > 0)) {
-    const p = specials[r1][c1] > 0 ? { r: r1, c: c1 } : { r: r2, c: c2 };
-    const col = grid[p.r][p.c];
-    const adj = [[0,1],[0,-1],[1,0],[-1,0]].map(([dr,dc]) => ({r: p.r+dr, c: p.c+dc})).filter(x => grid[x.r]?.[x.c] === col);
-    if (adj.length >= 1) res = { matches: [p, ...adj], newSpecials: [] };
-  }
-
+     let res = findM();
   if (!res.matches.length) {
-    grid[r1][c1] = f1; grid[r2][c2] = f2; specials[r1][c1] = s1; specials[r2][c2] = s2;
-    drawBoard(); await wait(160); busy = false; return;
+    for (const pos of [{ r: r1, c: c1 }, { r: r2, c: c2 }]) {
+      const sp = specials[pos.r][pos.c];
+      const col = grid[pos.r][pos.c];
+      if (sp > 0 && sp !== 3 && col >= 0) {
+        const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+        const adj = [];
+        for (const [dr, dc] of dirs) {
+          const nr = pos.r + dr, nc = pos.c + dc;
+          if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] === col) {
+            adj.push({ r: nr, c: nc });
+          }
+        }
+        if (adj.length >= 1) {
+          res = { matches: [pos, ...adj], newSpecials: [] };
+          break;
+        }
+      }
+    }
+  }
+  if (!res.matches.length) {
+    grid[r1][c1] = f1; grid[r2][c2] = f2;
+    specials[r1][c1] = s1; specials[r2][c2] = s2;
+    drawBoard(); await wait(100); busy = false; return;
   }
   moves--; updUI(); await runM(res, 1); checkEnd(); busy = false;
-} 
+}   
 
 function findM() {
   let hSet = new Set(), vSet = new Set(), sqSet = new Set();
@@ -983,7 +997,7 @@ async function runM(res, combo = 1) {
     specials[ns.r][ns.c] = spType;
   });
 
-  updUI(); await wait(450);
+  updUI(); await wait(150);
 
   // গ্র্যাভিটি ফিক্স: রেইনবো বল (99) এবং সব স্পেশাল আইটেম যেন নিচে নামতে পারে
   for (let c = 0; c < COLS; c++) {
@@ -1006,7 +1020,7 @@ async function runM(res, combo = 1) {
     }
   }
   playSound('drop');
-  drawBoard(); await wait(220);
+  drawBoard(); await wait(80);
   const nxt = findM();
   if (nxt.matches.length) await runM(nxt, combo + 1);
 }
