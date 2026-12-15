@@ -93,9 +93,7 @@
 
   .cell { width: 100%; height: 100%; background: rgba(255, 255, 255, 0.14); border-radius: 8px; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; }
   .cell.void { background: transparent !important; pointer-events: none; }
-  .fruit-wrap { width: 88%; height: 88%; display: flex; align-items: center; justify-content: center; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); filter: drop-shadow(0 4px 3px rgba(0,0,0,0.45)); position: relative; }
   .cell.selected .fruit-wrap { transform: scale(1.22); filter: drop-shadow(0 0 8px #fff); }
-
   .jelly-bag { position: absolute; inset: -2px; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.8), rgba(200,230,255,0.35) 60%, rgba(150,200,255,0.65)); border: 2px solid #fff; border-radius: 10px; box-shadow: inset 0 0 6px #fff; pointer-events: none; z-index: 4; }
   .stripe-belt { position: absolute; left: 4%; right: 4%; top: 42%; height: 18%; background: linear-gradient(90deg, rgba(255,255,255,0.4), #fff, rgba(255,255,255,0.4)); border-radius: 6px; box-shadow: 0 0 6px #fff; pointer-events: none; z-index: 3; }
   .cell.bomb .fruit-wrap { animation: pulsePower 0.65s infinite alternate; filter: drop-shadow(0 0 8px #ffbe0b); }
@@ -120,8 +118,7 @@
   .pink-btn { background: linear-gradient(180deg, #70e000, #38b000); color: #fff; border: 3px solid #fff; padding: 12px 28px; border-radius: 25px; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 12px rgba(0,0,0,0.3); margin-top: 10px; text-shadow: 0 2px 2px rgba(0,0,0,0.4); }
   .win-stars { font-size: 46px; margin: 10px 0; letter-spacing: 8px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); animation: popStars 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
   @keyframes popStars { 0% { transform: scale(0.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-.fruit-img { width: 94%; height: 94%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.4)); }
-.lightning-beam {
+  .lightning-beam {
   position: fixed; height: 6px; background: #fff; border-radius: 4px;
   box-shadow: 0 0 12px #38bdf8, 0 0 24px #facc15, 0 0 36px #fff;
   transform-origin: 0 50%; pointer-events: none; z-index: 9999;
@@ -985,8 +982,9 @@ async function runM(res, combo = 1) {
   let hasSpecialBlast = false;
   let rkts = [];
 
-  let doneSp = new Set(), added = true;
-  while (added) {
+    let doneSp = new Set(), added = true, loopGuard = 0;
+  while (added && loopGuard < 25) {
+    loopGuard++;
     added = false;
     Array.from(toClear).forEach(key => {
       if (doneSp.has(key)) return;
