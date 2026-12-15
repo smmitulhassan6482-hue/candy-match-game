@@ -1242,7 +1242,7 @@ async function nextLevelUnlock() {
 
 let loadPct = 0;
 const loadTimer = setInterval(() => {
-  loadPct += 1;
+  loadPct += 5;
   if (loadPct > 100) loadPct = 100;
   const fill = document.getElementById('l-fill');
   const txt = document.getElementById('l-txt');
@@ -1252,10 +1252,10 @@ const loadTimer = setInterval(() => {
     clearInterval(loadTimer);
     setTimeout(() => {
       const sp = document.getElementById('my-custom-splash');
-      if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 500); }
-    }, 300);
+      if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 400); }
+    }, 200);
   }
-}, 200);
+}, 80);
 
 const bgm = document.getElementById('bg-music');
 if (bgm) bgm.volume = 0.45;
@@ -1266,6 +1266,7 @@ function updateBgmUI() {
   if (cb) cb.checked = isBgmEnabled;
 }
 updateBgmUI();
+
 function shouldPlayBgm() {
   if (document.hidden || document.getElementById('my-custom-splash')) return false;
   const g = document.getElementById('game-screen');
@@ -1288,7 +1289,6 @@ function toggleBgmSetting() {
   syncBgmState();
 }
 
-setInterval(syncBgmState, 500);
 document.addEventListener('pointerdown', syncBgmState);
 document.addEventListener('visibilitychange', syncBgmState);
 window.addEventListener('blur', () => { if (bgm && !bgm.paused) bgm.pause(); });
