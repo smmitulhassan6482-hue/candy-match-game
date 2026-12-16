@@ -259,7 +259,7 @@
     #board { gap: 0px !important; padding: 6px !important; background: transparent !important; border: none !important; box-shadow: none !important; filter: drop-shadow(0 0 1.5px #6cc3f0); }
   .cell { background: rgba(25, 105, 155, 0.82) !important; border: none !important; transform: none !important; box-shadow: none !important; }
   .cell.void { background: transparent !important; border: none !important; pointer-events: none !important; }
-  /* ইউনিক ফলের বাগান ম্যাপ ও পাথুরে রাস্তা */
+    /* ১০ এপিসোডের ইমেজ ম্যাপ ও লেভেল বাটন */
   #map-container {
     position: relative !important;
     width: 100% !important;
@@ -268,93 +268,86 @@
     overflow-x: hidden !important;
     padding: 0 !important;
     display: block !important;
-    background: #48a83b !important;
+    background: #2e6b27 !important;
   }
-  .garden-zone {
+  .ep-map-block {
     position: relative;
     width: 100%;
-    height: 1100px;
+    aspect-ratio: 3 / 4; /* ছবির আসল মাপ বজায় রাখতে */
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
     overflow: hidden;
   }
-  .zone-orchard {
-    background: radial-gradient(circle at 20% 30%, #7be063 0%, transparent 45%),
-                radial-gradient(circle at 80% 70%, #68cf51 0%, transparent 50%),
-                linear-gradient(180deg, #5ec447 0%, #429c31 100%);
-  }
-  .zone-berry {
-    background: radial-gradient(circle at 30% 40%, #9be356 0%, transparent 45%),
-                linear-gradient(180deg, #86cf44 0%, #5da832 100%);
-  }
-  .garden-fence {
-    position: relative;
-    width: 100%;
-    height: 36px;
-    background: repeating-linear-gradient(90deg, #8c5828 0px, #8c5828 22px, #593412 22px, #593412 26px, transparent 26px, transparent 34px);
-    border-top: 5px solid #a66b35;
-    border-bottom: 5px solid #47280d;
-    z-index: 5;
-  }
-  .garden-sign {
+  .ep-wooden-sign {
     position: absolute;
-    bottom: 22px;
-    left: 16px;
-    background: linear-gradient(180deg, #a86c36, #73441b);
+    bottom: 18px;
+    left: 14px;
+    background: linear-gradient(180deg, #9c622b, #5e3611);
     color: #fff8e7;
-    font-weight: 800;
+    font-weight: 900;
     font-size: 15px;
-    padding: 7px 16px;
-    border-radius: 12px;
-    border: 2.5px solid #ffe0a3;
-    box-shadow: 0 4px 0 #47280d;
+    padding: 6px 16px;
+    border-radius: 10px;
+    border: 2.5px solid #ffd88a;
+    box-shadow: 0 4px 0 #3b2007, 0 6px 12px rgba(0,0,0,0.45);
+    transform: rotate(-3deg);
     z-index: 6;
   }
-  .garden-path-svg {
-    position: absolute;
-    inset: 0;
+    /* দুই এপিসোডের মাঝখানে সাদা মেঘের আস্তরণ */
+  .ep-cloud-divider {
+    position: relative;
     width: 100%;
-    height: 100%;
+    height: 75px;
+    margin-top: -38px;
+    margin-bottom: -38px;
+    z-index: 4;
     pointer-events: none;
-    z-index: 1;
+    background:
+      radial-gradient(circle at 8% 55%, #ffffff 36px, transparent 37px),
+      radial-gradient(circle at 24% 45%, #ffffff 46px, transparent 47px),
+      radial-gradient(circle at 44% 55%, #ffffff 42px, transparent 43px),
+      radial-gradient(circle at 64% 42%, #ffffff 50px, transparent 51px),
+      radial-gradient(circle at 83% 54%, #ffffff 40px, transparent 41px),
+      radial-gradient(circle at 96% 48%, #ffffff 34px, transparent 35px);
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.25)) drop-shadow(0 -3px 6px rgba(255, 255, 255, 0.8));
   }
-  .garden-decor {
+ .orchard-node {
     position: absolute;
-    font-size: 20px;
-    pointer-events: none;
-    z-index: 2;
-  }
-  .orchard-node {
-    position: absolute;
-    transform: translate(-50%, 50%);
-    width: 50px;
-    height: 44px;
-    border-radius: 16px;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 38px;
+    border-radius: 50%;
     font-weight: 900;
-    font-size: 17px;
+    font-size: 15px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    z-index: 4;
+    z-index: 5;
     user-select: none;
+    transition: transform 0.12s;
+  }
+  .orchard-node:active {
+    transform: translate(-50%, -45%) scale(0.92);
   }
   .orchard-node.unlocked {
-    background: linear-gradient(180deg, #ffbe3d 0%, #f57c00 100%);
-    color: #ffffff;
-    text-shadow: 0 2px 2px rgba(120, 40, 0, 0.7);
-    border: 2.5px solid #fff3cd;
-    box-shadow: 0 5px 0 #b84d00, 0 8px 12px rgba(0,0,0,0.3);
+    background: radial-gradient(circle at 35% 30%, #ffe66d, #f59e0b);
+    color: #5c2d00;
+    border: 2px solid #fff3b0;
+    box-shadow: 0 5px 0 #b45309, 0 8px 10px rgba(0,0,0,0.45);
   }
   .orchard-node.locked {
-    background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
-    color: #334155;
-    border: 2.5px solid #f1f5f9;
-    box-shadow: 0 5px 0 #64748b, 0 7px 10px rgba(0,0,0,0.25);
+    background: radial-gradient(circle at 35% 30%, #60a5fa, #2563eb);
+    color: #ffffff;
+    border: 2px solid #bfdbfe;
+    box-shadow: 0 5px 0 #1e3a8a, 0 8px 10px rgba(0,0,0,0.45);
   }
   .orchard-stars {
     position: absolute;
-    top: -14px;
-    font-size: 10px;
+    top: -13px;
+    font-size: 9px;
     letter-spacing: -1px;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.8));
   }
 
  .fruit-wrap { width: 96% !important; height: 96% !important; }
@@ -1280,77 +1273,62 @@ function buildSnakeMap() {
   if (!box) return;
   box.innerHTML = '';
 
-  const zones = [
-    { name: '🍓 Berry Valley', cls: 'zone-berry', start: 21 },
-    { name: '🍏 Apple Orchard', cls: 'zone-orchard', start: 1 }
+  // আপনার আপলোড করা ১০টি ছবির রাস্তার বাঁক অনুযায়ী ২০টি লেভেলের পজিশন (left %, top %)
+  const roadSpots = [
+    [45, 95], [42, 90], [45, 85], [53, 80], [60, 75],
+    [61, 70], [54, 65], [43, 60], [34, 55], [32, 50],
+    [38, 45], [50, 40], [61, 35], [64, 30], [58, 25],
+    [46, 20], [36, 15], [35, 10], [43, 6],  [50, 2]
   ];
 
-  const coords = [
-    [38, 70], [46, 130], [58, 190], [64, 250], [52, 310],
-    [36, 370], [29, 430], [39, 490], [55, 550], [66, 610],
-    [60, 670], [45, 730], [33, 790], [36, 850], [50, 910],
-    [60, 960], [54, 1005], [46, 1045], [50, 1080], [50, 1110]
-  ];
+  // নিচ থেকে উপরে (Episode 1 -> Episode 10, Level 1 -> 200) সাজানো
+  for (let ep = 10; ep >= 1; ep--) {
+    const startLvl = (ep - 1) * 20 + 1;
+    const block = document.createElement('div');
+    block.className = 'ep-map-block';
+    block.style.backgroundImage = 'url("Map ' + ep + '.jpeg")';
 
-  const svgNS = 'http://' + 'www.w3.org/2000/svg';
-
-  zones.forEach((z, zIdx) => {
-    const zoneDiv = document.createElement('div');
-    zoneDiv.className = 'garden-zone ' + z.cls;
-
+    // প্রতি এপিসোডের শুরুতে কাঠের সাইনবোর্ড (Episode 1, Episode 2...)
     const sign = document.createElement('div');
-    sign.className = 'garden-sign';
-    sign.textContent = z.name;
-    zoneDiv.appendChild(sign);
+    sign.className = 'ep-wooden-sign';
+    sign.textContent = 'Episode ' + ep + ' (' + startLvl + '-' + (startLvl + 19) + ')';
+    block.appendChild(sign);
 
-    const svg = document.createElementNS(svgNS, 'svg');
-    svg.setAttribute('class', 'garden-path-svg');
-    svg.setAttribute('viewBox', '0 0 400 1100');
-    svg.setAttribute('preserveAspectRatio', 'none');
-    const dPath = 'M 150 1050 C 310 920, 90 780, 220 630 C 330 480, 100 340, 210 180 C 270 90, 180 40, 200 0';
-    svg.innerHTML = '<path d="' + dPath + '" fill="none" stroke="#94a3b8" stroke-width="56" stroke-linecap="round"/>' +
-                    '<path d="' + dPath + '" fill="none" stroke="#f8fafc" stroke-width="44" stroke-linecap="round"/>' +
-                    '<path d="' + dPath + '" fill="none" stroke="#cbd5e1" stroke-width="36" stroke-dasharray="18 14" stroke-linecap="round"/>';
-    zoneDiv.appendChild(svg);
-
-    coords.forEach((pt, i) => {
-      const lvl = z.start + i;
+    // রাস্তার ওপর ২০টি লেভেল বাটন বসানো
+    roadSpots.forEach((pt, i) => {
+      const lvl = startLvl + i;
       const isUnlocked = lvl <= unlockedLvl;
       const node = document.createElement('div');
       node.className = 'orchard-node ' + (isUnlocked ? 'unlocked' : 'locked');
       node.style.left = pt[0] + '%';
-      node.style.bottom = pt[1] + 'px';
+      node.style.top = pt[1] + '%';
       node.innerHTML = (lvl < unlockedLvl ? '<div class="orchard-stars">⭐⭐⭐</div>' : '') + '<span>' + lvl + '</span>';
       node.onclick = function() {
         if (isUnlocked) askLevel(lvl);
       };
-      zoneDiv.appendChild(node);
+      block.appendChild(node);
     });
 
-    const flowers = [
-      { icon: '🌼', x: 15, y: 150 }, { icon: '🌷', x: 82, y: 220 },
-      { icon: '🌻', x: 18, y: 520 }, { icon: '🌺', x: 85, y: 460 },
-      { icon: '🌼', x: 78, y: 780 }, { icon: '🌷', x: 16, y: 890 }
-    ];
-    flowers.forEach(f => {
-      const el = document.createElement('div');
-      el.className = 'garden-decor';
-      el.textContent = f.icon;
-      el.style.left = f.x + '%';
-      el.style.bottom = f.y + 'px';
-      zoneDiv.appendChild(el);
-    });
+    box.appendChild(block);
+      box.appendChild(block);
 
-    box.appendChild(zoneDiv);
-    if (zIdx === 0) {
-      const fence = document.createElement('div');
-      fence.className = 'garden-fence';
-      box.appendChild(fence);
+    // দুটি ছবির মাঝখানে সাদা মেঘ বসানো (Episode 1 এর নিচে মেঘ থাকবে না)
+    if (ep > 1) {
+      const cloud = document.createElement('div');
+      cloud.className = 'ep-cloud-divider';
+      box.appendChild(cloud);
     }
-  });
+  }
 
-  setTimeout(() => { box.scrollTop = box.scrollHeight; }, 120);
-  setTimeout(() => { box.scrollTop = box.scrollHeight; }, 500);
+  // বর্তমান আনলক লেভেলের কাছে স্ক্রল করে রাখা
+  setTimeout(() => {
+    const unlockedNodes = box.querySelectorAll('.orchard-node.unlocked');
+    if (unlockedNodes.length > 0) {
+      unlockedNodes[unlockedNodes.length - 1].scrollIntoView({ behavior: 'auto', block: 'center' });
+    } else {
+      box.scrollTop = box.scrollHeight;
+    }
+  }, 150);
 }
 
 buildSnakeMap();
