@@ -255,8 +255,9 @@
 .fruit-wrap { width: 100% !important; height: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; position: relative !important; }
 .fruit-img { width: 112% !important; height: 112% !important; max-width: none !important; max-height: none !important; object-fit: contain !important; display: block !important; }
 .jelly-bag { position: absolute !important; inset: -4% !important; width: 108% !important; height: 108% !important; z-index: 5 !important; pointer-events: none !important; }
-#board { gap: 0px !important; padding: 6px !important; background: rgba(16, 82, 130, 0.55) !important; border: 3px solid rgba(145, 215, 255, 0.65) !important; border-radius: 14px !important; }
-.cell { background: transparent !important; border: none !important; border-radius: 0 !important; }
+ #board { gap: 2px !important; padding: 6px !important; background: transparent !important; border: none !important; box-shadow: none !important; }
+  .cell { background: rgba(16, 82, 130, 0.65) !important; border: 1px solid rgba(187, 225, 250, 0.35) !important; border-radius: 10px !important; }
+  .cell.void { background: transparent !important; border: none !important; pointer-events: none !important; }
 .fruit-wrap { width: 96% !important; height: 96% !important; }
 .fruit-img { width: 136% !important; height: 136% !important; object-fit: contain !important; }
 .booster-img { width: 158% !important; height: 158% !important; max-width: none !important; max-height: none !important; z-index: 8 !important; }
