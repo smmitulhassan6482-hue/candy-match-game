@@ -806,7 +806,7 @@ for (let r = 0; r < ROWS; r++) {
 const activeCols = (maxC - minC) + 1;
 const activeRows = (maxR - minR) + 1;
 const scaleFactor = Math.min(COLS / activeCols, ROWS / activeRows);
-boardEl.style.transform = `scale(${scaleFactor})`;
+boardEl.style.transform = 'scale(' + scaleFactor + ')';
 boardEl.style.transformOrigin = 'center center';
   
   // অখণ্ড বোর্ডের বাইরের চারপাশে সুন্দর বর্ডার ও গোলাকার কোণা তৈরি করা
@@ -839,7 +839,7 @@ boardEl.style.transformOrigin = 'center center';
     boardEl.parentElement.style.setProperty('border', 'none', 'important');
     boardEl.parentElement.style.setProperty('box-shadow', 'none', 'important');
   }
-}
+ 
 function showTutorialHint() {
   const hand = document.getElementById('guide-hand');
   if (!hand || selLvl > 2) { if (hand) hand.style.display = 'none'; return; }
