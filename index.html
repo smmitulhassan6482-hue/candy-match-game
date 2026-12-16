@@ -795,6 +795,29 @@ function initGame() {
     boardEl.parentElement.style.background = 'transparent';
     boardEl.parentElement.style.border = 'none';
     boardEl.parentElement.style.boxShadow = 'none';
+    const cells = boardEl.children;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (grid[r][c] === -1) continue;
+      const cell = cells[r * COLS + c];
+      const t = (r === 0 || grid[r - 1][c] === -1);
+      const b = (r === ROWS - 1 || grid[r + 1][c] === -1);
+      const l = (c === 0 || grid[r][c - 1] === -1);
+      const rt = (c === COLS - 1 || grid[r][c + 1] === -1);
+      const brd = '2px solid rgba(135, 206, 250, 0.65)';
+
+      cell.style.setProperty('border-top', t ? brd : 'none', 'important');
+      cell.style.setProperty('border-bottom', b ? brd : 'none', 'important');
+      cell.style.setProperty('border-left', l ? brd : 'none', 'important');
+      cell.style.setProperty('border-right', rt ? brd : 'none', 'important');
+
+      cell.style.setProperty('border-top-left-radius', (t && l) ? '12px' : '0px', 'important');
+      cell.style.setProperty('border-top-right-radius', (t && rt) ? '12px' : '0px', 'important');
+      cell.style.setProperty('border-bottom-left-radius', (b && l) ? '12px' : '0px', 'important');
+      cell.style.setProperty('border-bottom-right-radius', (b && rt) ? '12px' : '0px', 'important');
+    }
+  }
+
   }
 }
 
