@@ -800,6 +800,8 @@ function initGame() {
       const l = (c === 0 || grid[r][c - 1] === -1);
       const rt = (c === COLS - 1 || grid[r][c + 1] === -1);
       cell.style.borderRadius = (t && l ? '12px ' : '0px ') + (t && rt ? '12px ' : '0px ') + (b && rt ? '12px ' : '0px ') + (b && l ? '12px' : '0px');
+      cell.style.setProperty('border-radius', (t && l ? '14px ' : '0px ') + (t && rt ? '14px ' : '0px ') + (b && rt ? '14px ' : '0px ') + (b && l ? '14px' : '0px'), 'important');
+
     }
   }
 }
