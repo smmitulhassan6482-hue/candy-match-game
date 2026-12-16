@@ -802,15 +802,13 @@ for (let r = 0; r < ROWS; r++) {
       if (c > maxC) maxC = c;
     }
   }
-}
+
 const activeCols = (maxC - minC) + 1;
 const activeRows = (maxR - minR) + 1;
 const scaleFactor = Math.min(COLS / activeCols, ROWS / activeRows);
 boardEl.style.transform = `scale(${scaleFactor})`;
 boardEl.style.transformOrigin = 'center center';
-  boardEl.style.transform = `scale(${scaleFactor})`;
-  boardEl.style.transformOrigin = 'center center';
-
+  
   // অখণ্ড বোর্ডের বাইরের চারপাশে সুন্দর বর্ডার ও গোলাকার কোণা তৈরি করা
   const allCells = boardEl.children;
   for (let r = 0; r < ROWS; r++) {
@@ -835,6 +833,11 @@ boardEl.style.transformOrigin = 'center center';
       cell.style.setProperty('border-bottom-left-radius', (bottom && left) ? '10px' : '0px', 'important');
       cell.style.setProperty('border-bottom-right-radius', (bottom && right) ? '10px' : '0px', 'important');
     }
+  }
+  if (boardEl.parentElement) {
+    boardEl.parentElement.style.setProperty('background', 'transparent', 'important');
+    boardEl.parentElement.style.setProperty('border', 'none', 'important');
+    boardEl.parentElement.style.setProperty('box-shadow', 'none', 'important');
   }
 }
 function showTutorialHint() {
