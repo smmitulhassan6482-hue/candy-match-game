@@ -791,54 +791,13 @@ function initGame() {
   }
   drawBoard(); updUI();
 
-// যতটুকু ফল বা বক্স আছে ঠিক ততটুকু অনুযায়ী বোর্ড অটো ফিট করা
-let minR = ROWS, maxR = 0, minC = COLS, maxC = 0;
-for (let r = 0; r < ROWS; r++) {
-  for (let c = 0; c < COLS; c++) {
-    if (grid[r][c] !== -1) {
-      if (r < minR) minR = r;
-      if (r > maxR) maxR = r;
-      if (c < minC) minC = c;
-      if (c > maxC) maxC = c;
-    }
-  }
-
-const activeCols = (maxC - minC) + 1;
-const activeRows = (maxR - minR) + 1;
-const scaleFactor = Math.min(COLS / activeCols, ROWS / activeRows);
-boardEl.style.transform = 'scale(' + scaleFactor + ')';
-boardEl.style.transformOrigin = 'center center';
-  
-  // অখণ্ড বোর্ডের বাইরের চারপাশে সুন্দর বর্ডার ও গোলাকার কোণা তৈরি করা
-  const allCells = boardEl.children;
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      if (grid[r][c] === -1) continue;
-      const cell = allCells[r * COLS + c];
-      const isEmpty = (rr, cc) => rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS || grid[rr][cc] === -1;
-
-      const top = isEmpty(r - 1, c);
-      const bottom = isEmpty(r + 1, c);
-      const left = isEmpty(r, c - 1);
-      const right = isEmpty(r, c + 1);
-
-      const bStyle = '2.5px solid #5dade2';
-      cell.style.setProperty('border-top', top ? bStyle : 'none', 'important');
-      cell.style.setProperty('border-bottom', bottom ? bStyle : 'none', 'important');
-      cell.style.setProperty('border-left', left ? bStyle : 'none', 'important');
-      cell.style.setProperty('border-right', right ? bStyle : 'none', 'important');
-
-      cell.style.setProperty('border-top-left-radius', (top && left) ? '10px' : '0px', 'important');
-      cell.style.setProperty('border-top-right-radius', (top && right) ? '10px' : '0px', 'important');
-      cell.style.setProperty('border-bottom-left-radius', (bottom && left) ? '10px' : '0px', 'important');
-      cell.style.setProperty('border-bottom-right-radius', (bottom && right) ? '10px' : '0px', 'important');
-    }
-  }
   if (boardEl.parentElement) {
-    boardEl.parentElement.style.setProperty('background', 'transparent', 'important');
-    boardEl.parentElement.style.setProperty('border', 'none', 'important');
-    boardEl.parentElement.style.setProperty('box-shadow', 'none', 'important');
+    boardEl.parentElement.style.background = 'transparent';
+    boardEl.parentElement.style.border = 'none';
+    boardEl.parentElement.style.boxShadow = 'none';
   }
+}
+
  
 function showTutorialHint() {
   const hand = document.getElementById('guide-hand');
