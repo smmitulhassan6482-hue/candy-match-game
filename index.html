@@ -91,19 +91,18 @@
     width: 100%; 
     overflow:  hidden;
   }
-   #board {
-    display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    grid-template-rows: repeat(8, minmax(0, 1fr));
-    gap: 2px;
-    width: 97%;
-    max-width: 415px;
-    aspect-ratio: 1 / 1;
-    background: rgba(15, 76, 117, 0.78);
-    border: 4px solid rgba(187, 225, 250, 0.85);
-    border-radius: 18px;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 0 16px rgba(15, 76, 117, 0.9);
-    padding: 5px;
+  #board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  gap: 2px;
+  width: 97%;
+  max-width: 415px;
+  aspect-ratio: 1 / 1;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 5px;
 }
 
   .cell { width: 100%; height: 100%; background: rgba(255, 255, 255, 0.14); border-radius: 8px; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; }
@@ -790,8 +789,24 @@ function initGame() {
   }
   drawBoard(); updUI();
 
+// যতটুকু ফল বা বক্স আছে ঠিক ততটুকু অনুযায়ী বোর্ড অটো ফিট করা
+let minR = ROWS, maxR = 0, minC = COLS, maxC = 0;
+for (let r = 0; r < ROWS; r++) {
+  for (let c = 0; c < COLS; c++) {
+    if (grid[r][c] !== -1) {
+      if (r < minR) minR = r;
+      if (r > maxR) maxR = r;
+      if (c < minC) minC = c;
+      if (c > maxC) maxC = c;
+    }
+  }
 }
-
+const activeCols = (maxC - minC) + 1;
+const activeRows = (maxR - minR) + 1;
+const scaleFactor = Math.min(COLS / activeCols, ROWS / activeRows);
+boardEl.style.transform = `scale(${scaleFactor})`;
+boardEl.style.transformOrigin = 'center center';
+}
 function showTutorialHint() {
   const hand = document.getElementById('guide-hand');
   if (!hand || selLvl > 2) { if (hand) hand.style.display = 'none'; return; }
