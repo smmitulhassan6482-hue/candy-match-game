@@ -790,8 +790,20 @@ function initGame() {
     }
   }
   drawBoard(); updUI();
+
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const cell = boardEl.children[r * COLS + c];
+      if (!cell || grid[r][c] === -1) continue;
+      const t = (r === 0 || grid[r - 1][c] === -1);
+      const b = (r === ROWS - 1 || grid[r + 1][c] === -1);
+      const l = (c === 0 || grid[r][c - 1] === -1);
+      const rt = (c === COLS - 1 || grid[r][c + 1] === -1);
+      cell.style.borderRadius = (t && l ? '12px ' : '0px ') + (t && rt ? '12px ' : '0px ') + (b && rt ? '12px ' : '0px ') + (b && l ? '12px' : '0px');
+    }
+  }
 }
-function showTutorialHint() {
+ function showTutorialHint() {
   const hand = document.getElementById('guide-hand');
   if (!hand || selLvl > 2) { if (hand) hand.style.display = 'none'; return; }
   const cells = boardEl.children;
