@@ -259,7 +259,105 @@
     #board { gap: 0px !important; padding: 6px !important; background: transparent !important; border: none !important; box-shadow: none !important; filter: drop-shadow(0 0 1.5px #6cc3f0); }
   .cell { background: rgba(25, 105, 155, 0.82) !important; border: none !important; transform: none !important; box-shadow: none !important; }
   .cell.void { background: transparent !important; border: none !important; pointer-events: none !important; }
-.fruit-wrap { width: 96% !important; height: 96% !important; }
+  /* ইউনিক ফলের বাগান ম্যাপ ও পাথুরে রাস্তা */
+  #map-container {
+    position: relative !important;
+    width: 100% !important;
+    height: calc(100vh - 125px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 0 !important;
+    display: block !important;
+    background: #48a83b !important;
+  }
+  .garden-zone {
+    position: relative;
+    width: 100%;
+    height: 1100px;
+    overflow: hidden;
+  }
+  .zone-orchard {
+    background: radial-gradient(circle at 20% 30%, #7be063 0%, transparent 45%),
+                radial-gradient(circle at 80% 70%, #68cf51 0%, transparent 50%),
+                linear-gradient(180deg, #5ec447 0%, #429c31 100%);
+  }
+  .zone-berry {
+    background: radial-gradient(circle at 30% 40%, #9be356 0%, transparent 45%),
+                linear-gradient(180deg, #86cf44 0%, #5da832 100%);
+  }
+  .garden-fence {
+    position: relative;
+    width: 100%;
+    height: 36px;
+    background: repeating-linear-gradient(90deg, #8c5828 0px, #8c5828 22px, #593412 22px, #593412 26px, transparent 26px, transparent 34px);
+    border-top: 5px solid #a66b35;
+    border-bottom: 5px solid #47280d;
+    z-index: 5;
+  }
+  .garden-sign {
+    position: absolute;
+    bottom: 22px;
+    left: 16px;
+    background: linear-gradient(180deg, #a86c36, #73441b);
+    color: #fff8e7;
+    font-weight: 800;
+    font-size: 15px;
+    padding: 7px 16px;
+    border-radius: 12px;
+    border: 2.5px solid #ffe0a3;
+    box-shadow: 0 4px 0 #47280d;
+    z-index: 6;
+  }
+  .garden-path-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .garden-decor {
+    position: absolute;
+    font-size: 20px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .orchard-node {
+    position: absolute;
+    transform: translate(-50%, 50%);
+    width: 50px;
+    height: 44px;
+    border-radius: 16px;
+    font-weight: 900;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 4;
+    user-select: none;
+  }
+  .orchard-node.unlocked {
+    background: linear-gradient(180deg, #ffbe3d 0%, #f57c00 100%);
+    color: #ffffff;
+    text-shadow: 0 2px 2px rgba(120, 40, 0, 0.7);
+    border: 2.5px solid #fff3cd;
+    box-shadow: 0 5px 0 #b84d00, 0 8px 12px rgba(0,0,0,0.3);
+  }
+  .orchard-node.locked {
+    background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
+    color: #334155;
+    border: 2.5px solid #f1f5f9;
+    box-shadow: 0 5px 0 #64748b, 0 7px 10px rgba(0,0,0,0.25);
+  }
+  .orchard-stars {
+    position: absolute;
+    top: -14px;
+    font-size: 10px;
+    letter-spacing: -1px;
+  }
+
+ .fruit-wrap { width: 96% !important; height: 96% !important; }
 .fruit-img { width: 136% !important; height: 136% !important; object-fit: contain !important; }
 .booster-img { width: 158% !important; height: 158% !important; max-width: none !important; max-height: none !important; z-index: 8 !important; }
 @keyframes popBounceOut {
@@ -1182,81 +1280,77 @@ function buildSnakeMap() {
   if (!box) return;
   box.innerHTML = '';
 
-  const vineStraightSVG = (rev) =>
-    '<svg width="36" height="24" viewBox="0 0 36 24" style="transform:' + (rev ? 'scaleX(-1)' : 'none') + '; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.65));">' +
-      '<path d="M2 12 H24" stroke="#8d5524" stroke-width="5" stroke-linecap="round"/>' +
-      '<path d="M2 12 H24" stroke="#ffbe0b" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<polygon points="22,5 34,12 22,19" fill="#ffbe0b" stroke="#8d5524" stroke-width="2"/>' +
-      '<path d="M5 12 Q10 4 15 12 T23 12" fill="none" stroke="#2b9348" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<ellipse cx="10" cy="7" rx="3.5" ry="1.8" transform="rotate(-25 10 7)" fill="#80ed99" stroke="#1b4332" stroke-width="0.8"/>' +
-      '<ellipse cx="17" cy="17" rx="3.5" ry="1.8" transform="rotate(25 17 17)" fill="#55a630" stroke="#1b4332" stroke-width="0.8"/>' +
-    '</svg>';
+  const zones = [
+    { name: '🍓 Berry Valley', cls: 'zone-berry', start: 21 },
+    { name: '🍏 Apple Orchard', cls: 'zone-orchard', start: 1 }
+  ];
 
-  const vineTurnSVG = (rev) =>
-    '<svg width="34" height="44" viewBox="0 0 34 44" style="transform:' + (rev ? 'scaleX(-1)' : 'none') + '; filter:drop-shadow(0 3px 4px rgba(0,0,0,0.7));">' +
-      '<path d="M17 40 V12" stroke="#8d5524" stroke-width="5.5" stroke-linecap="round"/>' +
-      '<path d="M17 40 V12" stroke="#ffbe0b" stroke-width="2.8" stroke-linecap="round"/>' +
-      '<polygon points="9,14 17,2 25,14" fill="#ffbe0b" stroke="#8d5524" stroke-width="2"/>' +
-      '<path d="M17 36 Q26 30 17 24 T17 12" fill="none" stroke="#2b9348" stroke-width="2.8" stroke-linecap="round"/>' +
-      '<ellipse cx="23" cy="30" rx="4" ry="2" transform="rotate(-20 23 30)" fill="#80ed99" stroke="#1b4332" stroke-width="0.8"/>' +
-      '<ellipse cx="11" cy="21" rx="4" ry="2" transform="rotate(20 11 21)" fill="#55a630" stroke="#1b4332" stroke-width="0.8"/>' +
-      '<circle cx="22" cy="16" r="2" fill="#ff4d6d"/>' +
-    '</svg>';
+  const coords = [
+    [38, 70], [46, 130], [58, 190], [64, 250], [52, 310],
+    [36, 370], [29, 430], [39, 490], [55, 550], [66, 610],
+    [60, 670], [45, 730], [33, 790], [36, 850], [50, 910],
+    [60, 960], [54, 1005], [46, 1045], [50, 1080], [50, 1110]
+  ];
 
-  const totalRows = Math.ceil(MAX_LEVELS / 4);
-  for (let r = totalRows - 1; r >= 0; r--) {
-    const rowDiv = document.createElement('div');
-    rowDiv.style.cssText = 'position:relative; display:flex; justify-content:space-between; align-items:center; width:100%; max-width:365px; margin:0 auto 46px; padding:0 16px;';
+  const svgNS = 'http://' + 'www.w3.org/2000/svg';
 
-    let rowLevels = [];
-    for (let c = 1; c <= 4; c++) {
-      const lvl = r * 4 + c;
-      if (lvl <= MAX_LEVELS) rowLevels.push(lvl);
-    }
-    const isReverse = (r % 2 === 1);
-    if (isReverse) rowLevels.reverse();
+  zones.forEach((z, zIdx) => {
+    const zoneDiv = document.createElement('div');
+    zoneDiv.className = 'garden-zone ' + z.cls;
 
-    rowLevels.forEach((lvl, idx) => {
-      const btn = document.createElement('div');
-      btn.style.cssText = 'position:relative; margin:0; z-index:2;';
-      const isHard = (lvl % 10 === 0);
-      if (lvl < unlockedLvl) {
-        btn.className = 'lvl-btn gold';
-        btn.innerHTML = '<span class="crown-top">👑</span>' + lvl + '<span class="stars-bot">⭐⭐⭐</span>';
-        btn.onclick = () => askLevel(lvl);
-      } else if (lvl === unlockedLvl) {
-        btn.className = 'lvl-btn current';
-        btn.id = 'cur-lvl-btn';
-        btn.innerHTML = '<div class="avatar-box">🐵</div>' + lvl;
-        btn.onclick = () => askLevel(lvl);
-      } else {
-        btn.className = 'lvl-btn locked';
-        btn.innerHTML = '<span class="crown-top">' + (isHard ? '🔥' : '🔒') + '</span>' + lvl;
-        btn.onclick = () => {};
-      }
-      rowDiv.appendChild(btn);
+    const sign = document.createElement('div');
+    sign.className = 'garden-sign';
+    sign.textContent = z.name;
+    zoneDiv.appendChild(sign);
 
-      if (idx < rowLevels.length - 1) {
-        const arrow = document.createElement('div');
-        arrow.innerHTML = vineStraightSVG(isReverse);
-        arrow.style.cssText = 'display:flex; align-items:center; z-index:1; pointer-events:none;';
-        rowDiv.appendChild(arrow);
-      }
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', 'garden-path-svg');
+    svg.setAttribute('viewBox', '0 0 400 1100');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    const dPath = 'M 150 1050 C 310 920, 90 780, 220 630 C 330 480, 100 340, 210 180 C 270 90, 180 40, 200 0';
+    svg.innerHTML = '<path d="' + dPath + '" fill="none" stroke="#94a3b8" stroke-width="56" stroke-linecap="round"/>' +
+                    '<path d="' + dPath + '" fill="none" stroke="#f8fafc" stroke-width="44" stroke-linecap="round"/>' +
+                    '<path d="' + dPath + '" fill="none" stroke="#cbd5e1" stroke-width="36" stroke-dasharray="18 14" stroke-linecap="round"/>';
+    zoneDiv.appendChild(svg);
+
+    coords.forEach((pt, i) => {
+      const lvl = z.start + i;
+      const isUnlocked = lvl <= unlockedLvl;
+      const node = document.createElement('div');
+      node.className = 'orchard-node ' + (isUnlocked ? 'unlocked' : 'locked');
+      node.style.left = pt[0] + '%';
+      node.style.bottom = pt[1] + 'px';
+      node.innerHTML = (lvl < unlockedLvl ? '<div class="orchard-stars">⭐⭐⭐</div>' : '') + '<span>' + lvl + '</span>';
+      node.onclick = function() {
+        if (isUnlocked) askLevel(lvl);
+      };
+      zoneDiv.appendChild(node);
     });
 
-    const lastLvlInRow = isReverse ? rowLevels[0] : rowLevels[rowLevels.length - 1];
-    if (lastLvlInRow < MAX_LEVELS) {
-      const turnArrow = document.createElement('div');
-      turnArrow.innerHTML = vineTurnSVG(isReverse);
-      turnArrow.style.cssText = 'position:absolute; top:-44px; ' + (isReverse ? 'left:25px;' : 'right:25px;') + ' z-index:1; pointer-events:none;';
-      rowDiv.appendChild(turnArrow);
-    }
+    const flowers = [
+      { icon: '🌼', x: 15, y: 150 }, { icon: '🌷', x: 82, y: 220 },
+      { icon: '🌻', x: 18, y: 520 }, { icon: '🌺', x: 85, y: 460 },
+      { icon: '🌼', x: 78, y: 780 }, { icon: '🌷', x: 16, y: 890 }
+    ];
+    flowers.forEach(f => {
+      const el = document.createElement('div');
+      el.className = 'garden-decor';
+      el.textContent = f.icon;
+      el.style.left = f.x + '%';
+      el.style.bottom = f.y + 'px';
+      zoneDiv.appendChild(el);
+    });
 
-    box.appendChild(rowDiv);
-  }
+    box.appendChild(zoneDiv);
+    if (zIdx === 0) {
+      const fence = document.createElement('div');
+      fence.className = 'garden-fence';
+      box.appendChild(fence);
+    }
+  });
 
   setTimeout(() => { box.scrollTop = box.scrollHeight; }, 120);
-  setTimeout(() => { box.scrollTop = box.scrollHeight; }, 600);
+  setTimeout(() => { box.scrollTop = box.scrollHeight; }, 500);
 }
 
 buildSnakeMap();
