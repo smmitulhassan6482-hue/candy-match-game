@@ -274,41 +274,67 @@
 .wood-double { background: linear-gradient(135deg, #7f4f24, #432818); border: 2.5px solid #ffbe0b; }
 .wood-double::after { content: '🔒'; }
 .juice-item { width: 95%; height: 95%; display: flex; align-items: center; justify-content: center; font-size: 30px; pointer-events: none; }
-/* ওপরের কাঠের ফ্রেম ও Moves বৃত্ত */
-.hud {
+/* ওপরের কাঠের স্কোরবোর্ড (হুবহু ছবির মতো) */
+.hud, #hud {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 8px 12px !important;
-  background: linear-gradient(180deg, #9c6644, #7f5539) !important;
-  border-bottom: 4px solid #ddb892 !important;
-  border-radius: 0 0 22px 22px !important;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.4) !important;
+  margin: 10px 10px 4px 10px !important;
+  padding: 6px 14px 6px 8px !important;
+  background: linear-gradient(180deg, #e5b37c 0%, #c88a4b 55%, #a86c32 100%) !important;
+  border: 3px solid #7c4819 !important;
+  border-radius: 42px !important;
+  box-shadow: inset 0 3px 2px rgba(255,240,210,0.6), 0 5px 10px rgba(0,0,0,0.45) !important;
 }
-/* লাল গোলাকার Moves ব্যাজ ও কাঠের টার্গেট বক্স */
-#moves {
-  background: radial-gradient(circle at 30% 30%, #ff595e, #c9184a) !important;
-  color: #fff !important;
-  border: 3px solid #ffccd5 !important;
+
+/* বামের গোল Moves বৃত্ত */
+.moves-box, #moves-wrap {
+  width: 64px !important;
+  height: 64px !important;
   border-radius: 50% !important;
-  padding: 6px 12px !important;
+  background: radial-gradient(circle at 35% 30%, #b5773c, #7a471b) !important;
+  border: 3px solid #5e330e !important;
+  box-shadow: inset 0 3px 5px rgba(0,0,0,0.5) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #fff !important;
+}
+#moves {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  font-size: 26px !important;
   font-weight: 900 !important;
-  box-shadow: 0 3px 6px rgba(0,0,0,0.4) !important;
+  line-height: 1 !important;
+  text-shadow: 0 2px 3px #3d1e05 !important;
+}
+
+/* মাঝখানের খোদাই করা কাঠের টার্গেট প্যানেল */
+.target-box, #target-wrap {
+  flex: 1 !important;
+  height: 54px !important;
+  margin: 0 10px !important;
+  background: linear-gradient(180deg, #9e6530, #b87b42) !important;
+  border: 2px solid #754418 !important;
+  border-radius: 26px !important;
+  box-shadow: inset 0 3px 6px rgba(45,20,0,0.55), 0 1px 1px rgba(255,255,255,0.4) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
 }
 #target {
-  background: #582f0e !important;
-  border: 2.5px solid #b08968 !important;
-  border-radius: 12px !important;
-  padding: 5px 14px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
   color: #fff !important;
-  font-weight: bold !important;
+  text-shadow: 0 2px 3px #2b1302 !important;
 }
-.jelly-bag {
-  background: radial-gradient(circle, rgba(56,176,0,0.45), rgba(0,114,0,0.75)) !important;
-  border: 2px solid #70e000 !important;
-  border-radius: 10px !important;
-}
-.jelly-bag::after { content: '🌿'; position: absolute; bottom: -2px; right: -2px; font-size: 14px; }
 
 </style>
 </head>
@@ -487,17 +513,22 @@ function flyToTarget(cell, fIdx, iconStr = '') {
   const s = cell.getBoundingClientRect();
   const d = targetBox.getBoundingClientRect();
   const fly = document.createElement('div');
-  fly.style.cssText = `position:fixed;left:${s.left + 4}px;top:${s.top + 4}px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:26px;z-index:9999;pointer-events:none;transition:transform 0.48s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.48s;`;
+  fly.style.cssText = `position:fixed;left:${s.left + 4}px;top:${s.top + 4}px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:26px;z-index:9999;pointer-events:none;transition:transform 0.45s cubic-bezier(0.25, 1.4, 0.4, 1), opacity 0.45s;`;
   
   if (iconStr) fly.textContent = iconStr;
   else if (fIdx >= 0 && fIdx < RAW_FRUITS.length) fly.innerHTML = `<img src="${RAW_FRUITS[fIdx]}" style="width:100%;height:100%;object-fit:contain;">`;
   
   document.body.appendChild(fly);
   requestAnimationFrame(() => {
-    fly.style.transform = `translate(${d.left - s.left}px, ${d.top - s.top}px) rotate(180deg) scale(0.5)`;
-    fly.style.opacity = '0.25';
+    fly.style.transform = `translate(${d.left - s.left}px, ${d.top - s.top}px) scale(0.55)`;
+    fly.style.opacity = '0.3';
   });
-  setTimeout(() => fly.remove(), 490);
+  setTimeout(() => {
+    fly.remove();
+    const box = targetBox.parentElement || targetBox;
+    box.style.transform = 'scale(1.1)';
+    setTimeout(() => { box.style.transform = 'scale(1)'; }, 120);
+  }, 450);
 }
  
 const MAX_LEVELS = 200;
