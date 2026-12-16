@@ -255,8 +255,8 @@
 .fruit-wrap { width: 100% !important; height: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; position: relative !important; }
 .fruit-img { width: 112% !important; height: 112% !important; max-width: none !important; max-height: none !important; object-fit: contain !important; display: block !important; }
 .jelly-bag { position: absolute !important; inset: -4% !important; width: 108% !important; height: 108% !important; z-index: 5 !important; pointer-events: none !important; }
- #board { gap: 2px !important; padding: 6px !important; background: transparent !important; border: none !important; box-shadow: none !important; }
-  .cell { background: rgba(16, 82, 130, 0.65) !important; border: 1px solid rgba(187, 225, 250, 0.35) !important; border-radius: 10px !important; }
+   #board { gap: 0px !important; padding: 6px !important; background: transparent !important; border: none !important; box-shadow: none !important; }
+  .cell { background: rgba(16, 82, 130, 0.78) !important; border: none !important; border-radius: 0px !important; }
   .cell.void { background: transparent !important; border: none !important; pointer-events: none !important; }
 .fruit-wrap { width: 96% !important; height: 96% !important; }
 .fruit-img { width: 136% !important; height: 136% !important; object-fit: contain !important; }
@@ -807,6 +807,34 @@ const activeRows = (maxR - minR) + 1;
 const scaleFactor = Math.min(COLS / activeCols, ROWS / activeRows);
 boardEl.style.transform = `scale(${scaleFactor})`;
 boardEl.style.transformOrigin = 'center center';
+  boardEl.style.transform = `scale(${scaleFactor})`;
+  boardEl.style.transformOrigin = 'center center';
+
+  // অখণ্ড বোর্ডের বাইরের চারপাশে সুন্দর বর্ডার ও গোলাকার কোণা তৈরি করা
+  const allCells = boardEl.children;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (grid[r][c] === -1) continue;
+      const cell = allCells[r * COLS + c];
+      const isEmpty = (rr, cc) => rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS || grid[rr][cc] === -1;
+
+      const top = isEmpty(r - 1, c);
+      const bottom = isEmpty(r + 1, c);
+      const left = isEmpty(r, c - 1);
+      const right = isEmpty(r, c + 1);
+
+      const bStyle = '2.5px solid #5dade2';
+      cell.style.setProperty('border-top', top ? bStyle : 'none', 'important');
+      cell.style.setProperty('border-bottom', bottom ? bStyle : 'none', 'important');
+      cell.style.setProperty('border-left', left ? bStyle : 'none', 'important');
+      cell.style.setProperty('border-right', right ? bStyle : 'none', 'important');
+
+      cell.style.setProperty('border-top-left-radius', (top && left) ? '10px' : '0px', 'important');
+      cell.style.setProperty('border-top-right-radius', (top && right) ? '10px' : '0px', 'important');
+      cell.style.setProperty('border-bottom-left-radius', (bottom && left) ? '10px' : '0px', 'important');
+      cell.style.setProperty('border-bottom-right-radius', (bottom && right) ? '10px' : '0px', 'important');
+    }
+  }
 }
 function showTutorialHint() {
   const hand = document.getElementById('guide-hand');
