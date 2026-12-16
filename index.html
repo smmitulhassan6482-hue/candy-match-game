@@ -814,7 +814,7 @@ function initGame() {
     }
   }
 
-  const svgNS = 'http://w3.org';
+  const svgNS = 'http://' + 'www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
   svg.id = 'smooth-frame-svg';
   svg.setAttribute('viewBox', `0 0 ${COLS * 100} ${ROWS * 100}`);
