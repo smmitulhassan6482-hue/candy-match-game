@@ -273,11 +273,10 @@
   .ep-map-block {
     position: relative;
     width: 100%;
-    aspect-ratio: 3 / 4; /* ছবির আসল মাপ বজায় রাখতে */
+    height: 1550px; /* ছবিটিকে লম্বা ও জুম-ইন করার জন্য */
     background-size: 100% 100%;
     background-repeat: no-repeat;
     overflow: hidden;
-  }
   .ep-wooden-sign {
     position: absolute;
     bottom: 18px;
@@ -311,21 +310,20 @@
       radial-gradient(circle at 96% 48%, #ffffff 34px, transparent 35px);
     filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.25)) drop-shadow(0 -3px 6px rgba(255, 255, 255, 0.8));
   }
- .orchard-node {
+    .orchard-node {
     position: absolute;
     transform: translate(-50%, -50%);
-    width: 44px;
-    height: 38px;
+    width: 48px;
+    height: 42px;
     border-radius: 50%;
     font-weight: 900;
-    font-size: 15px;
+    font-size: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     z-index: 5;
     user-select: none;
-    transition: transform 0.12s;
   }
   .orchard-node:active {
     transform: translate(-50%, -45%) scale(0.92);
