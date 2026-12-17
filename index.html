@@ -2052,14 +2052,44 @@ function toggleShopTab(showShop) {
     tabShop.classList.remove('active-home');
   }
 }
+// অ্যাড কাউন্ট মেমোরিতে সেভ রাখা ও রিওয়ার্ড আনলক করার লজিক
+let shopAdCounts = JSON.parse(localStorage.getItem('candy_shop_ads') || '{}');
 
-function claimShopReward(coins, label, isAd) {
-  if (isAd) {
-    watchAd(coins);
-    alert('🎬 অ্যাড দেখা সম্পন্ন! আপনি ফ্রিতে ' + label + ' পেয়েছেন!');
-  } else {
-    alert('💳 ' + label + ' কেনার জন্য পেমেন্ট গেটওয়ে প্রস্তুত হচ্ছে। আপাতত পাশের Free (Ads) বাটন থেকে ফ্রিতে নিন!');
+function watchShopAdProgress(itemKey, targetAds, rewardCoins, label) {
+  // একটি অ্যাড দেখানো হবে (watchAd ফাংশন থাকলে কল করবে)
+  if (typeof watchAd === 'function') {
+    watchAd(0); // শুধু অ্যাড দেখাবে, কয়েন দেবে টার্গেট পূর্ণ হলে
   }
+
+  shopAdCounts[itemKey] = (shopAdCounts[itemKey] || 0) + 1;
+
+  if (shopAdCounts[itemKey] >= targetAds) {
+    // টার্গেট অ্যাড পূর্ণ হলে রিওয়ার্ড আনলক হবে এবং কাউন্টার আবার ০ হয়ে যাবে
+    shopAdCounts[itemKey] = 0;
+    localStorage.setItem('candy_shop_ads', JSON.stringify(shopAdCounts));
+
+    // কয়েন যোগ করা
+    if (typeof gold !== 'undefined') {
+      gold += rewardCoins;
+      localStorage.setItem('candy_gold', gold);
+      document.querySelectorAll('.g-val').forEach(el => el.textContent = gold);
+    }
+
+    alert('🎉 অভিনন্দন! ' + targetAds + 'টি অ্যাড পূর্ণ হয়েছে! আপনি ' + label + ' (' + rewardCoins + ' Coins ও বুস্টার) পেয়েছেন!');
+  } else {
+    localStorage.setItem('candy_shop_ads', JSON.stringify(shopAdCounts));
+  }
+
+  // বাটনের কাউন্টার (যেমন 1/50) আপডেট করার জন্য শপ রিফ্রেশ করা
+  const container = document.getElementById('shop-items-container');
+  if (container) {
+    container.innerHTML = '';
+    renderShopItems();
+  }
+}
+
+function claimShopReward(coins, label) {
+  alert('💳 ' + label + ' (' + coins + ' Coins) কেনার জন্য পেমেন্ট গেটওয়ে প্রস্তুত হচ্ছে। আপাতত পাশের Free (Ads) বাটনে টার্গেট অ্যাড দেখে ফ্রিতে নিন!');
 }
 
 function renderShopItems() {
@@ -2067,17 +2097,18 @@ function renderShopItems() {
   if (!container || container.innerHTML !== '') return;
 
   const bundles = [
-    { name: "Beginner's Bundle", coins: 145, price: "$1.99", qty: 1, superQty: 2, pink: true, leftTag: "Only one chance!", rightTag: "560% UP!" },
-    { name: "Fruits Bundle", coins: 100, price: "$3.99", qty: 1, superQty: 1 },
-    { name: "Fruits Jam Bundle", coins: 330, price: "$7.99", qty: 1, superQty: 1 },
-    { name: "Fruits Tart Bundle", coins: 700, price: "$15.99", qty: 3, superQty: 3, rightTag: "Most Popular" },
-    { name: "Fruits Box Bundle", coins: 1200, price: "$24.99", qty: 5, superQty: 5 },
-    { name: "Fruits Garden Bundle", coins: 2600, price: "$49.99", qty: 12, superQty: 12 },
-    { name: "Fruits Party Bundle", coins: 5500, price: "$99.99", qty: 25, superQty: 25, rightTag: "Best Value" }
+    { key: "b_beg", name: "Beginner's Bundle", coins: 145, price: "$1.99", targetAds: 50, qty: 1, superQty: 2, pink: true, leftTag: "Only one chance!", rightTag: "560% UP!" },
+    { key: "b_fru", name: "Fruits Bundle", coins: 100, price: "$3.99", targetAds: 100, qty: 1, superQty: 1 },
+    { key: "b_jam", name: "Fruits Jam Bundle", coins: 330, price: "$7.99", targetAds: 200, qty: 1, superQty: 1 },
+    { key: "b_tar", name: "Fruits Tart Bundle", coins: 700, price: "$15.99", targetAds: 300, qty: 3, superQty: 3, rightTag: "Most Popular" },
+    { key: "b_box", name: "Fruits Box Bundle", coins: 1200, price: "$24.99", targetAds: 550, qty: 5, superQty: 5 },
+    { key: "b_gar", name: "Fruits Garden Bundle", coins: 2600, price: "$49.99", targetAds: 1000, qty: 12, superQty: 12 },
+    { key: "b_par", name: "Fruits Party Bundle", coins: 5500, price: "$99.99", targetAds: 1200, qty: 25, superQty: 25, rightTag: "Best Value" }
   ];
 
   let html = '';
   bundles.forEach(b => {
+    const watched = shopAdCounts[b.key] || 0;
     html += '<div class="shop-card' + (b.pink ? ' pink-card' : '') + '">' +
       (b.leftTag ? '<div class="shop-ribbon-left">' + b.leftTag + '</div>' : '') +
       (b.rightTag ? '<div class="shop-badge-right">' + b.rightTag + '</div>' : '') +
@@ -2092,31 +2123,32 @@ function renderShopItems() {
         '</div>' +
         '<div class="shop-btn-col">' +
           '<img src="Gift.png" style="width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 4px 5px rgba(0,0,0,0.4));">' +
-          '<button class="btn-buy-green" onclick="claimShopReward(' + b.coins + ', \'' + b.name + '\', false)">' + b.price + '</button>' +
-          '<button class="btn-free-blue" onclick="claimShopReward(' + b.coins + ', \'' + b.name + '\', true)">🎬 Free (Ads)</button>' +
+          '<button class="btn-buy-green" onclick="claimShopReward(' + b.coins + ', \'' + b.name + '\')">' + b.price + '</button>' +
+          '<button class="btn-free-blue" onclick="watchShopAdProgress(\'' + b.key + '\', ' + b.targetAds + ', ' + b.coins + ', \'' + b.name + '\')">🎬 Free (' + watched + '/' + b.targetAds + ')</button>' +
         '</div>' +
       '</div>' +
     '</div>';
   });
 
   const coinPacks = [
-    { coins: 8, price: "Free (0/3)", onlyFree: true },
-    { coins: 70, price: "$1.99" },
-    { coins: 200, price: "$4.99" },
-    { coins: 420, price: "$9.99" },
-    { coins: 870, price: "$19.99" },
-    { coins: 1800, price: "$39.99" },
-    { coins: 3800, price: "$79.99" }
+    { key: "c_8", coins: 8, price: "Free", targetAds: 3, onlyFree: true },
+    { key: "c_70", coins: 70, price: "$1.99", targetAds: 25 },
+    { key: "c_200", coins: 200, price: "$4.99", targetAds: 70 },
+    { key: "c_420", coins: 420, price: "$9.99", targetAds: 150 },
+    { key: "c_870", coins: 870, price: "$19.99", targetAds: 300 },
+    { key: "c_1800", coins: 1800, price: "$39.99", targetAds: 500 },
+    { key: "c_3800", coins: 3800, price: "$79.99", targetAds: 1000 }
   ];
 
   coinPacks.forEach(c => {
+    const watched = shopAdCounts[c.key] || 0;
     html += '<div class="coin-strip-row">' +
       '<div class="coin-strip-left"><img src="Coin bar.PNG" style="width:32px;height:32px;"> <span>' + c.coins + '</span></div>' +
       '<div class="coin-strip-btns">' +
         (c.onlyFree
-          ? '<button class="btn-free-blue" style="padding:8px 16px;" onclick="claimShopReward(8, \'8 Coins\', true)">Get Free (0/3)</button>'
-          : '<button class="btn-buy-green" style="padding:7px 14px;" onclick="claimShopReward(' + c.coins + ', \'' + c.coins + ' Coins\', false)">' + c.price + '</button>' +
-            '<button class="btn-free-blue" style="padding:7px 12px;" onclick="claimShopReward(' + c.coins + ', \'' + c.coins + ' Coins\', true)">🎬 Free</button>'
+          ? '<button class="btn-free-blue" style="padding:8px 16px;" onclick="watchShopAdProgress(\'' + c.key + '\', ' + c.targetAds + ', ' + c.coins + ', \'' + c.coins + ' Coins\')">🎬 Free (' + watched + '/' + c.targetAds + ')</button>'
+          : '<button class="btn-buy-green" style="padding:7px 14px;" onclick="claimShopReward(' + c.coins + ', \'' + c.coins + ' Coins\')">' + c.price + '</button>' +
+            '<button class="btn-free-blue" style="padding:7px 12px;" onclick="watchShopAdProgress(\'' + c.key + '\', ' + c.targetAds + ', ' + c.coins + ', \'' + c.coins + ' Coins\')">🎬 Free (' + watched + '/' + c.targetAds + ')</button>'
         ) +
       '</div>' +
     '</div>';
