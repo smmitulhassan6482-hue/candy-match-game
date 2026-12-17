@@ -2507,6 +2507,7 @@ function collectDailyBox(boosterName) {
 }
 
 // ২. Fruits Day (Level 30) এবং Daily Quest (Level 50) খোলা
+// ২. Fruits Day (Level 30) এবং Daily Quest (Level 50) খোলা
 function openSpecialEvent(name, reqLvl) {
   const btns = document.querySelectorAll('.ev-card');
   const targetCard = reqLvl === 30 ? btns[1] : btns[2];
@@ -2518,21 +2519,27 @@ function openSpecialEvent(name, reqLvl) {
 
   const modal = document.getElementById('ev-modal-content');
   if (reqLvl === 30) {
-    // Fruits Day পপ-আপ (৩টি ফল, Collect বাটন এবং পাশে Free Ads বাটন)
+    // Fruits Day পপ-আপ (৩টি ফল, প্রতিদিন ৩টি Collect -> ১০০ ফলে ৫০ কয়েন, এবং পাশে Get বাটন)
     const fruitCount = parseInt(localStorage.getItem('candy_fruits_collected') || '0', 10);
+    const todayStr = new Date().toDateString();
+    const collectedToday = localStorage.getItem('candy_fruit_daily_date') === todayStr;
+
     modal.innerHTML =
       '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
       '<div class="ev-modal-header">Fruits Day</div>' +
-      '<div style="color:#451a03;font-size:14px;margin-bottom:8px;">Collect 100 fruits to win 100 Coins!</div>' +
+      '<div style="color:#451a03;font-size:14px;margin-bottom:8px;">Collect 3 fruits daily! 100 fruits = 50 Coins</div>' +
       '<div style="background:#fffbeb;border:2.5px solid #d97706;border-radius:16px;padding:14px;margin-bottom:12px;">' +
-        '<div style="display:flex;justify-content:space-around;font-size:44px;margin-bottom:8px;">' +
+        '<div style="display:flex;justify-content:space-around;font-size:48px;margin-bottom:8px;">' +
           '<span>🍓</span><span>🍊</span><span>🍇</span>' +
         '</div>' +
         '<div style="font-size:18px;color:#b45309;">Collected: <span id="fruit-prog-txt">' + fruitCount + '</span> / 100 🧺</div>' +
       '</div>' +
       '<div style="display:flex;align-items:center;gap:8px;">' +
-        '<button class="btn-ev-open-green" style="flex:1;padding:11px;font-size:19px;" onclick="collectThreeFruits()">🍓 Collect (+3)</button>' +
-        '<button class="btn-free-blue" style="width:auto;padding:11px 14px;font-size:13px;" onclick="freeFruitCoinAd()">🎬 Free</button>' +
+        (collectedToday
+          ? '<button class="btn-ev-open-grey" style="flex:1;padding:11px;font-size:17px;" onclick="alert(\'⏳ আজকের ৩টি ফল সংগ্রহ করা হয়েছে! আগামীকাল আবার আসুন।\')">✅ Collected Today</button>'
+          : '<button id="fruit-collect-btn" class="btn-ev-open-green" style="flex:1;padding:11px;font-size:19px;" onclick="collectThreeFruits()">🍓 Collect (+3)</button>'
+        ) +
+        '<button class="btn-free-blue" style="width:auto;padding:11px 16px;font-size:15px;" onclick="getFruitAdReward()">🎬 Get</button>' +
       '</div>';
   } else {
     // Daily Quest পপ-আপ (Level 50 - বুস্টার কালেক্ট)
@@ -2553,24 +2560,49 @@ function openSpecialEvent(name, reqLvl) {
 }
 
 function collectThreeFruits() {
+  const todayStr = new Date().toDateString();
+  if (localStorage.getItem('candy_fruit_daily_date') === todayStr) {
+    alert('⏳ আজকের ৩টি ফল ইতিমধ্যেই সংগ্রহ করা হয়েছে! আগামীকাল আবার আসুন।');
+    return;
+  }
+
+  localStorage.setItem('candy_fruit_daily_date', todayStr);
   let fruitCount = parseInt(localStorage.getItem('candy_fruits_collected') || '0', 10) + 3;
+
   if (fruitCount >= 100) {
-    fruitCount = 0;
+    fruitCount -= 100;
     if (typeof gold !== 'undefined') {
-      gold += 100;
+      gold += 50;
       localStorage.setItem('candy_gold', gold);
       document.querySelectorAll('.g-val').forEach(el => el.textContent = gold);
     }
-    alert('🎉 ১০০টি ফল সংগ্রহ পূর্ণ হয়েছে! আপনি ১০০ কয়েন জিতেছেন!');
+    alert('🎉 অভিনন্দন! ১০০টি ফল পূর্ণ হয়েছে এবং আপনি ৫০ কয়েন (50 Coins) পেয়েছেন!');
+  } else {
+    alert('🍓 আজকের ৩টি ফল সংগ্রহ হয়েছে! মোট ফল: ' + fruitCount + '/100');
   }
+
   localStorage.setItem('candy_fruits_collected', fruitCount);
-  const el = document.getElementById('fruit-prog-txt');
-  if (el) el.textContent = fruitCount;
+  openSpecialEvent('Fruits Day', 30);
 }
 
-function freeFruitCoinAd() {
-  if (typeof watchAd === 'function') watchAd(25);
-  alert('🎬 অ্যাড দেখে আপনি +25 Coins পেয়েছেন!');
+function getFruitAdReward() {
+  if (typeof watchAd === 'function') {
+    watchAd(0); // অ্যাড দেখাবে
+  }
+  let fruitCount = parseInt(localStorage.getItem('candy_fruits_collected') || '0', 10) + 3;
+  if (fruitCount >= 100) {
+    fruitCount -= 100;
+    if (typeof gold !== 'undefined') {
+      gold += 50;
+      localStorage.setItem('candy_gold', gold);
+      document.querySelectorAll('.g-val').forEach(el => el.textContent = gold);
+    }
+    alert('🎉 অ্যাড দেখে ১০০টি ফল পূর্ণ হয়েছে! আপনি ৫০ কয়েন (50 Coins) পেয়েছেন!');
+  } else {
+    alert('🎬 অ্যাড দেখার জন্য ধন্যবাদ! আপনি বোনাস হিসেবে আরও +3 ফল পেয়েছেন (' + fruitCount + '/100)।');
+  }
+  localStorage.setItem('candy_fruits_collected', fruitCount);
+  openSpecialEvent('Fruits Day', 30);
 }
 
 function claimQuestBoosters() {
