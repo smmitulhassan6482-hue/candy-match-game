@@ -1351,18 +1351,26 @@ document.getElementById('map-container').addEventListener('click', function(e) {
   window.pickedSpots.push(x + ',' + y);
   
   const dot = document.createElement('div');
+  dot.className = 'picked-dot';
   dot.style.cssText = 'position:absolute;left:'+x+'%;top:'+y+'%;width:24px;height:24px;background:red;color:#fff;border-radius:50%;transform:translate(-50%,-50%);font-size:11px;display:flex;align-items:center;justify-content:center;z-index:99;pointer-events:none;';
   dot.textContent = window.pickedSpots.length;
   block.appendChild(dot);
 
-  let box = document.getElementById('spot-result');
-  if (!box) {
-    box = document.createElement('textarea');
-    box.id = 'spot-result';
-    box.style.cssText = 'position:fixed;top:60px;left:10px;right:10px;height:60px;z-index:9999;font-size:12px;';
-    document.body.appendChild(box);
+  let wrap = document.getElementById('spot-wrap');
+  if (!wrap) {
+    wrap = document.createElement('div');
+    wrap.id = 'spot-wrap';
+    wrap.style.cssText = 'position:fixed;top:60px;left:10px;right:10px;z-index:9999;display:flex;gap:5px;';
+    wrap.innerHTML = '<textarea id="spot-result" style="flex:1;height:55px;font-size:12px;"></textarea><button id="spot-undo" style="background:red;color:#fff;border:none;padding:0 12px;font-weight:bold;border-radius:6px;">Undo</button>';
+    document.body.appendChild(wrap);
+    document.getElementById('spot-undo').onclick = function() {
+      window.pickedSpots.pop();
+      const dots = document.querySelectorAll('.picked-dot');
+      if (dots.length) dots[dots.length - 1].remove();
+      document.getElementById('spot-result').value = '"' + window.pickedSpots.join('|') + '"';
+    };
   }
-  box.value = '"' + window.pickedSpots.join('|') + '"';
+  document.getElementById('spot-result').value = '"' + window.pickedSpots.join('|') + '"';
 });
 
 let adReady = false;
