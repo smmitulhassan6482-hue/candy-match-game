@@ -426,6 +426,126 @@
   color: #fff !important;
   text-shadow: 0 2px 3px #2b1302 !important;
 }
+  /* রেফারেন্স ছবির মতো কাঠের নিচের মেনু বার (Shop, Home, Events) */
+  .bot-nav {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 100% !important;
+    max-width: 430px !important;
+    height: 76px !important;
+    background: linear-gradient(180deg, #b87c44 0%, #8a5426 50%, #6b3d17 100%) !important;
+    border-top: 4px solid #e0a86e !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: space-around !important;
+    padding: 0 6px 6px 6px !important;
+    z-index: 50 !important;
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.4) !important;
+  }
+  .wood-tab {
+    flex: 1;
+    height: 62px;
+    margin: 0 4px;
+    background: linear-gradient(180deg, #9e6532 0%, #75451c 100%);
+    border: 2.5px solid #4d2a0d;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff8e7;
+    font-weight: 800;
+    font-size: 13px;
+    text-shadow: 0 2px 2px #3b1e06;
+    box-shadow: inset 0 2px 2px rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.4);
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.12s;
+  }
+  .wood-tab:active {
+    transform: scale(0.95);
+  }
+  .wood-tab.active-home {
+    height: 72px;
+    background: linear-gradient(180deg, #d4985a 0%, #a36731 100%);
+    border: 3px solid #ffd584;
+    box-shadow: inset 0 3px 4px rgba(255,255,255,0.45), 0 4px 10px rgba(0,0,0,0.5);
+  }
+  .wood-tab-icon {
+    font-size: 24px;
+    line-height: 1.1;
+    margin-bottom: 2px;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
+  }
+
+  /* দুই পাশের ভাসমান সাইড বাটন (Save, Piggy Bank, Rewards) */
+  .side-hud-left, .side-hud-right {
+    position: fixed;
+    top: 74px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    z-index: 35;
+    pointer-events: none;
+  }
+  .side-hud-left { left: 10px; }
+  .side-hud-right { right: 10px; }
+
+  .float-badge-btn {
+    pointer-events: auto;
+    position: relative;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe680, #d97706);
+    border: 3px solid #fff3b0;
+    box-shadow: 0 4px 0 #78350f, 0 6px 10px rgba(0,0,0,0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.12s;
+  }
+  .float-badge-btn:active {
+    transform: scale(0.92);
+  }
+  .float-badge-btn.blue-cloud {
+    background: radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8);
+    border-color: #dbeafe;
+    box-shadow: 0 4px 0 #1e3a8a, 0 6px 10px rgba(0,0,0,0.45);
+  }
+  .float-badge-icon {
+    font-size: 24px;
+    line-height: 1;
+  }
+  .float-badge-label {
+    position: absolute;
+    bottom: -7px;
+    background: #1e293b;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 8px;
+    border: 1.5px solid #ffd584;
+    white-space: nowrap;
+  }
+  .float-badge-tag {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 1px 5px;
+    border-radius: 8px;
+    border: 1.5px solid #fff;
+  }
 
 </style>
 </head>
@@ -455,10 +575,49 @@
     </div>
     <div id="map-container"></div>
     <div class="bot-nav">
-      <div class="nav-btn" onclick="goScreen('map-screen')"><div class="nav-box">🗺️</div>Map</div>
-      <div class="nav-btn" onclick="askLevel(unlockedLvl)"><div class="nav-box">🎮</div>Play</div>
-      <div class="nav-btn" onclick="watchAd(50)"><div class="nav-box">🎁</div>Free Gold</div>
-      <div class="nav-btn" onclick="openPop('settings-pop')"><div class="nav-box">⚙️</div>Settings</div>
+          <!-- বাম পাশের ভাসমান বাটন (Save ও Gift Basket) -->
+    <div class="side-hud-left">
+      <div class="float-badge-btn blue-cloud" onclick="alert('✅ আপনার গেম প্রোগ্রেস (Level ' + unlockedLvl + ') অটোমেটিক সেভ করা আছে!')">
+        <span class="float-badge-icon">☁️</span>
+        <span class="float-badge-label">Save</span>
+      </div>
+      <div class="float-badge-btn" onclick="watchAd(50)">
+        <span class="float-badge-icon">🧺</span>
+        <span class="float-badge-label">Gift</span>
+      </div>
+    </div>
+
+    <!-- ডান পাশের ভাসমান বাটন (5X, Free Coins, Piggy Bank) -->
+    <div class="side-hud-right">
+      <div class="float-badge-btn" onclick="askLevel(unlockedLvl)">
+        <span class="float-badge-tag">5X</span>
+        <span class="float-badge-icon">🍬</span>
+        <span class="float-badge-label">Beginner</span>
+      </div>
+      <div class="float-badge-btn" onclick="watchAd(50)">
+        <span class="float-badge-icon">🪙</span>
+        <span class="float-badge-label">+50 Gold</span>
+      </div>
+      <div class="float-badge-btn" onclick="alert('🐷 পিগি ব্যাংকে কয়েন জমছে! লেভেল জিতলে আরও কয়েন জমা হবে।')">
+        <span class="float-badge-icon">🐷</span>
+        <span class="float-badge-label">418</span>
+      </div>
+    </div>
+
+    <!-- নিচের কাঠের মেনু বার (Shop, Home, Events) -->
+    <div class="bot-nav">
+      <div class="wood-tab" onclick="watchAd(100)">
+        <span class="wood-tab-icon">🏪</span>
+        <span>Shop</span>
+      </div>
+      <div class="wood-tab active-home" onclick="askLevel(unlockedLvl)">
+        <span class="wood-tab-icon">🏠</span>
+        <span>Home</span>
+      </div>
+      <div class="wood-tab" onclick="alert('📅 ডেইলি ইভেন্ট চলছে! লেভেল জিতে স্টার সংগ্রহ করুন।')">
+        <span class="wood-tab-icon">📅</span>
+        <span>Events</span>
+      </div>
     </div>
   </div>
 
