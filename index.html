@@ -635,9 +635,10 @@
     padding-bottom: 92px !important;
   }
     /* বড় এবং স্পষ্ট 3D বক্স ফ্রেমসহ ভাসমান বাটন */
+    /* বড় 3D বক্স, পপ-আউট PNG ছবি এবং নিচে কালারফুল ব্যাজ */
   .side-hud-left, .side-hud-right {
     top: 76px !important;
-    gap: 16px !important;
+    gap: 24px !important;
   }
   .img-3d-btn {
     pointer-events: auto;
@@ -645,7 +646,7 @@
     width: 74px;
     height: 74px;
     border-radius: 20px;
-    background: linear-gradient(180deg, rgba(255, 248, 220, 0.92) 0%, rgba(253, 224, 71, 0.85) 100%);
+    background: linear-gradient(180deg, rgba(255, 248, 220, 0.94) 0%, rgba(253, 224, 71, 0.88) 100%);
     border: 3px solid #f59e0b;
     box-shadow: 0 5px 0 #92400e, 0 8px 15px rgba(0, 0, 0, 0.55), inset 0 2px 4px #ffffff;
     display: flex;
@@ -654,30 +655,77 @@
     justify-content: center;
     cursor: pointer;
     user-select: none;
+    overflow: visible !important;
     transition: transform 0.12s;
   }
   .img-3d-btn:active {
     transform: scale(0.92);
   }
-  /* বামপাশের নীল বাটনগুলোর জন্য নীল 3D বক্স */
+
+  /* Save এবং Follow বক্সের ভেতরে ছবি পুরো বক্স জুড়ে থাকবে */
   .side-hud-left .img-3d-btn:nth-child(1),
   .side-hud-left .img-3d-btn:nth-child(3) {
-    background: linear-gradient(180deg, rgba(224, 242, 254, 0.92) 0%, rgba(56, 189, 248, 0.85) 100%);
+    background: linear-gradient(180deg, #e0f2fe 0%, #38bdf8 100%);
     border-color: #0284c7;
-    box-shadow: 0 5px 0 #075985, 0 8px 15px rgba(0, 0, 0, 0.55), inset 0 2px 4px #ffffff;
+    box-shadow: 0 5px 0 #075985, 0 8px 15px rgba(0, 0, 0, 0.55);
   }
+  .side-hud-left .img-3d-btn:nth-child(1) img,
+  .side-hud-left .img-3d-btn:nth-child(3) img {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 17px !important;
+    object-fit: cover !important;
+    margin-top: 0 !important;
+  }
+
+  /* বাকি 3D ছবিগুলো বড় হয়ে মাথা বক্সের হালকা বাইরে বেরিয়ে থাকবে */
   .img-3d-btn img {
-    width: 62px;
-    height: 62px;
+    width: 84px;
+    height: 84px;
     object-fit: contain;
-    margin-top: -4px;
-    filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.45));
+    margin-top: -12px;
+    filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.5));
+    pointer-events: none;
   }
+
+  /* লেখাগুলো বক্সের একদম নিচে থাকবে এবং সবগুলো কালারফুল হবে */
   .float-badge-label {
-    bottom: -8px !important;
+    position: absolute !important;
+    bottom: -13px !important;
     font-size: 11px !important;
+    font-weight: 900 !important;
     padding: 2px 10px !important;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.5) !important;
+    border-radius: 10px !important;
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7) !important;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5) !important;
+    white-space: nowrap !important;
+    z-index: 5 !important;
+  }
+  /* প্রতিটি বাটনের লেখার জন্য আলাদা উজ্জ্বল কালার */
+  .side-hud-left .img-3d-btn:nth-child(1) .float-badge-label {
+    background: linear-gradient(180deg, #22c55e, #15803d) !important;
+    border: 1.5px solid #bbf7d0 !important;
+  }
+  .side-hud-left .img-3d-btn:nth-child(2) .float-badge-label {
+    background: linear-gradient(180deg, #f43f5e, #be123c) !important;
+    border: 1.5px solid #fecdd3 !important;
+  }
+  .side-hud-left .img-3d-btn:nth-child(3) .float-badge-label {
+    background: linear-gradient(180deg, #3b82f6, #1d4ed8) !important;
+    border: 1.5px solid #bfdbfe !important;
+  }
+  .side-hud-right .img-3d-btn:nth-child(1) .float-badge-label {
+    background: linear-gradient(180deg, #a855f7, #6b21a8) !important;
+    border: 1.5px solid #e9d5ff !important;
+  }
+  .side-hud-right .img-3d-btn:nth-child(2) .float-badge-label {
+    background: linear-gradient(180deg, #f59e0b, #b45309) !important;
+    border: 1.5px solid #fef08a !important;
+  }
+  .side-hud-right .img-3d-btn:nth-child(3) .float-badge-label {
+    background: linear-gradient(180deg, #10b981, #047857) !important;
+    border: 1.5px solid #a7f3d0 !important;
   }
 
 </style>
