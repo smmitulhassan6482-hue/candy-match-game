@@ -1279,9 +1279,9 @@ function buildSnakeMap() {
     4: 'Map 4.jpg',
     5: 'Map 5.jpg',
     6: 'Map 6.jpeg',
+    7: 'Map 7.jpeg',
     8: 'Map 8.jpeg',
     9: 'Map 9.jpeg',
-    10: 'Map 10.jpg'
   };
 
   // আপনার ট্যাপ করা পিক্সেল-নিখুঁত পজিশন অনুযায়ী প্রতিটি ছবির আসল রাস্তা
@@ -1304,7 +1304,7 @@ function buildSnakeMap() {
   let epIdx = 1;
 
   while (currentLvl <= 2000) {
-    const validImgs = "1,2,3,4,5,6,8,9,10".split(",").map(Number);
+    const validImgs = "1,2,3,4,5,6,7,8,9".split(",").map(Number);
     const imgNum = validImgs[(epIdx - 1) % validImgs.length];
     const pts = rawTracks[imgNum].split("|").map(s => {
       const p = s.split(",");
