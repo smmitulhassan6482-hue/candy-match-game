@@ -622,7 +622,7 @@ function flyToTarget(cell, fIdx, iconStr = '') {
   }, 450);
 }
  
-const MAX_LEVELS = 200;
+const MAX_LEVELS = 2000;
 let crates = Array.from({ length: 8 }, () => Array(8).fill(0));
 let missionType = 'jelly'; // 'jelly', 'fruit', 'box', 'juice'
 let targetFruitId = 0;
@@ -1304,7 +1304,7 @@ function buildSnakeMap() {
   let currentLvl = 1;
   let epIdx = 1;
 
-  while (currentLvl <= 200) {
+  while (currentLvl <= 2000) {
     const imgNum = ((epIdx - 1) % 10) + 1;
     const pts = rawTracks[imgNum].split("|").map(s => {
       const p = s.split(",");
@@ -1313,7 +1313,7 @@ function buildSnakeMap() {
 
     const items = [];
     for (let i = 0; i < pts.length; i++) {
-      if (currentLvl > 200) break;
+      if (currentLvl > 2000) break;
       items.push({ lvl: currentLvl, pt: pts[i] });
       currentLvl++;
     }
