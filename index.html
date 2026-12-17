@@ -966,6 +966,135 @@
     font-weight: 900 !important;
     letter-spacing: 0.3px !important;
   }
+  /* কাঠের থিমের পূর্ণাঙ্গ Events স্ক্রিন */
+  #events-screen {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    height: calc(100vh - 88px);
+    background: linear-gradient(180deg, #7c471e 0%, #593011 100%);
+    z-index: 45;
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 68px 10px 30px 10px;
+    box-sizing: border-box;
+  }
+  .ev-card {
+    position: relative;
+    background: linear-gradient(180deg, #fffbeb 0%, #f3e5ab 100%);
+    border: 3.5px solid #c28549;
+    border-radius: 18px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 5px 0 #3b1e06, 0 8px 14px rgba(0,0,0,0.45);
+  }
+  .ev-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .ev-icon-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b);
+    border: 2.5px solid #b45309;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 3px 5px rgba(0,0,0,0.35);
+    flex-shrink: 0;
+  }
+  .ev-card-title {
+    font-size: 23px !important;
+    color: #451a03 !important;
+    text-shadow: 0 1px 0 #ffffff !important;
+  }
+  .ev-desc-box {
+    background: rgba(217, 179, 130, 0.35);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14px !important;
+    color: #5c2d00 !important;
+    line-height: 1.35;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .ev-week-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .ev-day-slot {
+    background: rgba(255,255,255,0.7);
+    border: 1.5px solid #d97706;
+    border-radius: 10px;
+    padding: 4px 2px;
+    font-size: 13px;
+  }
+  .ev-day-tag {
+    display: block;
+    background: #92400e;
+    color: #fff;
+    font-size: 9px !important;
+    border-radius: 5px;
+    margin-top: 3px;
+    padding: 1px 0;
+  }
+  .ev-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ev-timer-pill {
+    background: #6b3d17;
+    color: #ffffff !important;
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-size: 14px !important;
+    border: 2px solid #d97706;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ev-unlock-txt {
+    color: #78350f !important;
+    font-size: 14px !important;
+  }
+  .btn-ev-open-green {
+    background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    border: 2px solid #dcfce7;
+    border-radius: 20px;
+    padding: 7px 26px;
+    color: #ffffff !important;
+    font-size: 16px !important;
+    text-shadow: 0 1.5px 1px #14532d;
+    box-shadow: 0 4px 0 #14532d;
+    cursor: pointer;
+  }
+  .btn-ev-open-grey {
+    background: linear-gradient(180deg, #cbd5e1 0%, #64748b 100%);
+    border: 2px solid #f1f5f9;
+    border-radius: 20px;
+    padding: 7px 26px;
+    color: #ffffff !important;
+    font-size: 16px !important;
+    text-shadow: 0 1.5px 1px #334155;
+    box-shadow: 0 4px 0 #334155;
+    cursor: pointer;
+  }
+  .btn-ev-open-green:active, .btn-ev-open-grey:active {
+    transform: scale(0.95);
+  }
 
 </style>
 </head>
@@ -1046,22 +1175,81 @@
       <div class="shop-sub-banner">🎬 Watch Ads to get any Bundle or Coins for FREE!</div>
       <div id="shop-items-container"></div>
     </div>
+    <!-- পূর্ণাঙ্গ কাঠের Events স্ক্রিন -->
+    <div id="events-screen">
+      <div class="shop-header-title">Events</div>
 
-    <!-- নিচের 3D কাঠের মেনু বার (Shop, Home, Events) -->
+      <!-- ১. Daily Reward কার্ড -->
+      <div class="ev-card">
+        <div class="ev-card-head">
+          <div class="ev-icon-circle">🎁</div>
+          <div class="ev-card-title">Daily Reward</div>
+        </div>
+        <div class="ev-desc-box">
+          Come back 7 days in a row for the sweetest daily rewards!
+        </div>
+        <div class="ev-card-foot">
+          <div class="ev-timer-pill">⏱️ <span id="ev-daily-timer">22:58:38</span></div>
+          <button class="btn-ev-open-green" onclick="claimDailyEventReward()">Open</button>
+        </div>
+      </div>
+
+      <!-- ২. Fruits Day কার্ড -->
+      <div class="ev-card">
+        <div class="ev-card-head">
+          <div class="ev-icon-circle" style="background:radial-gradient(circle,#fbcfe8,#ec4899);border-color:#be185d;">🧺</div>
+          <div class="ev-card-title">Fruits Day</div>
+        </div>
+        <div class="ev-desc-box" style="padding-right:78px;">
+          Help Tobby with him collecting and help yourself to some delicious rewards!
+          <div style="position:absolute;right:8px;bottom:-6px;font-size:54px;filter:drop-shadow(0 4px 4px rgba(0,0,0,0.4));">🐘</div>
+        </div>
+        <div class="ev-card-foot">
+          <span class="ev-unlock-txt" id="fruits-day-status">Keep playing to unlock it</span>
+          <button class="btn-ev-open-grey" id="fruits-day-btn" onclick="openSpecialEvent('Fruits Day', 15)">Open</button>
+        </div>
+      </div>
+
+      <!-- ৩. Daily Quest কার্ড -->
+      <div class="ev-card">
+        <div class="ev-card-head">
+          <div class="ev-icon-circle" style="background:radial-gradient(circle,#e9d5ff,#a855f7);border-color:#6b21a8;">🌈</div>
+          <div class="ev-card-title">Daily Quest</div>
+        </div>
+        <div class="ev-week-row">
+          <div class="ev-day-slot">🚀<span class="ev-day-tag">MON</span></div>
+          <div class="ev-day-slot">✅<span class="ev-day-tag">TUE</span></div>
+          <div class="ev-day-slot">💣<span class="ev-day-tag">WED</span></div>
+          <div class="ev-day-slot">🪙<span class="ev-day-tag">THU</span></div>
+          <div class="ev-day-slot">🌈<span class="ev-day-tag">FRI</span></div>
+          <div class="ev-day-slot">💰<span class="ev-day-tag">SAT</span></div>
+          <div class="ev-day-slot">🎁<span class="ev-day-tag">SUN</span></div>
+        </div>
+        <div class="ev-desc-box">
+          Fantastic! Challenge yourself with a daily quest and earn sweet rewards.
+        </div>
+        <div class="ev-card-foot">
+          <span class="ev-unlock-txt" id="daily-quest-status">Keep playing to unlock it</span>
+          <button class="btn-ev-open-grey" id="daily-quest-btn" onclick="openSpecialEvent('Daily Quest', 25)">Open</button>
+        </div>
+      </div>
+    </div>
+
+        <!-- নিচের 3D কাঠের মেনু বার (Shop, Home, Events) -->
     <div class="bot-nav">
-      <div class="wood-tab" id="tab-shop" onclick="toggleShopTab(true)">
+      <div class="wood-tab" id="tab-shop" onclick="switchBottomTab('shop')">
         <svg width="38" height="38" viewBox="0 0 40 40"><defs><linearGradient id="shpRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f87171"/><stop offset="100%" stop-color="#991b1b"/></linearGradient><linearGradient id="shpWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><rect x="7" y="16" width="26" height="18" rx="2" fill="url(#shpWall)" stroke="#78350f" stroke-width="1.8"/><path d="M4 16l3-9h26l3 9H4z" fill="url(#shpRoof)" stroke="#7f1d1d" stroke-width="1.8"/><rect x="16" y="22" width="8" height="12" rx="1" fill="#78350f"/><rect x="9" y="21" width="5" height="5" fill="#38bdf8" stroke="#78350f" stroke-width="1"/></svg>
         <span>Shop</span>
       </div>
-       <div class="wood-tab active-home" id="tab-home" onclick="toggleShopTab(false)">
+      <div class="wood-tab active-home" id="tab-home" onclick="switchBottomTab('home')">
         <svg width="44" height="44" viewBox="0 0 40 40"><defs><linearGradient id="hmRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/></linearGradient><linearGradient id="hmWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient></defs><rect x="9" y="18" width="22" height="16" rx="2" fill="url(#hmWall)" stroke="#1e293b" stroke-width="1.8"/><path d="M4 19L20 6l16 13H4z" fill="url(#hmRoof)" stroke="#0c4a6e" stroke-width="1.8"/><rect x="16" y="23" width="8" height="11" rx="1" fill="url(#c3d)" stroke="#78350f" stroke-width="1.4"/></svg>
         <span>Home</span>
-         </div> 
-       <div class="wood-tab" onclick="alert('Daily Event is active!')">
+      </div>
+      <div class="wood-tab" id="tab-events" onclick="switchBottomTab('events')">
         <svg width="36" height="36" viewBox="0 0 40 40"><rect x="6" y="8" width="28" height="26" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/><path d="M6 8h28v8H6z" fill="#ef4444"/><path d="M13 24l5 5 10-10" stroke="#16a34a" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
         <span>Events</span>
       </div>
-     </div>
+    </div>
   </div>
 
   <div id="game-screen" class="screen">
@@ -2101,26 +2289,80 @@ function openFollowModal() {
   }
   pop.style.display = 'flex';
 }
-function toggleShopTab(showShop) {
+function switchBottomTab(tabName) {
   const shopEl = document.getElementById('shop-screen');
+  const eventsEl = document.getElementById('events-screen');
   const sideL = document.querySelector('.side-hud-left');
   const sideR = document.querySelector('.side-hud-right');
   const tabShop = document.getElementById('tab-shop');
   const tabHome = document.getElementById('tab-home');
+  const tabEvents = document.getElementById('tab-events');
 
-  if (showShop) {
+  // সব স্ক্রিন ও হাইলাইট রিসেট করা
+  if (shopEl) shopEl.style.display = 'none';
+  if (eventsEl) eventsEl.style.display = 'none';
+  if (tabShop) tabShop.classList.remove('active-home');
+  if (tabHome) tabHome.classList.remove('active-home');
+  if (tabEvents) tabEvents.classList.remove('active-home');
+
+  if (tabName === 'shop') {
     renderShopItems();
-    shopEl.style.display = 'flex';
+    if (shopEl) shopEl.style.display = 'flex';
     if (sideL) sideL.style.display = 'none';
     if (sideR) sideR.style.display = 'none';
-    tabShop.classList.add('active-home');
-    tabHome.classList.remove('active-home');
+    if (tabShop) tabShop.classList.add('active-home');
+  } else if (tabName === 'events') {
+    updateEventsStatus();
+    if (eventsEl) eventsEl.style.display = 'flex';
+    if (sideL) sideL.style.display = 'none';
+    if (sideR) sideR.style.display = 'none';
+    if (tabEvents) tabEvents.classList.add('active-home');
   } else {
-    shopEl.style.display = 'none';
     if (sideL) sideL.style.display = 'flex';
     if (sideR) sideR.style.display = 'flex';
-    tabHome.classList.add('active-home');
-    tabShop.classList.remove('active-home');
+    if (tabHome) tabHome.classList.add('active-home');
+  }
+}
+
+function updateEventsStatus() {
+  // লেভেল ১৫ পার হলে Fruits Day এবং লেভেল ২৫ পার হলে Daily Quest সবুজ হয়ে আনলক হবে
+  if (typeof unlockedLvl !== 'undefined') {
+    if (unlockedLvl >= 15) {
+      document.getElementById('fruits-day-status').textContent = 'Event Unlocked! Ready to play';
+      const btn1 = document.getElementById('fruits-day-btn');
+      btn1.className = 'btn-ev-open-green';
+    }
+    if (unlockedLvl >= 25) {
+      document.getElementById('daily-quest-status').textContent = 'Quest Active! Complete & win';
+      const btn2 = document.getElementById('daily-quest-btn');
+      btn2.className = 'btn-ev-open-green';
+    }
+  }
+}
+
+function claimDailyEventReward() {
+  const todayStr = new Date().toDateString();
+  const lastClaim = localStorage.getItem('candy_daily_claim');
+  if (lastClaim === todayStr) {
+    alert('⏳ আজকের ডেইলি রিওয়ার্ড ইতিমধ্যেই নেওয়া হয়েছে! আগামীকাল আবার আসুন।');
+    return;
+  }
+  localStorage.setItem('candy_daily_claim', todayStr);
+  if (typeof gold !== 'undefined') {
+    gold += 50;
+    localStorage.setItem('candy_gold', gold);
+    document.querySelectorAll('.g-val').forEach(el => el.textContent = gold);
+  }
+  alert('🎁 অভিনন্দন! আপনি আজকের Daily Reward হিসেবে +50 Coins পেয়েছেন!');
+}
+
+function openSpecialEvent(name, reqLvl) {
+  if (typeof unlockedLvl !== 'undefined' && unlockedLvl < reqLvl) {
+    alert('🔒 ' + name + ' আনলক করতে কমপক্ষে Level ' + reqLvl + ' পর্যন্ত খেলুন!');
+  } else {
+    alert('🎉 ' + name + ' ইভেন্ট শুরু হয়েছে! লেভেল জিতে বিশেষ রিওয়ার্ড সংগ্রহ করুন।');
+    switchBottomTab('home');
+    if (typeof askLevel === 'function') askLevel(unlockedLvl);
   }
 }
 // অ্যাড কাউন্ট মেমোরিতে সেভ রাখা ও রিওয়ার্ড আনলক করার লজিক
