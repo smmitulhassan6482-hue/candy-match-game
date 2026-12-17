@@ -426,170 +426,17 @@
   color: #fff !important;
   text-shadow: 0 2px 3px #2b1302 !important;
 }
-  /* রেফারেন্স ছবির মতো কাঠের নিচের মেনু বার (Shop, Home, Events) */
-  .bot-nav {
-    position: fixed !important;
-    bottom: 0 !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    width: 100% !important;
-    max-width: 430px !important;
-    height: 76px !important;
-    background: linear-gradient(180deg, #b87c44 0%, #8a5426 50%, #6b3d17 100%) !important;
-    border-top: 4px solid #e0a86e !important;
-    display: flex !important;
-    align-items: flex-end !important;
-    justify-content: space-around !important;
-    padding: 0 6px 6px 6px !important;
-    z-index: 50 !important;
-    box-shadow: 0 -4px 12px rgba(0,0,0,0.4) !important;
-  }
-  .wood-tab {
-    flex: 1;
-    height: 62px;
-    margin: 0 4px;
-    background: linear-gradient(180deg, #9e6532 0%, #75451c 100%);
-    border: 2.5px solid #4d2a0d;
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: #fff8e7;
-    font-weight: 800;
-    font-size: 13px;
-    text-shadow: 0 2px 2px #3b1e06;
-    box-shadow: inset 0 2px 2px rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.4);
-    cursor: pointer;
-    user-select: none;
-    transition: transform 0.12s;
-  }
-  .wood-tab:active {
-    transform: scale(0.95);
-  }
-  .wood-tab.active-home {
-    height: 72px;
-    background: linear-gradient(180deg, #d4985a 0%, #a36731 100%);
-    border: 3px solid #ffd584;
-    box-shadow: inset 0 3px 4px rgba(255,255,255,0.45), 0 4px 10px rgba(0,0,0,0.5);
-  }
-  .wood-tab-icon {
-    font-size: 24px;
-    line-height: 1.1;
-    margin-bottom: 2px;
-    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
+  
+  /* ঝলমলে কয়েন অ্যানিমেশন */
+  @keyframes goldShimmer {
+    0%, 100% { filter: brightness(1) drop-shadow(0 0 4px rgba(255, 223, 70, 0.6)); transform: scale(1); }
+    50% { filter: brightness(1.22) drop-shadow(0 0 12px rgba(255, 240, 120, 0.95)); transform: scale(1.04); }
   }
 
-    /* উপরের কয়েন, লাইফ ও সেটিংস বার (ম্যাপের ওপর ভাসমান) */
-  #map-screen .top-bar {
-    position: fixed !important;
-    top: 10px !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    width: 100% !important;
-    max-width: 430px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding: 0 12px !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    z-index: 100 !important;
-    pointer-events: none !important;
-  }
-  #map-screen .top-pill {
-    pointer-events: auto !important;
-    background: linear-gradient(180deg, #9e6532, #6b3d17) !important;
-    border: 2.5px solid #ffd584 !important;
-    color: #ffffff !important;
-    font-weight: 900 !important;
-    padding: 5px 14px !important;
-    border-radius: 20px !important;
-    box-shadow: 0 4px 0 #3b1e06, 0 5px 10px rgba(0,0,0,0.45) !important;
-  }
-  #map-screen .gear-btn {
-    pointer-events: auto !important;
-    width: 42px !important;
-    height: 42px !important;
-    background: linear-gradient(180deg, #9e6532, #6b3d17) !important;
-    border: 2.5px solid #ffd584 !important;
-    border-radius: 12px !important;
-    box-shadow: 0 4px 0 #3b1e06, 0 5px 10px rgba(0,0,0,0.45) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-
-  /* দুই পাশের ভাসমান সাইড বাটন (Save, Piggy Bank, Rewards) */
-  .side-hud-left, .side-hud-right {
-    position: fixed !important;
-    top: 68px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 16px !important;
-    z-index: 100 !important;
-    pointer-events: none !important;
-  }
-  .side-hud-left { left: 12px !important; }
-  .side-hud-right { right: 12px !important; }
-
-  .float-badge-btn {
-    pointer-events: auto !important;
-    position: relative !important;
-    width: 58px !important;
-    height: 58px !important;
-    border-radius: 50% !important;
-    background: radial-gradient(circle at 35% 30%, #ffe680, #d97706) !important;
-    border: 3px solid #fff3b0 !important;
-    box-shadow: 0 4px 0 #78350f, 0 6px 12px rgba(0,0,0,0.5) !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    user-select: none !important;
-  }
-  .float-badge-btn:active {
-    transform: scale(0.92) !important;
-  }
-  .float-badge-btn.blue-cloud {
-    background: radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8) !important;
-    border-color: #dbeafe !important;
-    box-shadow: 0 4px 0 #1e3a8a, 0 6px 12px rgba(0,0,0,0.5) !important;
-  }
-  .float-badge-icon {
-    font-size: 26px !important;
-    line-height: 1 !important;
-  }
-  .float-badge-label {
-    position: absolute !important;
-    bottom: -8px !important;
-    background: #1e293b !important;
-    color: #ffffff !important;
-    font-size: 10px !important;
-    font-weight: 800 !important;
-    padding: 2px 8px !important;
-    border-radius: 10px !important;
-    border: 1.5px solid #ffd584 !important;
-    white-space: nowrap !important;
-  }
-  .float-badge-tag {
-    position: absolute !important;
-    top: -4px !important;
-    right: -4px !important;
-    background: #dc2626 !important;
-    color: #fff !important;
-    font-size: 10px !important;
-    font-weight: 900 !important;
-    padding: 2px 6px !important;
-    border-radius: 10px !important;
-    border: 1.5px solid #fff !important;
-  }
   /* উপরের চকচকে কয়েন, লাইফ ও সেটিংস বার */
   .glossy-top-bar {
     position: fixed;
-    top: 10px;
+    top: 12px;
     left: 50%;
     transform: translateX(-50%);
     width: 100%;
@@ -607,43 +454,185 @@
     align-items: center;
     gap: 6px;
     background: linear-gradient(180deg, #b87c44 0%, #75451c 100%);
-    border: 2.5px solid #ffd584;
-    border-radius: 22px;
-    padding: 3px 10px 3px 4px;
+    border: 3px solid #ffd584;
+    border-radius: 24px;
+    padding: 5px 14px 5px 6px;
     color: #ffffff;
     font-weight: 900;
-    font-size: 15px;
+    font-size: 18px;
     text-shadow: 0 2px 2px #3b1e06;
     box-shadow: 0 4px 0 #4a270b, 0 6px 10px rgba(0,0,0,0.45);
   }
+  .glossy-pill svg {
+    width: 32px;
+    height: 32px;
+    animation: goldShimmer 2.2s infinite ease-in-out;
+  }
   .plus-green-btn {
-    width: 22px;
-    height: 22px;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #86efac, #16a34a);
     border: 1.5px solid #dcfce7;
     color: #fff;
-    font-size: 16px;
-    line-height: 18px;
+    font-size: 19px;
+    line-height: 22px;
     text-align: center;
     box-shadow: 0 2px 0 #14532d;
     cursor: pointer;
   }
   .glossy-gear-btn {
     pointer-events: auto;
-    width: 42px;
-    height: 42px;
+    width: 48px;
+    height: 48px;
     border-radius: 12px;
     background: linear-gradient(180deg, #b87c44 0%, #75451c 100%);
-    border: 2.5px solid #ffd584;
+    border: 3px solid #ffd584;
     box-shadow: 0 4px 0 #4a270b, 0 6px 10px rgba(0,0,0,0.45);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
   }
-  .float-badge-btn svg, .wood-tab svg {
+  .glossy-gear-btn svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* দুই পাশের বড় ভাসমান সাইড বাটন (Save, Piggy Bank, Rewards) */
+  .side-hud-left, .side-hud-right {
+    position: fixed;
+    top: 78px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    z-index: 100;
+    pointer-events: none;
+  }
+  .side-hud-left { left: 12px; }
+  .side-hud-right { right: 12px; }
+
+  .float-badge-btn {
+    pointer-events: auto;
+    position: relative;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe680, #d97706);
+    border: 3.5px solid #fff3b0;
+    box-shadow: 0 4px 0 #78350f, 0 6px 12px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.12s;
+  }
+  .float-badge-btn:active {
+    transform: scale(0.92);
+  }
+  .float-badge-btn.blue-cloud {
+    background: radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8);
+    border-color: #dbeafe;
+    box-shadow: 0 4px 0 #1e3a8a, 0 6px 12px rgba(0,0,0,0.5);
+  }
+  .float-badge-btn svg {
+    width: 44px;
+    height: 44px;
     filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45));
+  }
+  .side-hud-right .float-badge-btn:nth-child(2),
+  .side-hud-right .float-badge-btn:nth-child(3) {
+    animation: goldShimmer 2.4s infinite ease-in-out;
+  }
+  .float-badge-label {
+    position: absolute;
+    bottom: -9px;
+    background: #1e293b;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 10px;
+    border: 1.5px solid #ffd584;
+    white-space: nowrap;
+  }
+  .float-badge-tag {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 10px;
+    border: 1.5px solid #fff;
+  }
+
+  /* নিচের বড় কাঠের মেনু বার (Shop, Home, Events) */
+  .bot-nav {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 100% !important;
+    max-width: 430px !important;
+    height: 88px !important;
+    background: linear-gradient(180deg, #b87c44 0%, #8a5426 50%, #6b3d17 100%) !important;
+    border-top: 4px solid #e0a86e !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: space-around !important;
+    padding: 0 8px 8px 8px !important;
+    z-index: 50 !important;
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.4) !important;
+  }
+  .wood-tab {
+    flex: 1;
+    height: 72px;
+    margin: 0 4px;
+    background: linear-gradient(180deg, #9e6532 0%, #75451c 100%);
+    border: 2.5px solid #4d2a0d;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff8e7;
+    font-weight: 800;
+    font-size: 15px;
+    text-shadow: 0 2px 2px #3b1e06;
+    box-shadow: inset 0 2px 2px rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.4);
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.12s;
+  }
+  .wood-tab:active {
+    transform: scale(0.95);
+  }
+  .wood-tab.active-home {
+    height: 84px;
+    background: linear-gradient(180deg, #d4985a 0%, #a36731 100%);
+    border: 3px solid #ffd584;
+    box-shadow: inset 0 3px 4px rgba(255,255,255,0.45), 0 4px 10px rgba(0,0,0,0.5);
+  }
+  .wood-tab svg {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 2px;
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45));
+  }
+  .wood-tab.active-home svg {
+    width: 42px;
+    height: 42px;
+  }
+
+  /* নিচের বার বড় হওয়ায় ম্যাপের নিচের ফাঁকা জায়গা সমন্বয় */
+  #map-container {
+    height: calc(100vh - 88px) !important;
+    padding-bottom: 92px !important;
   }
 
 </style>
