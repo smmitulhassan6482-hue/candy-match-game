@@ -1285,43 +1285,71 @@ function buildSnakeMap() {
     10: 'Map 10.jpg'
   };
 
-  // ছবির রাস্তার ঠিক মাঝখান দিয়ে দূরে দূরে ১৪টি বাটনের নিখুঁত পজিশন (x %, y %)
-     const mainTrack = "55,96|67,92|73,88|60,84|40,80|27,76|29,72|45,68|62,64|72,59|68,54|52,50|34,46|25,41|32,36|50,32|68,27|73,22|60,17|40,13|27,9|42,5|62,2".split("|").map(s => { const p = s.split(","); return { x: +p[0], y: +p[1] }; });
-   const perPage = mainTrack.length; // প্রতি ছবিতে ১৪টি বাটন
-  const totalPages = Math.ceil(200 / perPage); // মোট ১৫টি পেজ (২০০ লেভেল পর্যন্ত)
+  // আপনার ট্যাপ করা পিক্সেল-নিখুঁত পজিশন অনুযায়ী প্রতিটি ছবির আসল রাস্তা
+  const rawTracks = {
+    1: "61,92|75,87|64,84|38,84|24,80|43,75|65,75|75,71|64,68|36,66|23,63|36,59|62,58|75,53|60,50|38,50|24,46|36,42|62,40|75,36|63,33|42,33|24,29|39,25|64,24|75,20|63,16|37,16|24,12|40,8|51,4",
+    2: "53,94|70,91|77,88|64,84|41,84|24,81|36,76|60,75|67,68|43,67|35,59|58,58|78,55|63,50|36,49|25,46|42,42|67,41|75,36|58,33|36,32|23,29|43,25|66,23|78,19|63,16|40,15|23,12|41,7",
+    3: "48,95|56,90|72,87|77,83|60,80|42,79|27,76|37,71|63,69|76,65|65,61|41,60|25,56|36,52|60,49|76,45|67,41|39,40|24,36|38,32|59,31|76,27|65,23|39,21|24,17|39,13|50,9",
+    4: "52,95|71,90|69,85|44,84|25,82|31,77|58,75|76,71|59,67|38,66|23,63|40,59|63,58|76,53|61,50|41,50|23,47|37,42|66,41|78,36|62,33|41,33|23,29|38,25|63,23|76,19|60,16|40,16|23,13|31,9|47,5",
+    5: "55,94|69,89|59,84|38,82|48,76|64,74|63,68|43,66|37,62|57,58|68,53|55,49|34,46|50,42|66,39|60,34|42,32|38,27|59,24|68,19|53,15|36,12|47,7",
+    6: "51,96|68,92|76,87|59,84|37,84|22,80|40,75|64,75|76,70|58,66|34,66|25,61|45,59|68,57|76,53|56,50|36,49|24,46|38,42|62,40|77,37|61,33|37,33|24,29|39,25|63,23|73,17|47,15|27,14|33,8|49,5",
+    7: "53,95|74,91|82,86|55,84|33,84|14,80|31,76|61,75|79,73|79,68|49,66|23,66|18,61|41,59|70,57|81,51|53,50|24,49|16,45|39,42|71,40|83,35|61,33|36,33|15,30|32,25|61,24|82,21|70,16|37,16|16,13|32,8",
+    8: "61,94|76,89|61,86|39,86|24,83|36,78|62,77|77,73|64,69|41,68|24,64|44,60|69,58|72,52|48,51|24,48|39,43|68,41|74,36|56,34|36,33|24,29|51,25|77,20|56,16|31,15|31,9|50,5",
+    9: "54,94|75,89|65,84|44,84|25,81|41,76|70,74|74,69|53,66|32,66|25,62|45,59|66,57|74,52|50,50|26,47|46,41|74,39|64,33|45,33|26,31|35,26|61,24|78,20|61,16|39,16|25,12|37,8|50,4",
+    10: "61,92|75,87|64,84|38,84|24,80|43,75|65,75|75,71|64,68|36,66|23,63|36,59|62,58|75,53|60,50|38,50|24,46|36,42|62,40|75,36|63,33|42,33|24,29|39,25|64,24|75,20|63,16|37,16|24,12|40,8|51,4"
+  };
+
+  // ১ থেকে ২০০ পর্যন্ত লেভেলগুলো প্রতিটি ছবির আসল পজিশন অনুযায়ী ভাগ করা
+  const blocksData = [];
+  let currentLvl = 1;
+  let epIdx = 1;
+
+  while (currentLvl <= 200) {
+    const imgNum = ((epIdx - 1) % 10) + 1;
+    const pts = rawTracks[imgNum].split("|").map(s => {
+      const p = s.split(",");
+      return { x: +p[0], y: +p[1] };
+    });
+
+    const items = [];
+    for (let i = 0; i < pts.length; i++) {
+      if (currentLvl > 200) break;
+      items.push({ lvl: currentLvl, pt: pts[i] });
+      currentLvl++;
+    }
+
+    blocksData.push({ imgNum: imgNum, imgFile: mapFiles[imgNum], items: items });
+    epIdx++;
+  }
 
   // নিচ থেকে উপরে (Level 1 -> 200) সাজানো
-  for (let page = totalPages; page >= 1; page--) {
-    const startLvl = (page - 1) * perPage + 1;
-    const imgNum = ((page - 1) % 10) + 1;
-
+  for (let b = blocksData.length - 1; b >= 0; b--) {
+    const data = blocksData[b];
     const block = document.createElement('div');
     block.className = 'ep-map-block';
-    block.style.backgroundImage = 'url("' + mapFiles[imgNum] + '")';
+    block.style.backgroundImage = 'url("' + data.imgFile + '")';
 
-    if (imgNum === 7) {
+    if (data.imgNum === 7) {
       block.style.backgroundSize = '136% 100%';
       block.style.backgroundPosition = 'center';
     }
 
-    mainTrack.forEach((pt, i) => {
-      const lvl = startLvl + i;
-      if (lvl > 200) return;
-      const isUnlocked = lvl <= unlockedLvl;
+    data.items.forEach(item => {
+      const isUnlocked = item.lvl <= unlockedLvl;
       const node = document.createElement('div');
       node.className = 'orchard-node ' + (isUnlocked ? 'unlocked' : 'locked');
-      node.style.left = pt.x + '%';
-      node.style.top = pt.y + '%';
-      node.innerHTML = (lvl < unlockedLvl ? '<div class="orchard-stars">⭐⭐⭐</div>' : '') + '<span>' + lvl + '</span>';
+      node.style.left = item.pt.x + '%';
+      node.style.top = item.pt.y + '%';
+      node.innerHTML = (item.lvl < unlockedLvl ? '<div class="orchard-stars">⭐⭐⭐</div>' : '') + '<span>' + item.lvl + '</span>';
       node.onclick = function() {
-        if (isUnlocked) askLevel(lvl);
+        if (isUnlocked) askLevel(item.lvl);
       };
       block.appendChild(node);
     });
 
     box.appendChild(block);
 
-    if (page > 1) {
+    if (b > 0) {
       const cloud = document.createElement('div');
       cloud.className = 'ep-cloud-divider';
       box.appendChild(cloud);
@@ -1340,38 +1368,6 @@ function buildSnakeMap() {
 }
 
 buildSnakeMap();
-window.pickedSpots = [];
-document.getElementById('map-container').addEventListener('click', function(e) {
-  const block = e.target.closest('.ep-map-block');
-  if (!block) return;
-  const rect = block.getBoundingClientRect();
-  const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
-  const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
-  
-  window.pickedSpots.push(x + ',' + y);
-  
-  const dot = document.createElement('div');
-  dot.className = 'picked-dot';
-  dot.style.cssText = 'position:absolute;left:'+x+'%;top:'+y+'%;width:24px;height:24px;background:red;color:#fff;border-radius:50%;transform:translate(-50%,-50%);font-size:11px;display:flex;align-items:center;justify-content:center;z-index:99;pointer-events:none;';
-  dot.textContent = window.pickedSpots.length;
-  block.appendChild(dot);
-
-  let wrap = document.getElementById('spot-wrap');
-  if (!wrap) {
-    wrap = document.createElement('div');
-    wrap.id = 'spot-wrap';
-    wrap.style.cssText = 'position:fixed;top:60px;left:10px;right:10px;z-index:9999;display:flex;gap:5px;';
-    wrap.innerHTML = '<textarea id="spot-result" style="flex:1;height:55px;font-size:12px;"></textarea><button id="spot-undo" style="background:red;color:#fff;border:none;padding:0 12px;font-weight:bold;border-radius:6px;">Undo</button>';
-    document.body.appendChild(wrap);
-    document.getElementById('spot-undo').onclick = function() {
-      window.pickedSpots.pop();
-      const dots = document.querySelectorAll('.picked-dot');
-      if (dots.length) dots[dots.length - 1].remove();
-      document.getElementById('spot-result').value = '"' + window.pickedSpots.join('|') + '"';
-    };
-  }
-  document.getElementById('spot-result').value = '"' + window.pickedSpots.join('|') + '"';
-});
 
 let adReady = false;
 const BANNER_ID = 'ca-app-pub-7190441753573832/9797906764';
