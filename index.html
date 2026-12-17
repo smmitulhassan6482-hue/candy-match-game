@@ -480,71 +480,111 @@
     filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
   }
 
+    /* উপরের কয়েন, লাইফ ও সেটিংস বার (ম্যাপের ওপর ভাসমান) */
+  #map-screen .top-bar {
+    position: fixed !important;
+    top: 10px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 100% !important;
+    max-width: 430px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0 12px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    z-index: 100 !important;
+    pointer-events: none !important;
+  }
+  #map-screen .top-pill {
+    pointer-events: auto !important;
+    background: linear-gradient(180deg, #9e6532, #6b3d17) !important;
+    border: 2.5px solid #ffd584 !important;
+    color: #ffffff !important;
+    font-weight: 900 !important;
+    padding: 5px 14px !important;
+    border-radius: 20px !important;
+    box-shadow: 0 4px 0 #3b1e06, 0 5px 10px rgba(0,0,0,0.45) !important;
+  }
+  #map-screen .gear-btn {
+    pointer-events: auto !important;
+    width: 42px !important;
+    height: 42px !important;
+    background: linear-gradient(180deg, #9e6532, #6b3d17) !important;
+    border: 2.5px solid #ffd584 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 0 #3b1e06, 0 5px 10px rgba(0,0,0,0.45) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
   /* দুই পাশের ভাসমান সাইড বাটন (Save, Piggy Bank, Rewards) */
   .side-hud-left, .side-hud-right {
-    position: fixed;
-    top: 74px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    z-index: 35;
-    pointer-events: none;
+    position: fixed !important;
+    top: 68px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    z-index: 100 !important;
+    pointer-events: none !important;
   }
-  .side-hud-left { left: 10px; }
-  .side-hud-right { right: 10px; }
+  .side-hud-left { left: 12px !important; }
+  .side-hud-right { right: 12px !important; }
 
   .float-badge-btn {
-    pointer-events: auto;
-    position: relative;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffe680, #d97706);
-    border: 3px solid #fff3b0;
-    box-shadow: 0 4px 0 #78350f, 0 6px 10px rgba(0,0,0,0.45);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    user-select: none;
-    transition: transform 0.12s;
+    pointer-events: auto !important;
+    position: relative !important;
+    width: 58px !important;
+    height: 58px !important;
+    border-radius: 50% !important;
+    background: radial-gradient(circle at 35% 30%, #ffe680, #d97706) !important;
+    border: 3px solid #fff3b0 !important;
+    box-shadow: 0 4px 0 #78350f, 0 6px 12px rgba(0,0,0,0.5) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    user-select: none !important;
   }
   .float-badge-btn:active {
-    transform: scale(0.92);
+    transform: scale(0.92) !important;
   }
   .float-badge-btn.blue-cloud {
-    background: radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8);
-    border-color: #dbeafe;
-    box-shadow: 0 4px 0 #1e3a8a, 0 6px 10px rgba(0,0,0,0.45);
+    background: radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8) !important;
+    border-color: #dbeafe !important;
+    box-shadow: 0 4px 0 #1e3a8a, 0 6px 12px rgba(0,0,0,0.5) !important;
   }
   .float-badge-icon {
-    font-size: 24px;
-    line-height: 1;
+    font-size: 26px !important;
+    line-height: 1 !important;
   }
   .float-badge-label {
-    position: absolute;
-    bottom: -7px;
-    background: #1e293b;
-    color: #ffffff;
-    font-size: 10px;
-    font-weight: 800;
-    padding: 2px 7px;
-    border-radius: 8px;
-    border: 1.5px solid #ffd584;
-    white-space: nowrap;
+    position: absolute !important;
+    bottom: -8px !important;
+    background: #1e293b !important;
+    color: #ffffff !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    padding: 2px 8px !important;
+    border-radius: 10px !important;
+    border: 1.5px solid #ffd584 !important;
+    white-space: nowrap !important;
   }
   .float-badge-tag {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    background: #dc2626;
-    color: #fff;
-    font-size: 10px;
-    font-weight: 900;
-    padding: 1px 5px;
-    border-radius: 8px;
-    border: 1.5px solid #fff;
+    position: absolute !important;
+    top: -4px !important;
+    right: -4px !important;
+    background: #dc2626 !important;
+    color: #fff !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+    padding: 2px 6px !important;
+    border-radius: 10px !important;
+    border: 1.5px solid #fff !important;
   }
 
 </style>
