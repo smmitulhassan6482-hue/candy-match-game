@@ -1095,6 +1095,100 @@
   .btn-ev-open-green:active, .btn-ev-open-grey:active {
     transform: scale(0.95);
   }
+  /* ইভেন্ট পপ-আপ (Daily Reward, Fruits Day, Daily Quest) এবং স্পিচ বাবল */
+  .ev-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .ev-wood-modal {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    background: linear-gradient(180deg, #deb078 0%, #b88146 100%);
+    border: 4px solid #78350f;
+    border-radius: 24px;
+    padding: 18px 16px 20px 16px;
+    box-shadow: 0 8px 0 #451a03, 0 15px 30px rgba(0,0,0,0.75);
+    text-align: center;
+  }
+  .ev-modal-header {
+    background: linear-gradient(180deg, #a36731, #75451c);
+    border: 3px solid #ffd584;
+    border-radius: 16px;
+    padding: 6px 16px;
+    margin: -34px auto 12px auto;
+    display: inline-block;
+    color: #ffffff !important;
+    font-size: 24px !important;
+    text-shadow: 0 2px 2px #3b1e06;
+    box-shadow: 0 4px 0 #3b1e06;
+  }
+  .ev-close-x {
+    position: absolute;
+    top: -12px;
+    right: -10px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fca5a5, #dc2626);
+    border: 3px solid #ffffff;
+    color: #fff !important;
+    font-size: 20px !important;
+    line-height: 30px;
+    box-shadow: 0 4px 0 #7f1d1d;
+    cursor: pointer;
+  }
+  .ev-days-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .ev-day-box {
+    background: linear-gradient(180deg, #fffbeb, #f3e5ab);
+    border: 2.5px solid #c28549;
+    border-radius: 14px;
+    padding: 8px 4px;
+    box-shadow: inset 0 2px 3px rgba(0,0,0,0.12);
+  }
+  .ev-day-box.claimed {
+    opacity: 0.65;
+    border-color: #16a34a;
+  }
+  .ev-today-box {
+    background: linear-gradient(180deg, #fffbeb, #fde68a);
+    border: 3px solid #f59e0b;
+    border-radius: 16px;
+    padding: 10px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ev-speech-bubble {
+    position: absolute;
+    bottom: 52px;
+    right: 10px;
+    background: #fffbeb;
+    border: 3px solid #b45309;
+    border-radius: 16px;
+    padding: 10px 14px;
+    color: #5c2d00 !important;
+    font-size: 14px !important;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+    z-index: 20;
+    animation: popIn 0.2s ease-out;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
 
 </style>
 </head>
@@ -1233,6 +1327,10 @@
           <button class="btn-ev-open-grey" id="daily-quest-btn" onclick="openSpecialEvent('Daily Quest', 25)">Open</button>
         </div>
       </div>
+    </div>
+    <!-- ইভেন্ট পপ-আপ উইন্ডো (Daily Reward / Fruits Day / Daily Quest) -->
+    <div id="ev-modal-overlay" class="ev-modal-overlay" onclick="if(event.target===this) closeEventModal()">
+      <div class="ev-wood-modal" id="ev-modal-content"></div>
     </div>
 
         <!-- নিচের 3D কাঠের মেনু বার (Shop, Home, Events) -->
@@ -2324,47 +2422,168 @@ function switchBottomTab(tabName) {
   }
 }
 
+function closeEventModal() {
+  const m = document.getElementById('ev-modal-overlay');
+  if (m) m.style.display = 'none';
+}
+
+function showLockBubble(cardEl, reqLvl) {
+  document.querySelectorAll('.ev-speech-bubble').forEach(b => b.remove());
+  const bubble = document.createElement('div');
+  bubble.className = 'ev-speech-bubble';
+  bubble.innerHTML = 'Unlock at level<br><span style="font-size:17px;color:#b45309;">' + reqLvl + ' and higher</span>';
+  cardEl.appendChild(bubble);
+  setTimeout(() => { if (bubble) bubble.remove(); }, 2500);
+}
+
 function updateEventsStatus() {
-  // লেভেল ১৫ পার হলে Fruits Day এবং লেভেল ২৫ পার হলে Daily Quest সবুজ হয়ে আনলক হবে
   if (typeof unlockedLvl !== 'undefined') {
-    if (unlockedLvl >= 15) {
-      document.getElementById('fruits-day-status').textContent = 'Event Unlocked! Ready to play';
+    if (unlockedLvl >= 30) {
+      const st1 = document.getElementById('fruits-day-status');
       const btn1 = document.getElementById('fruits-day-btn');
-      btn1.className = 'btn-ev-open-green';
+      if (st1) st1.textContent = 'Event Unlocked! Collect fruits';
+      if (btn1) btn1.className = 'btn-ev-open-green';
     }
-    if (unlockedLvl >= 25) {
-      document.getElementById('daily-quest-status').textContent = 'Quest Active! Complete & win';
+    if (unlockedLvl >= 50) {
+      const st2 = document.getElementById('daily-quest-status');
       const btn2 = document.getElementById('daily-quest-btn');
-      btn2.className = 'btn-ev-open-green';
+      if (st2) st2.textContent = 'Quest Unlocked! Claim boosters';
+      if (btn2) btn2.className = 'btn-ev-open-green';
     }
   }
 }
 
+// ১. Daily Reward পপ-আপ খোলা (প্রতিদিন ১টি বক্স ও ১টি বুস্টার)
 function claimDailyEventReward() {
+  const dayCount = parseInt(localStorage.getItem('candy_daily_day') || '1', 10);
   const todayStr = new Date().toDateString();
-  const lastClaim = localStorage.getItem('candy_daily_claim');
-  if (lastClaim === todayStr) {
-    alert('⏳ আজকের ডেইলি রিওয়ার্ড ইতিমধ্যেই নেওয়া হয়েছে! আগামীকাল আবার আসুন।');
+  const claimedToday = localStorage.getItem('candy_daily_claim') === todayStr;
+
+  const dayBoosters = [
+    { day: 1, icon: '✂️', name: 'Scissors' },
+    { day: 2, icon: '🚀', name: 'Rocket' },
+    { day: 3, icon: '💣', name: 'Bomb' },
+    { day: 4, icon: '🍟', name: 'Chips' },
+    { day: 5, icon: '🔄', name: 'Repeat' },
+    { day: 6, icon: '🌈', name: '5-Color' }
+  ];
+
+  let gridHtml = '';
+  dayBoosters.forEach(d => {
+    const isDone = d.day < dayCount || (d.day === dayCount && claimedToday);
+    gridHtml += '<div class="ev-day-box' + (isDone ? ' claimed' : '') + '">' +
+      '<div style="font-size:13px;color:#78350f;">Day ' + d.day + '</div>' +
+      '<div style="font-size:32px;margin:4px 0;">' + (isDone ? '✅' : '🎁') + '</div>' +
+      '<div style="font-size:11px;color:#92400e;">' + d.icon + ' ' + d.name + '</div>' +
+    '</div>';
+  });
+
+  const todayReward = dayBoosters[(dayCount - 1) % 6];
+  const modal = document.getElementById('ev-modal-content');
+  modal.innerHTML =
+    '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+    '<div class="ev-modal-header">Daily Reward</div>' +
+    '<div style="color:#451a03;font-size:14px;">Play everyday to earn 1 Booster daily!</div>' +
+    '<div class="ev-days-grid">' + gridHtml + '</div>' +
+    '<div class="ev-today-box">' +
+      '<div style="text-align:left;"><div style="font-size:16px;color:#78350f;">Today (Day ' + dayCount + ')</div><div style="font-size:13px;color:#b45309;">Reward: ' + todayReward.icon + ' 1x ' + todayReward.name + '</div></div>' +
+      '<div style="font-size:40px;">🎁</div>' +
+    '</div>' +
+    (claimedToday
+      ? '<button class="btn-ev-open-grey" style="width:100%;padding:10px;font-size:18px;" onclick="alert(\'⏳ আগামীকাল পরের বক্সটি খুলবে!\')">21:43:52 (Claimed)</button>'
+      : '<button class="btn-ev-open-green" style="width:100%;padding:10px;font-size:20px;" onclick="collectDailyBox(\'' + todayReward.name + '\')">🎁 Open Box</button>'
+    );
+
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
+}
+
+function collectDailyBox(boosterName) {
+  const todayStr = new Date().toDateString();
+  let dayCount = parseInt(localStorage.getItem('candy_daily_day') || '1', 10);
+  localStorage.setItem('candy_daily_claim', todayStr);
+  localStorage.setItem('candy_daily_day', dayCount >= 7 ? 1 : dayCount + 1);
+  alert('🎉 অভিনন্দন! আপনি আজকের গিফট বক্স থেকে 1x ' + boosterName + ' বুস্টার পেয়েছেন!');
+  claimDailyEventReward();
+}
+
+// ২. Fruits Day (Level 30) এবং Daily Quest (Level 50) খোলা
+function openSpecialEvent(name, reqLvl) {
+  const btns = document.querySelectorAll('.ev-card');
+  const targetCard = reqLvl === 30 ? btns[1] : btns[2];
+
+  if (typeof unlockedLvl !== 'undefined' && unlockedLvl < reqLvl) {
+    if (targetCard) showLockBubble(targetCard, reqLvl);
     return;
   }
-  localStorage.setItem('candy_daily_claim', todayStr);
-  if (typeof gold !== 'undefined') {
-    gold += 50;
-    localStorage.setItem('candy_gold', gold);
-    document.querySelectorAll('.g-val').forEach(el => el.textContent = gold);
+
+  const modal = document.getElementById('ev-modal-content');
+  if (reqLvl === 30) {
+    // Fruits Day পপ-আপ (৩টি ফল, Collect বাটন এবং পাশে Free Ads বাটন)
+    const fruitCount = parseInt(localStorage.getItem('candy_fruits_collected') || '0', 10);
+    modal.innerHTML =
+      '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+      '<div class="ev-modal-header">Fruits Day</div>' +
+      '<div style="color:#451a03;font-size:14px;margin-bottom:8px;">Collect 100 fruits to win 100 Coins!</div>' +
+      '<div style="background:#fffbeb;border:2.5px solid #d97706;border-radius:16px;padding:14px;margin-bottom:12px;">' +
+        '<div style="display:flex;justify-content:space-around;font-size:44px;margin-bottom:8px;">' +
+          '<span>🍓</span><span>🍊</span><span>🍇</span>' +
+        '</div>' +
+        '<div style="font-size:18px;color:#b45309;">Collected: <span id="fruit-prog-txt">' + fruitCount + '</span> / 100 🧺</div>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:8px;">' +
+        '<button class="btn-ev-open-green" style="flex:1;padding:11px;font-size:19px;" onclick="collectThreeFruits()">🍓 Collect (+3)</button>' +
+        '<button class="btn-free-blue" style="width:auto;padding:11px 14px;font-size:13px;" onclick="freeFruitCoinAd()">🎬 Free</button>' +
+      '</div>';
+  } else {
+    // Daily Quest পপ-আপ (Level 50 - বুস্টার কালেক্ট)
+    modal.innerHTML =
+      '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+      '<div class="ev-modal-header">Daily Quest</div>' +
+      '<div style="color:#451a03;font-size:14px;margin-bottom:10px;">Claim your unlocked Quest Boosters!</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;">' +
+        '<div class="ev-day-box"><div style="font-size:30px;">✂️</div><div>Scissors x1</div></div>' +
+        '<div class="ev-day-box"><div style="font-size:30px;">🚀</div><div>Rocket x1</div></div>' +
+        '<div class="ev-day-box"><div style="font-size:30px;">💣</div><div>Bomb x1</div></div>' +
+        '<div class="ev-day-box"><div style="font-size:30px;">🌈</div><div>5-Color x1</div></div>' +
+      '</div>' +
+      '<button class="btn-ev-open-green" style="width:100%;padding:11px;font-size:19px;" onclick="claimQuestBoosters()">🎁 Collect Boosters</button>';
   }
-  alert('🎁 অভিনন্দন! আপনি আজকের Daily Reward হিসেবে +50 Coins পেয়েছেন!');
+
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
 }
 
-function openSpecialEvent(name, reqLvl) {
-  if (typeof unlockedLvl !== 'undefined' && unlockedLvl < reqLvl) {
-    alert('🔒 ' + name + ' আনলক করতে কমপক্ষে Level ' + reqLvl + ' পর্যন্ত খেলুন!');
-  } else {
-    alert('🎉 ' + name + ' ইভেন্ট শুরু হয়েছে! লেভেল জিতে বিশেষ রিওয়ার্ড সংগ্রহ করুন।');
-    switchBottomTab('home');
-    if (typeof askLevel === 'function') askLevel(unlockedLvl);
+function collectThreeFruits() {
+  let fruitCount = parseInt(localStorage.getItem('candy_fruits_collected') || '0', 10) + 3;
+  if (fruitCount >= 100) {
+    fruitCount = 0;
+    if (typeof gold !== 'undefined') {
+      gold += 100;
+      localStorage.setItem('candy_gold', gold);
+      document.querySelectorAll('.g-val').forEach(el => el.textContent = gold);
+    }
+    alert('🎉 ১০০টি ফল সংগ্রহ পূর্ণ হয়েছে! আপনি ১০০ কয়েন জিতেছেন!');
   }
+  localStorage.setItem('candy_fruits_collected', fruitCount);
+  const el = document.getElementById('fruit-prog-txt');
+  if (el) el.textContent = fruitCount;
 }
+
+function freeFruitCoinAd() {
+  if (typeof watchAd === 'function') watchAd(25);
+  alert('🎬 অ্যাড দেখে আপনি +25 Coins পেয়েছেন!');
+}
+
+function claimQuestBoosters() {
+  const todayStr = new Date().toDateString();
+  if (localStorage.getItem('candy_quest_claim') === todayStr) {
+    alert('⏳ আজকের Quest বুস্টার ইতিমধ্যেই নেওয়া হয়েছে!');
+    return;
+  }
+  localStorage.setItem('candy_quest_claim', todayStr);
+  alert('🎉 অভিনন্দন! আপনি সবগুলো Quest বুস্টার (✂️, 🚀, 💣, 🌈) সংগ্রহ করেছেন!');
+  closeEventModal();
+}
+
 // অ্যাড কাউন্ট মেমোরিতে সেভ রাখা ও রিওয়ার্ড আনলক করার লজিক
 let shopAdCounts = JSON.parse(localStorage.getItem('candy_shop_ads') || '{}');
 
