@@ -1285,27 +1285,25 @@ function buildSnakeMap() {
     10: 'Map 10.jpg'
   };
 
-  // প্রথম বাঁকে ১টি + মাঝের ৬টি বাঁকে ৩টি করে (১৮টি) + শেষ বাঁকে ১টি = মোট ২০টি বাটন (left %, top %)
-  const longRoadSpots = [
-    // ১ম বাঁক (নিচে ১টি),
-    // ২য় বাঁক (ডানদিকে ৩টি), [65, 86], [58, 82],
-    // ৩য় বাঁক (বামদিকে ৩টি), [32, 73], [38, 69],
-    // ৪র্থ বাঁক (ডানদিকে ৩টি), [65, 60], [58, 56],
-    // ৫ম বাঁক (বামদিকে ৩টি), [32, 47], [38, 43],
-    // ৬ষ্ঠ বাঁক (ডানদিকে ৩টি), [65, 34], [58, 30],
-    // ৭ম বাঁক (বামদিকে ৩টি), [32, 21], [38, 17],
-    // ৮ম বাঁক (উপরে ১টি)
-    [48, 11]
+  // ৮টি বাঁকের রাস্তার ঠিক মাঝখান দিয়ে ২০টি বাটন (নিচে ১টি + মাঝে ৬ বাঁকে ৩টি করে + উপরে ১টি)
+  const mainTrack = [,                               // ১ম বাঁক (নিচে ১টি), [67, 86], [56, 82],           // ২য় বাঁক (ডানে ৩টি), [25, 73], [36, 69],           // ৩য় বাঁক (বামে ৩টি), [69, 60], [58, 56],           // ৪র্থ বাঁক (ডানে ৩টি), [26, 47], [37, 43],           // ৫ম বাঁক (বামে ৩টি), [71, 34], [60, 30],           // ৬ষ্ঠ বাঁক (ডানে ৩টি), [26, 21], [38, 17],           // ৭ম বাঁক (বামে ৩টি)
+    [48, 11]                                // ৮ম বাঁক (উপরে ১টি)
   ];
 
-  // নিচ থেকে উপরে (Level 1 -> 200) সরাসরি সাজানো (কোনো Episode সাইনবোর্ড ছাড়া)
+  // নিচ থেকে উপরে (Level 1 -> 200) সাজানো
   for (let ep = 10; ep >= 1; ep--) {
     const startLvl = (ep - 1) * 20 + 1;
     const block = document.createElement('div');
     block.className = 'ep-map-block';
     block.style.backgroundImage = 'url("' + mapFiles[ep] + '")';
 
-    longRoadSpots.forEach((pt, i) => {
+    // যদি কোনো ছবিতে পাশে সাদা বর্ডার থাকে (যেমন Map 7), তা ঢেকে ফুল স্ক্রিন করার জন্য
+    if (ep === 7) {
+      block.style.backgroundSize = '136% 100%';
+      block.style.backgroundPosition = 'center';
+    }
+
+    mainTrack.forEach((pt, i) => {
       const lvl = startLvl + i;
       const isUnlocked = lvl <= unlockedLvl;
       const node = document.createElement('div');
@@ -1321,7 +1319,6 @@ function buildSnakeMap() {
 
     box.appendChild(block);
 
-    // দুটি ছবির মাঝখানে সাদা মেঘ বসানো
     if (ep > 1) {
       const cloud = document.createElement('div');
       cloud.className = 'ep-cloud-divider';
