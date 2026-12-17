@@ -634,6 +634,28 @@
     height: calc(100vh - 88px) !important;
     padding-bottom: 92px !important;
   }
+  .img-3d-btn {
+    pointer-events: auto;
+    position: relative;
+    width: 68px;
+    height: 68px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.12s;
+  }
+  .img-3d-btn:active {
+    transform: scale(0.92);
+  }
+  .img-3d-btn img {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    filter: drop-shadow(0 5px 6px rgba(0,0,0,0.55));
+  }
 
 </style>
 </head>
@@ -658,49 +680,53 @@
   <div id="map-screen" class="screen active">
     
     <div id="map-container"></div>
-            <!-- উপরের 3D কয়েন, হার্ট ও সেটিংস বার -->
+           <!-- উপরের 3D কয়েন, হার্ট ও সেটিংস বার -->
     <div class="glossy-top-bar">
       <div style="display:flex; gap:8px;">
         <div class="glossy-pill" onclick="watchAd(50)">
-          <svg width="34" height="34" viewBox="0 0 40 40"><defs><radialGradient id="c3d" cx="30%" cy="25%" r="75%"><stop offset="0%" stop-color="#fffbeb"/><stop offset="35%" stop-color="#facc15"/><stop offset="75%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/></radialGradient><linearGradient id="cRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs><ellipse cx="20" cy="22" rx="16" ry="15" fill="#78350f"/><circle cx="20" cy="19" r="16" fill="url(#c3d)" stroke="url(#cRim)" stroke-width="2.5"/><circle cx="20" cy="19" r="11" fill="none" stroke="#b45309" stroke-width="1.8"/><ellipse cx="14" cy="12" rx="5" ry="2.5" transform="rotate(-30 14 12)" fill="#ffffff" opacity="0.7"/><text x="20" y="24" text-anchor="middle" font-size="16" font-weight="900" fill="#78350f">C</text></svg>
+          <img src="Coin bar.PNG" alt="Coin" style="width:32px; height:32px; object-fit:contain;">
           <span class="g-val">87</span>
           <span class="plus-green-btn">+</span>
         </div>
         <div class="glossy-pill">
-          <svg width="34" height="34" viewBox="0 0 40 40"><defs><radialGradient id="h3d" cx="32%" cy="25%" r="75%"><stop offset="0%" stop-color="#fecaca"/><stop offset="35%" stop-color="#ef4444"/><stop offset="80%" stop-color="#991b1b"/><stop offset="100%" stop-color="#450a0a"/></radialGradient></defs><path d="M20 35 C20 35 4 24 4 13 C4 7.5 8.5 4 13 4 C16.5 4 18.8 6.2 20 8.5 C21.2 6.2 23.5 4 27 4 C31.5 4 36 7.5 36 13 C36 24 20 35 20 35 Z" fill="url(#h3d)" stroke="#fca5a5" stroke-width="1.5"/><ellipse cx="12" cy="11" rx="3.5" ry="2" transform="rotate(-35 12 11)" fill="#ffffff" opacity="0.75"/><text x="20" y="21" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">5</text></svg>
+          <svg width="32" height="32" viewBox="0 0 40 40"><path d="M20 35 C20 35 4 24 4 13 C4 7.5 8.5 4 13 4 C16.5 4 18.8 6.2 20 8.5 C21.2 6.2 23.5 4 27 4 C31.5 4 36 7.5 36 13 C36 24 20 35 20 35 Z" fill="#ef4444" stroke="#fca5a5" stroke-width="1.5"/><text x="20" y="21" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">5</text></svg>
           <span style="color:#fde047; font-size:14px;">Full</span>
         </div>
       </div>
       <div class="glossy-gear-btn" onclick="openPop('settings')">
-        <svg width="28" height="28" viewBox="0 0 24 24"><defs><linearGradient id="gGear" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#fde68a"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><path fill="url(#gGear)" stroke="#451a03" stroke-width="1.2" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="#fde68a" stroke="#451a03" stroke-width="1.2"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
       </div>
     </div>
 
-    <!-- বাম পাশের 3D বাটন (Save ও 3D Gift Basket) -->
+    <!-- বাম পাশের 3D বাটন (Save, Gift, Follow) -->
     <div class="side-hud-left">
-      <div class="float-badge-btn blue-cloud" onclick="alert('✅ আপনার গেম প্রোগ্রেস (Level ' + unlockedLvl + ') অটোমেটিক সেভ করা আছে!')">
-        <svg width="48" height="48" viewBox="0 0 48 48"><defs><linearGradient id="cld3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#7dd3fc"/></linearGradient></defs><path d="M12 35h24a8.5 8.5 0 0 0 1.2-16.9A11 11 0 0 0 15 15.5 9 9 0 0 0 12 35z" fill="#0369a1" transform="translate(0,2.5)"/><path d="M12 35h24a8.5 8.5 0 0 0 1.2-16.9A11 11 0 0 0 15 15.5 9 9 0 0 0 12 35z" fill="url(#cld3d)" stroke="#ffffff" stroke-width="1.5"/><path d="M24 17v11m0 0l-4.5-4.5M24 28l4.5-4.5" stroke="#1d4ed8" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="img-3d-btn" onclick="alert('✅ আপনার গেম প্রোগ্রেস (Level ' + unlockedLvl + ') অটোমেটিক সেভ করা আছে!')">
+        <img src="Save 2.png" alt="Save">
         <span class="float-badge-label">Save</span>
       </div>
-      <div class="float-badge-btn" onclick="watchAd(50)">
-        <svg width="48" height="48" viewBox="0 0 48 48"><defs><radialGradient id="b1" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fda4af"/><stop offset="60%" stop-color="#e11d48"/><stop offset="100%" stop-color="#881337"/></radialGradient><radialGradient id="b2" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#93c5fd"/><stop offset="60%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></radialGradient><linearGradient id="bsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d97706"/><stop offset="50%" stop-color="#92400e"/><stop offset="100%" stop-color="#451a03"/></linearGradient></defs><circle cx="17" cy="16" r="8" fill="url(#b1)"/><circle cx="31" cy="16" r="8" fill="url(#b2)"/><circle cx="24" cy="12" r="8" fill="url(#c3d)"/><path d="M7 21h34l-4 17H11L7 21z" fill="url(#bsk)" stroke="#fde68a" stroke-width="1.8"/><rect x="6" y="19" width="36" height="4" rx="2" fill="#f59e0b" stroke="#78350f" stroke-width="1.2"/><path d="M10 28h28M11 33h26" stroke="#451a03" stroke-width="2"/></svg>
+      <div class="img-3d-btn" onclick="watchAd(50)">
+        <img src="Gift.png" alt="Gift">
         <span class="float-badge-label">Gift</span>
+      </div>
+      <div class="img-3d-btn" onclick="openFollowModal()">
+        <img src="Follow .png" alt="Follow">
+        <span class="float-badge-label" style="background:#1d4ed8; border-color:#93c5fd;">Follow</span>
       </div>
     </div>
 
-    <!-- ডান পাশের 3D বাটন (5X Candy, 3D Gold Stack, 3D Golden Piggy Bank) -->
+    <!-- ডান পাশের 3D বাটন (Beginner, Gold, Piggy Coin) -->
     <div class="side-hud-right">
-      <div class="float-badge-btn" onclick="askLevel(unlockedLvl)">
+      <div class="img-3d-btn" onclick="askLevel(unlockedLvl)">
         <span class="float-badge-tag">5X</span>
-        <svg width="48" height="48" viewBox="0 0 48 48"><defs><radialGradient id="cnd3d" cx="30%" cy="25%" r="75%"><stop offset="0%" stop-color="#fbcfe8"/><stop offset="45%" stop-color="#ec4899"/><stop offset="100%" stop-color="#831843"/></radialGradient></defs><polygon points="8,14 17,19 12,26" fill="#facc15" stroke="#92400e" stroke-width="1.2"/><polygon points="40,34 31,29 36,22" fill="#38bdf8" stroke="#1e3a8a" stroke-width="1.2"/><rect x="13" y="13" width="22" height="22" rx="8" transform="rotate(22 24 24)" fill="url(#cnd3d)" stroke="#fdf2f8" stroke-width="2"/><ellipse cx="20" cy="18" rx="5" ry="2.5" transform="rotate(-25 20 18)" fill="#fff" opacity="0.75"/></svg>
+        <img src="Beginner .png" alt="Beginner">
         <span class="float-badge-label">Beginner</span>
       </div>
-      <div class="float-badge-btn" onclick="watchAd(50)">
-        <svg width="50" height="50" viewBox="0 0 48 48"><g stroke="#78350f" stroke-width="1.3"><ellipse cx="16" cy="34" rx="10" ry="5" fill="#b45309"/><ellipse cx="16" cy="31" rx="10" ry="5" fill="url(#c3d)"/><ellipse cx="16" cy="27" rx="10" ry="5" fill="url(#c3d)"/><ellipse cx="32" cy="32" rx="10" ry="5" fill="#b45309"/><ellipse cx="32" cy="29" rx="10" ry="5" fill="url(#c3d)"/><ellipse cx="32" cy="25" rx="10" ry="5" fill="url(#c3d)"/><ellipse cx="24" cy="22" rx="10" ry="5" fill="#b45309"/><ellipse cx="24" cy="19" rx="10" ry="5" fill="url(#c3d)"/><ellipse cx="24" cy="15" rx="10" ry="5" fill="#fef08a"/></g></svg>
+      <div class="img-3d-btn" onclick="watchAd(50)">
+        <img src="Coin.png" alt="Coin" style="animation: goldShimmer 2.2s infinite ease-in-out;">
         <span class="float-badge-label">+50 Gold</span>
       </div>
-      <div class="float-badge-btn" onclick="alert('🐷 গোল্ডেন পিগি ব্যাংকে কয়েন জমছে! লেভেল জিতলে আরও কয়েন জমা হবে।')">
-        <svg width="52" height="52" viewBox="0 0 48 48"><defs><radialGradient id="pig3d" cx="35%" cy="28%" r="72%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="40%" stop-color="#facc15"/><stop offset="80%" stop-color="#ca8a04"/><stop offset="100%" stop-color="#713f12"/></radialGradient></defs><rect x="14" y="34" width="5" height="6" rx="2" fill="#854d0e"/><rect x="28" y="34" width="5" height="6" rx="2" fill="#854d0e"/><ellipse cx="23" cy="25" rx="15" ry="12.5" fill="url(#pig3d)" stroke="#fef08a" stroke-width="1.5"/><ellipse cx="37" cy="25" rx="4.5" ry="5.5" fill="#eab308" stroke="#854d0e" stroke-width="1.3"/><circle cx="36" cy="24" r="1" fill="#422006"/><circle cx="38.5" cy="24" r="1" fill="#422006"/><path d="M14 14l4-6 4 4" fill="#facc15" stroke="#854d0e" stroke-width="1.3"/><rect x="19" y="14" width="8" height="2.8" rx="1.4" fill="#422006"/><circle cx="30" cy="20" r="2" fill="#271202"/><circle cx="30.6" cy="19.4" r="0.7" fill="#fff"/><ellipse cx="19" cy="19" rx="5" ry="2.5" transform="rotate(-20 19 19)" fill="#ffffff" opacity="0.65"/></svg>
+      <div class="img-3d-btn" onclick="alert('🐷 গোল্ডেন পিগি ব্যাংকে কয়েন জমছে! লেভেল জিতলে আরও কয়েন জমা হবে।')">
+        <img src="Piggy coin.png" alt="Piggy Bank" style="animation: goldShimmer 2.5s infinite ease-in-out;">
         <span class="float-badge-label">418</span>
       </div>
     </div>
@@ -1739,6 +1765,27 @@ document.addEventListener('pointerdown', syncBgmState);
 document.addEventListener('visibilitychange', syncBgmState);
 window.addEventListener('blur', () => { if (bgm && !bgm.paused) bgm.pause(); });
 window.addEventListener('focus', syncBgmState);
+
+function openFollowModal() {
+  const tgLink = 'https://t.me'; // এখানে আপনার টেলিগ্রাম লিংক দিন
+  const fbLink = 'https://facebook.com'; // এখানে আপনার ফেসবুক লিংক দিন
+
+  let pop = document.getElementById('follow-pop');
+  if (!pop) {
+    pop = document.createElement('div');
+    pop.id = 'follow-pop';
+    pop.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:9999;display:flex;align-items:center;justify-content:center;';
+    pop.innerHTML = '<div style="background:linear-gradient(180deg,#fffbeb,#fde68a);border:4px solid #b45309;border-radius:20px;padding:22px;width:85%;max-width:320px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.5);">' +
+      '<h3 style="margin:0 0 14px;color:#78350f;font-size:20px;">আমাদের সাথে যুক্ত থাকুন!</h3>' +
+      '<a href="' + tgLink + '" target="_blank" style="display:block;background:#0284c7;color:#fff;text-decoration:none;font-weight:900;padding:12px;border-radius:12px;margin-bottom:10px;box-shadow:0 4px 0 #0369a1;">✈️ Telegram Channel</a>' +
+      '<a href="' + fbLink + '" target="_blank" style="display:block;background:#1d4ed8;color:#fff;text-decoration:none;font-weight:900;padding:12px;border-radius:12px;margin-bottom:14px;box-shadow:0 4px 0 #1e3a8a;">📘 Facebook Page</a>' +
+      '<button onclick="document.getElementById(\'follow-pop\').style.display=\'none\'" style="background:#dc2626;color:#fff;border:none;padding:8px 22px;border-radius:10px;font-weight:800;cursor:pointer;">Close</button>' +
+    '</div>';
+    document.body.appendChild(pop);
+  }
+  pop.style.display = 'flex';
+}
+
 </script>
 </body>
 </html>
