@@ -1305,7 +1305,7 @@ function buildSnakeMap() {
   let epIdx = 1;
 
   while (currentLvl <= 2000) {
-    const validImgs =;
+    const validImgs = "1,2,3,4,5,6,8,9,10".split(",").map(Number);
     const imgNum = validImgs[(epIdx - 1) % validImgs.length];
     const pts = rawTracks[imgNum].split("|").map(s => {
       const p = s.split(",");
