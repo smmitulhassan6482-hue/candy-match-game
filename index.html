@@ -273,7 +273,7 @@
      .ep-map-block {
     position: relative;
     width: 100%;
-    aspect-ratio: 9 / 16;
+    aspect-ratio: 1 / 3.45;
     background-size: 100% 100%;
     background-repeat: no-repeat;
     overflow: hidden;
@@ -1285,10 +1285,8 @@ function buildSnakeMap() {
     10: 'Map 10.jpg'
   };
 
-  // ৮টি বাঁকের রাস্তার ঠিক মাঝখান দিয়ে ২০টি বাটন (নিচে ১টি + মাঝে ৬ বাঁকে ৩টি করে + উপরে ১টি)
-  const mainTrack = [,                               // ১ম বাঁক (নিচে ১টি), [67, 86], [56, 82],           // ২য় বাঁক (ডানে ৩টি), [25, 73], [36, 69],           // ৩য় বাঁক (বামে ৩টি), [69, 60], [58, 56],           // ৪র্থ বাঁক (ডানে ৩টি), [26, 47], [37, 43],           // ৫ম বাঁক (বামে ৩টি), [71, 34], [60, 30],           // ৬ষ্ঠ বাঁক (ডানে ৩টি), [26, 21], [38, 17],           // ৭ম বাঁক (বামে ৩টি)
-    [48, 11]                                // ৮ম বাঁক (উপরে ১টি)
-  ];
+  // ২০টি বাটনের প্রতিটির জন্য আলাদা x (left %) ও y (top %) পজিশন (১ + ৩×৬ + ১ = ২০টি)
+    const mainTrack = "48,95|60,90|67,86|56,82|35,77|25,73|36,69|58,64|69,60|58,56|36,51|26,47|37,43|60,38|71,34|60,30|37,25|26,21|38,17|48,11".split("|").map(s => { const p = s.split(","); return { x: +p[0], y: +p[1] }; });
 
   // নিচ থেকে উপরে (Level 1 -> 200) সাজানো
   for (let ep = 10; ep >= 1; ep--) {
@@ -1297,7 +1295,6 @@ function buildSnakeMap() {
     block.className = 'ep-map-block';
     block.style.backgroundImage = 'url("' + mapFiles[ep] + '")';
 
-    // যদি কোনো ছবিতে পাশে সাদা বর্ডার থাকে (যেমন Map 7), তা ঢেকে ফুল স্ক্রিন করার জন্য
     if (ep === 7) {
       block.style.backgroundSize = '136% 100%';
       block.style.backgroundPosition = 'center';
@@ -1308,8 +1305,8 @@ function buildSnakeMap() {
       const isUnlocked = lvl <= unlockedLvl;
       const node = document.createElement('div');
       node.className = 'orchard-node ' + (isUnlocked ? 'unlocked' : 'locked');
-      node.style.left = pt[0] + '%';
-      node.style.top = pt[1] + '%';
+      node.style.left = pt.x + '%';
+      node.style.top = pt.y + '%';
       node.innerHTML = (lvl < unlockedLvl ? '<div class="orchard-stars">⭐⭐⭐</div>' : '') + '<span>' + lvl + '</span>';
       node.onclick = function() {
         if (isUnlocked) askLevel(lvl);
