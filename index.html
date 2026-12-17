@@ -727,6 +727,174 @@
     background: linear-gradient(180deg, #10b981, #047857) !important;
     border: 1.5px solid #a7f3d0 !important;
   }
+  /* কাঠের থিমের পূর্ণাঙ্গ Shop স্ক্রিন */
+  #shop-screen {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    height: calc(100vh - 88px);
+    background: linear-gradient(180deg, #7c471e 0%, #593011 100%);
+    z-index: 45;
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 68px 12px 30px 12px;
+    box-sizing: border-box;
+  }
+  .shop-header-title {
+    text-align: center;
+    color: #ffffff;
+    font-size: 32px;
+    font-weight: 900;
+    text-shadow: 0 3px 0 #3b1e06, 0 5px 10px rgba(0,0,0,0.6);
+    margin: 4px 0 2px 0;
+  }
+  .shop-sub-banner {
+    text-align: center;
+    color: #fde68a;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .shop-card {
+    position: relative;
+    background: linear-gradient(180deg, #fffbeb 0%, #f3e5ab 100%);
+    border: 3.5px solid #c28549;
+    border-radius: 18px;
+    padding: 12px;
+    margin-bottom: 14px;
+    box-shadow: 0 5px 0 #3b1e06, 0 8px 14px rgba(0,0,0,0.45);
+  }
+  .shop-card.pink-card {
+    background: linear-gradient(180deg, #fce7f3 0%, #fbcfe8 100%);
+    border-color: #f472b6;
+  }
+  .shop-ribbon-left {
+    position: absolute;
+    top: -6px;
+    left: -6px;
+    background: linear-gradient(180deg, #ef4444, #991b1b);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 10px 0 12px 0;
+    border: 1.5px solid #fef08a;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  }
+  .shop-badge-right {
+    position: absolute;
+    top: -8px;
+    right: -6px;
+    background: radial-gradient(circle, #ef4444, #991b1b);
+    color: #fef08a;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 5px 9px;
+    border-radius: 50%;
+    border: 2px solid #fef08a;
+    text-align: center;
+    line-height: 1.1;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.5);
+  }
+  .shop-card-title {
+    text-align: center;
+    color: #5c2d00;
+    font-size: 18px;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+  .shop-card-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .shop-items-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 10px;
+    background: rgba(255,255,255,0.65);
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1.5px solid #d97706;
+    font-size: 13px;
+    font-weight: 900;
+    color: #451a03;
+  }
+  .shop-coin-row {
+    grid-column: span 2;
+    font-size: 18px;
+    color: #b45309;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border-bottom: 1px dashed #d97706;
+    padding-bottom: 4px;
+    margin-bottom: 2px;
+  }
+  .shop-btn-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    min-width: 118px;
+  }
+  .btn-buy-green {
+    width: 100%;
+    background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    border: 2px solid #dcfce7;
+    border-radius: 20px;
+    padding: 7px 10px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    text-shadow: 0 1.5px 1px #14532d;
+    box-shadow: 0 4px 0 #14532d;
+    cursor: pointer;
+  }
+  .btn-free-blue {
+    width: 100%;
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    border: 2px solid #e0f2fe;
+    border-radius: 20px;
+    padding: 6px 10px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    text-shadow: 0 1.5px 1px #0c4a6e;
+    box-shadow: 0 4px 0 #0c4a6e;
+    cursor: pointer;
+  }
+  .btn-buy-green:active, .btn-free-blue:active {
+    transform: scale(0.95);
+  }
+  .coin-strip-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #fffbeb 0%, #f3e5ab 100%);
+    border: 3px solid #c28549;
+    border-radius: 16px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 0 #3b1e06;
+  }
+  .coin-strip-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 900;
+    color: #5c2d00;
+  }
+  .coin-strip-btns {
+    display: flex;
+    gap: 6px;
+  }
 
 </style>
 </head>
@@ -801,14 +969,20 @@
         <span class="float-badge-label">418</span>
       </div>
     </div>
+        <!-- পূর্ণাঙ্গ কাঠের Shop স্ক্রিন -->
+    <div id="shop-screen">
+      <div class="shop-header-title">Shop</div>
+      <div class="shop-sub-banner">🎬 Watch Ads to get any Bundle or Coins for FREE!</div>
+      <div id="shop-items-container"></div>
+    </div>
 
     <!-- নিচের 3D কাঠের মেনু বার (Shop, Home, Events) -->
     <div class="bot-nav">
-      <div class="wood-tab" onclick="watchAd(100)">
+      <div class="wood-tab" id="tab-shop" onclick="toggleShopTab(true)">
         <svg width="38" height="38" viewBox="0 0 40 40"><defs><linearGradient id="shpRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f87171"/><stop offset="100%" stop-color="#991b1b"/></linearGradient><linearGradient id="shpWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><rect x="7" y="16" width="26" height="18" rx="2" fill="url(#shpWall)" stroke="#78350f" stroke-width="1.8"/><path d="M4 16l3-9h26l3 9H4z" fill="url(#shpRoof)" stroke="#7f1d1d" stroke-width="1.8"/><rect x="16" y="22" width="8" height="12" rx="1" fill="#78350f"/><rect x="9" y="21" width="5" height="5" fill="#38bdf8" stroke="#78350f" stroke-width="1"/></svg>
         <span>Shop</span>
       </div>
-      <div class="wood-tab active-home" onclick="askLevel(unlockedLvl)">
+       <div class="wood-tab active-home" id="tab-home" onclick="toggleShopTab(false)">
         <svg width="44" height="44" viewBox="0 0 40 40"><defs><linearGradient id="hmRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/></linearGradient><linearGradient id="hmWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient></defs><rect x="9" y="18" width="22" height="16" rx="2" fill="url(#hmWall)" stroke="#1e293b" stroke-width="1.8"/><path d="M4 19L20 6l16 13H4z" fill="url(#hmRoof)" stroke="#0c4a6e" stroke-width="1.8"/><rect x="16" y="23" width="8" height="11" rx="1" fill="url(#c3d)" stroke="#78350f" stroke-width="1.4"/></svg>
         <span>Home</span>
          </div> 
@@ -1855,6 +2029,100 @@ function openFollowModal() {
     document.body.appendChild(pop);
   }
   pop.style.display = 'flex';
+}
+function toggleShopTab(showShop) {
+  const shopEl = document.getElementById('shop-screen');
+  const sideL = document.querySelector('.side-hud-left');
+  const sideR = document.querySelector('.side-hud-right');
+  const tabShop = document.getElementById('tab-shop');
+  const tabHome = document.getElementById('tab-home');
+
+  if (showShop) {
+    renderShopItems();
+    shopEl.style.display = 'flex';
+    if (sideL) sideL.style.display = 'none';
+    if (sideR) sideR.style.display = 'none';
+    tabShop.classList.add('active-home');
+    tabHome.classList.remove('active-home');
+  } else {
+    shopEl.style.display = 'none';
+    if (sideL) sideL.style.display = 'flex';
+    if (sideR) sideR.style.display = 'flex';
+    tabHome.classList.add('active-home');
+    tabShop.classList.remove('active-home');
+  }
+}
+
+function claimShopReward(coins, label, isAd) {
+  if (isAd) {
+    watchAd(coins);
+    alert('🎬 অ্যাড দেখা সম্পন্ন! আপনি ফ্রিতে ' + label + ' পেয়েছেন!');
+  } else {
+    alert('💳 ' + label + ' কেনার জন্য পেমেন্ট গেটওয়ে প্রস্তুত হচ্ছে। আপাতত পাশের Free (Ads) বাটন থেকে ফ্রিতে নিন!');
+  }
+}
+
+function renderShopItems() {
+  const container = document.getElementById('shop-items-container');
+  if (!container || container.innerHTML !== '') return;
+
+  const bundles = [
+    { name: "Beginner's Bundle", coins: 145, price: "$1.99", qty: 1, superQty: 2, pink: true, leftTag: "Only one chance!", rightTag: "560% UP!" },
+    { name: "Fruits Bundle", coins: 100, price: "$3.99", qty: 1, superQty: 1 },
+    { name: "Fruits Jam Bundle", coins: 330, price: "$7.99", qty: 1, superQty: 1 },
+    { name: "Fruits Tart Bundle", coins: 700, price: "$15.99", qty: 3, superQty: 3, rightTag: "Most Popular" },
+    { name: "Fruits Box Bundle", coins: 1200, price: "$24.99", qty: 5, superQty: 5 },
+    { name: "Fruits Garden Bundle", coins: 2600, price: "$49.99", qty: 12, superQty: 12 },
+    { name: "Fruits Party Bundle", coins: 5500, price: "$99.99", qty: 25, superQty: 25, rightTag: "Best Value" }
+  ];
+
+  let html = '';
+  bundles.forEach(b => {
+    html += '<div class="shop-card' + (b.pink ? ' pink-card' : '') + '">' +
+      (b.leftTag ? '<div class="shop-ribbon-left">' + b.leftTag + '</div>' : '') +
+      (b.rightTag ? '<div class="shop-badge-right">' + b.rightTag + '</div>' : '') +
+      '<div class="shop-card-title">' + b.name + '</div>' +
+      '<div class="shop-card-body">' +
+        '<div class="shop-items-grid">' +
+          '<div class="shop-coin-row"><img src="Coin bar.PNG" style="width:24px;height:24px;"> ' + b.coins + '</div>' +
+          '<div>✂️ x' + b.qty + '</div><div>🍟 x' + b.qty + '</div>' +
+          '<div>🚀 x' + b.qty + '</div><div>💣 x' + b.qty + '</div>' +
+          '<div>🧨 x' + b.qty + '</div><div>🌈 x' + b.superQty + '</div>' +
+          '<div>🔄 x' + b.qty + '</div><div>🎁 x' + b.qty + '</div>' +
+        '</div>' +
+        '<div class="shop-btn-col">' +
+          '<img src="Gift.png" style="width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 4px 5px rgba(0,0,0,0.4));">' +
+          '<button class="btn-buy-green" onclick="claimShopReward(' + b.coins + ', \'' + b.name + '\', false)">' + b.price + '</button>' +
+          '<button class="btn-free-blue" onclick="claimShopReward(' + b.coins + ', \'' + b.name + '\', true)">🎬 Free (Ads)</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  });
+
+  const coinPacks = [
+    { coins: 8, price: "Free (0/3)", onlyFree: true },
+    { coins: 70, price: "$1.99" },
+    { coins: 200, price: "$4.99" },
+    { coins: 420, price: "$9.99" },
+    { coins: 870, price: "$19.99" },
+    { coins: 1800, price: "$39.99" },
+    { coins: 3800, price: "$79.99" }
+  ];
+
+  coinPacks.forEach(c => {
+    html += '<div class="coin-strip-row">' +
+      '<div class="coin-strip-left"><img src="Coin bar.PNG" style="width:32px;height:32px;"> <span>' + c.coins + '</span></div>' +
+      '<div class="coin-strip-btns">' +
+        (c.onlyFree
+          ? '<button class="btn-free-blue" style="padding:8px 16px;" onclick="claimShopReward(8, \'8 Coins\', true)">Get Free (0/3)</button>'
+          : '<button class="btn-buy-green" style="padding:7px 14px;" onclick="claimShopReward(' + c.coins + ', \'' + c.coins + ' Coins\', false)">' + c.price + '</button>' +
+            '<button class="btn-free-blue" style="padding:7px 12px;" onclick="claimShopReward(' + c.coins + ', \'' + c.coins + ' Coins\', true)">🎬 Free</button>'
+        ) +
+      '</div>' +
+    '</div>';
+  });
+
+  container.innerHTML = html;
 }
 
 </script>
