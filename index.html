@@ -2856,10 +2856,12 @@ function claimDailyFreeCoinAd() {
 }
 
 // ৩. Piggy Bank পপ-আপ (ছবি ৩-এর মতো)
+// ৩. Piggy Bank পপ-আপ (১৫০টি অ্যাড পূর্ণ হলে ভাঙানো যাবে)
 function openPiggyModal() {
   const modal = document.getElementById('ev-modal-content');
   if (!modal) return;
   const piggyCoins = parseInt(localStorage.getItem('candy_piggy_coins') || '418', 10);
+  const piggyAds = parseInt(localStorage.getItem('candy_piggy_ads') || '0', 10);
   const pct = Math.min(100, Math.round((piggyCoins / 420) * 100));
 
   modal.innerHTML =
@@ -2875,11 +2877,11 @@ function openPiggyModal() {
       '</div>' +
       '<div style="display:flex;justify-content:space-between;font-size:13px;color:#78350f;margin-bottom:8px;"><span>0</span><span>200</span><span>420</span></div>' +
       '<div style="font-size:17px;color:#16a34a;margin-bottom:2px;">Great!</div>' +
-      '<div style="font-size:13px;color:#5c2d00;line-height:1.35;">You can now buy the piggy bank,<br>or you can keep collecting coins!</div>' +
+      '<div style="font-size:13px;color:#5c2d00;line-height:1.35;">Watch 150 ads to break for FREE,<br>or buy the piggy bank anytime!</div>' +
     '</div>' +
     '<div style="display:flex;gap:8px;">' +
       '<button class="btn-buy-green" style="flex:1;font-size:20px;padding:10px;" onclick="alert(\'💳 পিগি ব্যাংক কেনার পেমেন্ট গেটওয়ে প্রস্তুত হচ্ছে!\')">$4.99</button>' +
-      '<button class="btn-free-blue" style="flex:1;font-size:14px;padding:10px;" onclick="breakPiggyWithAd()">🎬 Break (Ad)</button>' +
+      '<button class="btn-free-blue" style="flex:1;font-size:14px;padding:10px;" onclick="breakPiggyWithAd()">🎬 Free (' + piggyAds + '/150)</button>' +
     '</div>';
 
   document.getElementById('ev-modal-overlay').style.display = 'flex';
@@ -2891,12 +2893,27 @@ function breakPiggyWithAd() {
     alert('🔒 পিগি ব্যাংক ভাঙাতে কমপক্ষে ২০০ কয়েন জমা হতে হবে!');
     return;
   }
-  if (typeof watchAd === 'function') watchAd(piggyCoins);
-  localStorage.setItem('candy_piggy_coins', '0');
-  const hud = document.getElementById('piggy-hud-val');
-  if (hud) hud.textContent = '0';
-  alert('🐷🎉 অভিনন্দন! আপনি অ্যাড দেখে পিগি ব্যাংক থেকে ' + piggyCoins + ' Coins সংগ্রহ করেছেন!');
-  closeEventModal();
+
+  if (typeof watchAd === 'function') watchAd(0);
+
+  let piggyAds = parseInt(localStorage.getItem('candy_piggy_ads') || '0', 10) + 1;
+
+  if (piggyAds >= 150) {
+    localStorage.setItem('candy_piggy_ads', '0');
+    localStorage.setItem('candy_piggy_coins', '0');
+    if (typeof gold !== 'undefined') {
+      gold += piggyCoins;
+      localStorage.setItem('candy_gold', gold);
+      document.querySelectorAll('.g-val').forEach(el => el.textContent = gold);
+    }
+    const hud = document.getElementById('piggy-hud-val');
+    if (hud) hud.textContent = '0';
+    alert('🐷🎉 অভিনন্দন! ১৫০টি অ্যাড পূর্ণ হয়েছে এবং আপনি পিগি ব্যাংক থেকে ' + piggyCoins + ' Coins সংগ্রহ করেছেন!');
+    closeEventModal();
+  } else {
+    localStorage.setItem('candy_piggy_ads', piggyAds);
+    openPiggyModal();
+  }
 }
 
 </script>
