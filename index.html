@@ -1374,7 +1374,7 @@
     <div class="board-wrap"><div id="board"></div></div>
 
     <div class="game-bot">
-      <div class="gear-btn" onclick="openPop('settings-pop')">⚙️</div>
+      <div class="gear-btn"<div class="glossy-gear-btn" onclick="openWoodSettings()">
       <div style="display:flex;gap:16px;">
         <div class="b-circle" style="background:radial-gradient(circle at 30% 30%,#ff758f,#c9184a);color:#fff;" onclick="goScreen('map-screen')">🏠</div>
         <div class="b-circle" onclick="shuffleBoard()">🔀</div>
@@ -2969,7 +2969,92 @@ function claimDailyBoosterGift() {
   alert('🎁🎉 অভিনন্দন! অ্যাড দেখার পর আপনি গিফট বক্স থেকে 1x ' + won.icon + ' ' + won.name + ' জিতেছেন!');
   openGiftBoxModal();
 }
- 
+ // কাঠের থিমের পূর্ণাঙ্গ Setting পপ-আপ (BGM, SFX, PUSH, HAPTIC ও ইউজার ID সহ)
+let setBgmOn = localStorage.getItem('candy_set_bgm') !== 'false';
+let setSfxOn = localStorage.getItem('candy_set_sfx') !== 'false';
+let setPushOn = localStorage.getItem('candy_set_push') !== 'false';
+let setHapticOn = localStorage.getItem('candy_set_haptic') !== 'false';
+
+function getOrCreateUserId() {
+  let uid = localStorage.getItem('candy_user_uuid');
+  if (!uid) {
+    uid = 'de798ff2-d883-43e1-' + Math.random().toString(16).slice(2, 6) + '-' + Math.random().toString(16).slice(2, 14);
+    localStorage.setItem('candy_user_uuid', uid);
+  }
+  return uid;
+}
+
+function openWoodSettings() {
+  const modal = document.getElementById('ev-modal-content');
+  if (!modal) return;
+  const uid = getOrCreateUserId();
+
+  const greenCircle = 'width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#86efac,#16a34a);border:3px solid #dcfce7;box-shadow:0 4px 0 #14532d,0 5px 8px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;cursor:pointer;margin:0 auto 5px auto;position:relative;';
+  const slashHtml = '<div style="position:absolute;width:44px;height:4px;background:#14532d;transform:rotate(-45deg);border-radius:2px;"></div>';
+
+  modal.innerHTML =
+    '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+    '<div class="ev-modal-header">Setting</div>' +
+    '<div style="background:#fffbeb;border:2.5px solid #c28549;border-radius:18px;padding:16px 12px 14px 12px;margin:4px 0 12px 0;">' +
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px;">' +
+        '<div onclick="toggleSettingOpt(\'bgm\')"><div style="' + greenCircle + '">🎵' + (!setBgmOn ? slashHtml : '') + '</div><div style="font-size:13px;color:#5c2d00;">BGM</div></div>' +
+        '<div onclick="toggleSettingOpt(\'sfx\')"><div style="' + greenCircle + '">🔊' + (!setSfxOn ? slashHtml : '') + '</div><div style="font-size:13px;color:#5c2d00;">SFX</div></div>' +
+        '<div onclick="toggleSettingOpt(\'push\')"><div style="' + greenCircle + '">🔔' + (!setPushOn ? slashHtml : '') + '</div><div style="font-size:13px;color:#5c2d00;">PUSH</div></div>' +
+        '<div onclick="toggleSettingOpt(\'haptic\')"><div style="' + greenCircle + '">📳' + (!setHapticOn ? slashHtml : '') + '</div><div style="font-size:13px;color:#5c2d00;">HAPTIC</div></div>' +
+      '</div>' +
+      '<button class="btn-buy-green" style="width:88%;font-size:21px;padding:11px;margin-bottom:12px;border-radius:26px;" onclick="window.open(\'https://t.me\')">Support</button>' +
+      '<button class="btn-buy-green" style="width:88%;font-size:21px;padding:11px;margin-bottom:14px;border-radius:26px;" onclick="alert(\'⭐⭐⭐⭐⭐ ধন্যবাদ! গেমটিকে ৫ স্টার রেটিং দেওয়ার জন্য!\')">Rate Us</button>' +
+      '<button class="btn-free-blue" style="width:88%;font-size:19px;padding:12px;margin-bottom:16px;border-radius:26px;position:relative;" onclick="openSaveModal()">' +
+        '<img src="Save 2.png" style="width:36px;height:36px;position:absolute;left:10px;top:50%;transform:translateY(-50%);">' +
+        '<span style="margin-left:20px;">Save your progress</span>' +
+      '</button>' +
+      '<div style="text-align:left;padding-left:6px;">' +
+        '<span onclick="confirmDeleteProgress()" style="color:#92400e;font-size:13px;cursor:pointer;text-decoration:underline;">Delete Account</span>' +
+      '</div>' +
+    '</div>' +
+    '<div onclick="copyGameUserId(\'' + uid + '\')" style="color:#ffffff;font-size:12px;text-shadow:0 2px 2px #3b1e06;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">' +
+      '<span>ID : ' + uid + '</span> <span>📋</span>' +
+    '</div>';
+
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
+}
+
+function toggleSettingOpt(type) {
+  if (type === 'bgm') {
+    setBgmOn = !setBgmOn;
+    localStorage.setItem('candy_set_bgm', setBgmOn);
+    const bgmEl = document.getElementById('bg-music');
+    if (bgmEl) {
+      if (setBgmOn) bgmEl.play().catch(()=>{});
+      else bgmEl.pause();
+    }
+  } else if (type === 'sfx') {
+    setSfxOn = !setSfxOn;
+    localStorage.setItem('candy_set_sfx', setSfxOn);
+    window.sfxMuted = !setSfxOn;
+  } else if (type === 'push') {
+    setPushOn = !setPushOn;
+    localStorage.setItem('candy_set_push', setPushOn);
+  } else if (type === 'haptic') {
+    setHapticOn = !setHapticOn;
+    localStorage.setItem('candy_set_haptic', setHapticOn);
+    if (setHapticOn && navigator.vibrate) navigator.vibrate(40);
+  }
+  openWoodSettings();
+}
+
+function copyGameUserId(uid) {
+  if (navigator.clipboard) navigator.clipboard.writeText(uid);
+  alert('📋 আপনার গেম ID কপি করা হয়েছে:\n' + uid);
+}
+
+function confirmDeleteProgress() {
+  if (confirm('⚠️ আপনি কি নিশ্চিত যে আপনার সব লেভেল ও কয়েন মুছে নতুন করে শুরু করতে চান?')) {
+    localStorage.clear();
+    location.reload();
+  }
+}
+
 </script>
 </body>
 </html>
