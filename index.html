@@ -2191,6 +2191,10 @@ function buildSnakeMap() {
   let currentLvl = 1;
   let epIdx = 1;
 
+    const blocksData = [];
+  let currentLvl = 1;
+  let epIdx = 1;
+
   while (currentLvl <= 2000) {
     const validImgs = "1,2,3,4,5,6,7,8,9".split(",").map(Number);
     const imgNum = validImgs[(epIdx - 1) % validImgs.length];
@@ -2199,28 +2203,44 @@ function buildSnakeMap() {
       return { x: +p[0], y: +p[1] };
     });
 
+    const startLvl = currentLvl;
     const items = [];
     for (let i = 0; i < pts.length; i++) {
       if (currentLvl > 2000) break;
       items.push({ lvl: currentLvl, pt: pts[i] });
       currentLvl++;
     }
+    const endLvl = currentLvl - 1;
 
-    blocksData.push({ imgNum: imgNum, imgFile: mapFiles[imgNum], items: items });
+    blocksData.push({
+      epNum: epIdx,
+      startLvl: startLvl,
+      endLvl: endLvl,
+      imgNum: imgNum,
+      imgFile: mapFiles[imgNum],
+      items: items
+    });
+
+    // বর্তমান আনলক লেভেল এই এপিসোডের ভেতরে থাকলে পরের ছবি/এপিসোড আর দেখাবে না
+    if (unlockedLvl <= endLvl) {
+      break;
+    }
+
     epIdx++;
   }
 
-  // নিচ থেকে উপরে (Level 1 -> 200) সাজানো
+  // নিচ থেকে উপরে সাজানো (Episode 1 নিচে, পরের এপিসোডগুলো উপরে)
   for (let b = blocksData.length - 1; b >= 0; b--) {
     const data = blocksData[b];
     const block = document.createElement('div');
     block.className = 'ep-map-block';
     block.style.backgroundImage = 'url("' + data.imgFile + '")';
 
-    if (data.imgNum === 7) {
-      block.style.backgroundSize = '136% 100%';
-      block.style.backgroundPosition = 'center';
-    }
+    // প্রতিটি ছবির উপরে EPISODE ব্যানার যোগ করা
+    const sign = document.createElement('div');
+    sign.style.cssText = 'position:absolute;top:14px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#b87c44,#6b3d17);border:2.5px solid #ffd584;color:#fff;padding:4px 18px;border-radius:16px;font-size:14px;box-shadow:0 4px 0 #3b1e06;z-index:20;white-space:nowrap;';
+    sign.textContent = 'EPISODE ' + data.epNum + ' (Lv ' + data.startLvl + '-' + data.endLvl + ')';
+    block.appendChild(sign);
 
     data.items.forEach(item => {
       const isUnlocked = item.lvl <= unlockedLvl;
@@ -2236,6 +2256,13 @@ function buildSnakeMap() {
     });
 
     box.appendChild(block);
+
+    if (b > 0) {
+      const cloud = document.createElement('div');
+      cloud.className = 'ep-cloud-divider';
+      box.appendChild(cloud);
+    }
+  }
 
     if (b > 0) {
       const cloud = document.createElement('div');
