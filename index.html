@@ -1248,19 +1248,19 @@
     </div>
 
     <!-- ডান পাশের 3D বাটন (Beginner, Gold, Piggy Coin) -->
-    <div class="side-hud-right">
-      <div class="img-3d-btn" onclick="askLevel(unlockedLvl)">
+        <div class="side-hud-right">
+      <div class="img-3d-btn" onclick="openBeginnerModal()">
         <span class="float-badge-tag">5X</span>
         <img src="Beginner .png" alt="Beginner">
         <span class="float-badge-label">Beginner</span>
       </div>
-      <div class="img-3d-btn" onclick="watchAd(50)">
+      <div class="img-3d-btn" onclick="openFreeCoinsModal()">
         <img src="Coin.png" alt="Coin" style="animation: goldShimmer 2.2s infinite ease-in-out;">
         <span class="float-badge-label">+50 Gold</span>
       </div>
-      <div class="img-3d-btn" onclick="alert('🐷 গোল্ডেন পিগি ব্যাংকে কয়েন জমছে! লেভেল জিতলে আরও কয়েন জমা হবে।')">
+      <div class="img-3d-btn" onclick="openPiggyModal()">
         <img src="Piggy coin.png" alt="Piggy Bank" style="animation: goldShimmer 2.5s infinite ease-in-out;">
-        <span class="float-badge-label">418</span>
+        <span class="float-badge-label" id="piggy-hud-val">418</span>
       </div>
     </div>
         <!-- পূর্ণাঙ্গ কাঠের Shop স্ক্রিন -->
@@ -2775,6 +2775,128 @@ function linkGameAccount(provider) {
   }
 
   openSaveModal();
+}
+// ১. Beginner's Bundle পপ-আপ (ছবি ১-এর মতো)
+function openBeginnerModal() {
+  const modal = document.getElementById('ev-modal-content');
+  if (!modal) return;
+  const watched = (typeof shopAdCounts !== 'undefined' && shopAdCounts['b_beg']) ? shopAdCounts['b_beg'] : 0;
+
+  modal.innerHTML =
+    '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+    '<div style="background:linear-gradient(180deg,#fce7f3,#f9a8d4);border:4px solid #f472b6;border-radius:20px;padding:14px 12px 16px 12px;position:relative;overflow:hidden;">' +
+      '<div style="position:absolute;top:12px;left:-28px;background:#dc2626;color:#fff;font-size:10px;padding:4px 30px;transform:rotate(-42deg);border:1.5px solid #fef08a;box-shadow:0 2px 4px rgba(0,0,0,0.4);">Only<br>one chance!</div>' +
+      '<div style="font-size:23px;color:#6b21a8;text-shadow:0 1.5px 0 #fff;margin-bottom:6px;">Beginner\'s Bundle</div>' +
+      '<div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;">' +
+        '<img src="Coin.png" style="width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 4px 5px rgba(0,0,0,0.4));">' +
+        '<div><div style="text-decoration:line-through;color:#dc2626;font-size:16px;">70</div><div style="font-size:30px;color:#451a03;line-height:1;">145</div></div>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.7);border:2px solid #f472b6;border-radius:14px;padding:8px 10px;margin-bottom:12px;">' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;font-size:15px;color:#3b1800;text-align:left;">' +
+          '<div>✂️ x1</div><div>🍟 x1</div>' +
+          '<div>🚀 x1</div><div>💣 x1</div>' +
+          '<div>🧨 x1</div><div>🌈 x2</div>' +
+          '<div>🔄 x2</div><div>🎁 x1</div>' +
+        '</div>' +
+        '<div style="position:relative;">' +
+          '<img src="Beginner .png" style="width:82px;height:82px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.45));">' +
+          '<div style="position:absolute;bottom:-4px;right:-4px;background:radial-gradient(circle,#ef4444,#991b1b);color:#fef08a;font-size:12px;padding:5px 7px;border-radius:50%;border:2px solid #fef08a;line-height:1.1;">560%<br>UP!</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;">' +
+        '<button class="btn-buy-green" style="flex:1;font-size:20px;padding:10px;" onclick="claimShopReward(145, \'Beginner\\\'s Bundle\')">$1.99</button>' +
+        '<button class="btn-free-blue" style="flex:1;font-size:14px;padding:10px;" onclick="watchShopAdProgress(\'b_beg\', 50, 145, \'Beginner\\\'s Bundle\'); openBeginnerModal();">🎬 Free (' + watched + '/50)</button>' +
+      '</div>' +
+    '</div>';
+
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
+}
+
+// ২. Get free coins! পপ-আপ (ছবি ২-এর মতো)
+function openFreeCoinsModal() {
+  const modal = document.getElementById('ev-modal-content');
+  if (!modal) return;
+  const todayStr = new Date().toDateString();
+  let dailyAdData = JSON.parse(localStorage.getItem('candy_free_coin_ads') || '{"date":"","count":0}');
+  if (dailyAdData.date !== todayStr) dailyAdData = { date: todayStr, count: 0 };
+
+  modal.innerHTML =
+    '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+    '<div class="ev-modal-header">Get free coins!</div>' +
+    '<div style="background:#fffbeb;border:2.5px solid #c28549;border-radius:18px;padding:14px 12px;margin:6px 0 14px 0;">' +
+      '<div style="display:inline-block;background:#78350f;color:#fff;padding:4px 16px;border-radius:14px;font-size:14px;margin-bottom:10px;">⏱️ 14:10:20</div>' +
+      '<div style="position:relative;margin:4px 0 10px 0;">' +
+        '<img src="Coin.png" style="width:110px;height:85px;object-fit:contain;filter:drop-shadow(0 5px 6px rgba(0,0,0,0.4));">' +
+        '<div style="font-size:28px;color:#b45309;text-shadow:0 1.5px 0 #fff;margin-top:-10px;">+8</div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-around;background:rgba(180,83,9,0.15);border-radius:12px;padding:8px;margin-bottom:10px;font-size:16px;color:#451a03;">' +
+        '<div>🍟 x1</div><div>💣 x1</div><div>🌈 x1</div>' +
+      '</div>' +
+      '<div style="font-size:13px;color:#5c2d00;line-height:1.35;">Receive 8 extra coins &amp;<br>3 bonus boosters -<br>3 times a day!</div>' +
+    '</div>' +
+    (dailyAdData.count >= 3
+      ? '<button class="btn-ev-open-grey" style="width:100%;padding:12px;font-size:18px;" onclick="alert(\'⏳ আজকের ৩টি ফ্রি অ্যাড নেওয়া শেষ! আগামীকাল আবার নিন।\')">✅ Watch AD (3/3)</button>'
+      : '<button class="btn-free-blue" style="width:100%;padding:12px;font-size:19px;" onclick="claimDailyFreeCoinAd()">🎬 Watch AD (' + dailyAdData.count + '/3)</button>'
+    );
+
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
+}
+
+function claimDailyFreeCoinAd() {
+  const todayStr = new Date().toDateString();
+  let dailyAdData = JSON.parse(localStorage.getItem('candy_free_coin_ads') || '{"date":"","count":0}');
+  if (dailyAdData.date !== todayStr) dailyAdData = { date: todayStr, count: 0 };
+  if (dailyAdData.count >= 3) return;
+
+  if (typeof watchAd === 'function') watchAd(8);
+  dailyAdData.count += 1;
+  localStorage.setItem('candy_free_coin_ads', JSON.stringify(dailyAdData));
+  alert('🎉 অভিনন্দন! আপনি +8 Coins এবং ৩টি বোনাস বুস্টার (🍟, 💣, 🌈) পেয়েছেন!');
+  openFreeCoinsModal();
+}
+
+// ৩. Piggy Bank পপ-আপ (ছবি ৩-এর মতো)
+function openPiggyModal() {
+  const modal = document.getElementById('ev-modal-content');
+  if (!modal) return;
+  const piggyCoins = parseInt(localStorage.getItem('candy_piggy_coins') || '418', 10);
+  const pct = Math.min(100, Math.round((piggyCoins / 420) * 100));
+
+  modal.innerHTML =
+    '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+    '<div class="ev-modal-header">Piggy Bank</div>' +
+    '<div style="background:#fffbeb;border:2.5px solid #c28549;border-radius:18px;padding:14px 12px;margin:6px 0 14px 0;">' +
+      '<div style="display:inline-flex;align-items:center;gap:6px;background:#78350f;color:#fff;padding:4px 16px;border-radius:16px;font-size:18px;margin-bottom:8px;">' +
+        '<img src="Coin bar.PNG" style="width:22px;height:22px;"> <span>' + piggyCoins + '</span>' +
+      '</div>' +
+      '<div><img src="Piggy coin.png" style="width:125px;height:110px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,0.45));"></div>' +
+      '<div style="background:#78350f;border-radius:12px;padding:3px;margin:8px 0 4px 0;border:2px solid #b45309;">' +
+        '<div style="width:' + pct + '%;height:14px;background:linear-gradient(90deg,#84cc16,#22c55e);border-radius:8px;"></div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:13px;color:#78350f;margin-bottom:8px;"><span>0</span><span>200</span><span>420</span></div>' +
+      '<div style="font-size:17px;color:#16a34a;margin-bottom:2px;">Great!</div>' +
+      '<div style="font-size:13px;color:#5c2d00;line-height:1.35;">You can now buy the piggy bank,<br>or you can keep collecting coins!</div>' +
+    '</div>' +
+    '<div style="display:flex;gap:8px;">' +
+      '<button class="btn-buy-green" style="flex:1;font-size:20px;padding:10px;" onclick="alert(\'💳 পিগি ব্যাংক কেনার পেমেন্ট গেটওয়ে প্রস্তুত হচ্ছে!\')">$4.99</button>' +
+      '<button class="btn-free-blue" style="flex:1;font-size:14px;padding:10px;" onclick="breakPiggyWithAd()">🎬 Break (Ad)</button>' +
+    '</div>';
+
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
+}
+
+function breakPiggyWithAd() {
+  const piggyCoins = parseInt(localStorage.getItem('candy_piggy_coins') || '418', 10);
+  if (piggyCoins < 200) {
+    alert('🔒 পিগি ব্যাংক ভাঙাতে কমপক্ষে ২০০ কয়েন জমা হতে হবে!');
+    return;
+  }
+  if (typeof watchAd === 'function') watchAd(piggyCoins);
+  localStorage.setItem('candy_piggy_coins', '0');
+  const hud = document.getElementById('piggy-hud-val');
+  if (hud) hud.textContent = '0';
+  alert('🐷🎉 অভিনন্দন! আপনি অ্যাড দেখে পিগি ব্যাংক থেকে ' + piggyCoins + ' Coins সংগ্রহ করেছেন!');
+  closeEventModal();
 }
 
 </script>
