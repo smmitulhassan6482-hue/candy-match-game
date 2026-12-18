@@ -1232,6 +1232,29 @@
     z-index: 9999;
     filter: drop-shadow(0 5px 6px rgba(0,0,0,0.5));
   }
+  /* ভিডিওর মতো বোর্ডের চারপাশের ক্রিম-সোনালী ফ্রেম ও ঘরগুলোর গ্রিড */
+  #board {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    filter: drop-shadow(0 0 3px #fef3c7) drop-shadow(0 0 3px #fef3c7) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45)) !important;
+  }
+  .cell:not(.void) {
+    background: linear-gradient(180deg, rgba(224, 242, 254, 0.92) 0%, rgba(186, 230, 253, 0.92) 100%) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.5) !important;
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.85) !important;
+  }
+  .cell.void {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .fruit-wrap img, .fruit-wrap svg {
+    width: 86% !important;
+    height: 86% !important;
+    object-fit: contain !important;
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.35)) !important;
+  }
 
 </style>
 </head>
@@ -1416,12 +1439,25 @@
 
     <div class="board-wrap"><div id="board"></div></div>
 
-    <div class="game-bot">
-            <div class="gear-btn" onclick="openWoodSettings()">⚙️</div>
-      <div style="display:flex;gap:16px;">
-        <div class="b-circle" style="background:radial-gradient(circle at 30% 30%,#ff758f,#c9184a);color:#fff;" onclick="goScreen('map-screen')">🏠</div>
-        <div class="b-circle" onclick="shuffleBoard()">🔀</div>
-        <div class="b-circle" onclick="watchAd(0)">📺</div>
+        <div class="game-bot" style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;width:100%;box-sizing:border-box;">
+      <div class="glossy-gear-btn" onclick="openWoodSettings()" style="width:46px;height:46px;">⚙️</div>
+      <div style="display:flex;gap:12px;">
+        <div class="img-3d-btn" style="width:58px;height:58px;border-radius:50%;" onclick="if(typeof useScissors==='function') useScissors(); else shuffleBoard();">
+          <span style="font-size:28px;">✂️</span>
+          <span class="float-badge-label" style="background:#9333ea;border-color:#f3e8ff;right:-4px;bottom:-4px;">4</span>
+        </div>
+        <div class="img-3d-btn" style="width:58px;height:58px;border-radius:50%;" onclick="if(typeof useRocket==='function') useRocket(); else shuffleBoard();">
+          <span style="font-size:28px;">🚀</span>
+          <span class="float-badge-label" style="background:#9333ea;border-color:#f3e8ff;right:-4px;bottom:-4px;">3</span>
+        </div>
+        <div class="img-3d-btn" style="width:58px;height:58px;border-radius:50%;" onclick="if(typeof useBomb==='function') useBomb(); else shuffleBoard();">
+          <span style="font-size:28px;">💣</span>
+          <span class="float-badge-label" style="background:#9333ea;border-color:#f3e8ff;right:-4px;bottom:-4px;">3</span>
+        </div>
+        <div class="img-3d-btn" style="width:58px;height:58px;border-radius:50%;" onclick="shuffleBoard()">
+          <span style="font-size:28px;">🔄</span>
+          <span class="float-badge-label" style="background:#9333ea;border-color:#f3e8ff;right:-4px;bottom:-4px;">3</span>
+        </div>
       </div>
     </div>
   </div>
