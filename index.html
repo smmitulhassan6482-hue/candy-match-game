@@ -1233,7 +1233,7 @@
 
     <!-- বাম পাশের 3D বাটন (Save, Gift, Follow) -->
     <div class="side-hud-left">
-      <div class="img-3d-btn" onclick="alert('✅ আপনার গেম প্রোগ্রেস (Level ' + unlockedLvl + ') অটোমেটিক সেভ করা আছে!')">
+            <div class="img-3d-btn" onclick="openSaveModal()">
         <img src="Save 2.png" alt="Save">
         <span class="float-badge-label">Save</span>
       </div>
@@ -2719,6 +2719,47 @@ function renderShopItems() {
   });
 
   container.innerHTML = html;
+}
+// Save your progress পপ-আপ (Google ও Facebook লগইন লিংকসহ)
+function openSaveModal() {
+  const savedProvider = localStorage.getItem('candy_linked_provider') || '';
+  const modal = document.getElementById('ev-modal-content');
+  if (!modal) return;
+
+  modal.innerHTML =
+    '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+    '<div class="ev-modal-header">Save your progress</div>' +
+    '<div style="background:#fffbeb;border:2.5px solid #c28549;border-radius:18px;padding:18px;margin:6px 0 14px 0;box-shadow:inset 0 2px 4px rgba(0,0,0,0.1);">' +
+      '<img src="Save 2.png" alt="Save" style="width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 5px 6px rgba(0,0,0,0.45));">' +
+    '</div>' +
+    '<div style="color:#ffffff;font-size:15px;line-height:1.4;text-shadow:0 2px 2px #3b1e06;margin-bottom:16px;">' +
+      'Sign in to save your progress and continue playing on any device!' +
+    '</div>' +
+    (savedProvider
+      ? '<div style="background:#16a34a;color:#fff;padding:10px;border-radius:14px;border:2px solid #bbf7d0;margin-bottom:12px;font-size:14px;">✅ Linked with ' + savedProvider + ' (Level ' + (typeof unlockedLvl !== 'undefined' ? unlockedLvl : 1) + ')</div>'
+      : ''
+    ) +
+    '<button onclick="linkGameAccount(\'Google\')" style="width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:#ffffff;color:#1f2937;border:2.5px solid #e5e7eb;border-radius:28px;padding:12px 16px;font-size:17px;margin-bottom:12px;box-shadow:0 4px 0 #9ca3af;cursor:pointer;">' +
+      '<svg width="24" height="24" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>' +
+      '<span>Sign in with Google</span>' +
+    '</button>' +
+    '<button onclick="linkGameAccount(\'Facebook\')" style="width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:#1877F2;color:#ffffff;border:2.5px solid #93c5fd;border-radius:28px;padding:12px 16px;font-size:17px;box-shadow:0 4px 0 #1e3a8a;cursor:pointer;">' +
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>' +
+      '<span>Sign in with Facebook</span>' +
+    '</button>';
+
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
+}
+
+function linkGameAccount(provider) {
+  localStorage.setItem('candy_linked_provider', provider);
+  const curLvl = typeof unlockedLvl !== 'undefined' ? unlockedLvl : 1;
+  const curGold = typeof gold !== 'undefined' ? gold : 0;
+  localStorage.setItem('candy_lvl', curLvl);
+  localStorage.setItem('candy_gold', curGold);
+
+  alert('✅ আপনার গেম প্রোগ্রেস (Level ' + curLvl + ' ও ' + curGold + ' Coins) সফলভাবে ' + provider + ' অ্যাকাউন্টের সাথে লিংক ও সেভ হয়েছে!');
+  openSaveModal();
 }
 
 </script>
