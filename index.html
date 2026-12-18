@@ -1232,75 +1232,49 @@
     z-index: 9999;
     filter: drop-shadow(0 5px 6px rgba(0,0,0,0.5));
   }
-/* ১. ছবির মতো চকচকে কাঠের উপরের HUD বোর্ড */
-#game-screen .hud {
-    background: linear-gradient(180deg, #e7b57c 0%, #c88948 52%, #a6692e 100%) !important;
-    border: 3.5px solid #784315 !important;
-    border-radius: 44px !important;
-    padding: 6px 14px 6px 7px !important;
-    margin: 10px 8px 6px 8px !important;
-    box-shadow: inset 0 3px 3px rgba(255, 244, 214, 0.75), 0 6px 12px rgba(0, 0, 0, 0.45) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-}
-
-/* বামের গোল Moves বৃত্ত */
-#game-screen .moves-badge {
-    width: 64px !important;
-    height: 64px !important;
-    border-radius: 50% !important;
-    background: radial-gradient(circle at 35% 30%, #b5763a, #784518) !important;
-    border: 3px solid #592f0b !important;
-    box-shadow: inset 0 4px 6px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(255, 255, 255, 0.35) !important;
-    flex-shrink: 0 !important;
-}
-
-/* মাঝখানের খোদাই করা কাঠের টার্গেট বক্স */
+/* টার্গেট বক্স পরিষ্কার ও শুধু ছবি+সংখ্যা দেখানোর স্টাইল */
 #game-screen .hud-center {
-    flex: 1 !important;
-    height: 54px !important;
-    margin: 0 !important;
-    background: linear-gradient(180deg, #985e2a 0%, #b5773c 100%) !important;
-    border: 2.5px solid #6e3d12 !important;
-    border-radius: 28px !important;
-    box-shadow: inset 0 4px 7px rgba(40, 18, 0, 0.6), 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+    justify-content: center !important;
+    gap: 10px !important;
+}
+
+#game-screen .hud-center > div:last-child {
+    display: none !important; /* নিচের অপ্রয়োজনীয় লম্বা প্রোগ্রেস বার লুকানো */
+}
+
+#target {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    padding: 4px 10px !important;
+    gap: 8px !important;
+    font-size: 24px !important;
 }
 
-/* ২. ফল বা কাঠের বক্স বাউন্স করে উড়ে গিয়ে টার্গেট বক্সে জমা হওয়ার অ্যানিমেশন */
-.fly-target-item {
+#target img {
+    width: 38px !important;
+    height: 38px !important;
+    object-fit: contain !important;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)) !important;
+}
+
+/* উড়ে গিয়ে টার্গেট ছবির ওপর মিশে যাওয়ার আইটেম */
+.arc-fly-item {
     position: fixed;
-    width: 38px;
-    height: 38px;
-    z-index: 9999;
+    width: 42px;
+    height: 42px;
+    z-index: 10000;
     pointer-events: none;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 26px;
-    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+    font-size: 30px;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.55));
 }
 
-.fly-target-item img {
+.arc-fly-item img {
     width: 100%;
     height: 100%;
     object-fit: contain;
-}
-
-/* টার্গেট বক্সে পৌঁছানোর পর হালকা বাউন্স ধাক্কা */
-@keyframes targetHitBounce {
-    0% { transform: scale(1); }
-    40% { transform: scale(1.25); filter: brightness(1.3); }
-    100% { transform: scale(1); }
-}
-
-.hud-target-pulse {
-    animation: targetHitBounce 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
  
@@ -3322,59 +3296,85 @@ window.blastFX = function(cell, fIdx, pts) {
         setTimeout(() => star.remove(), 750);
     }
 };
-// --- বাউন্স করে উড়ে গিয়ে উপরের টার্গেট বক্সে জমা হওয়ার ফাংশন ---
+// --- ১. টার্গেট বক্স থেকে 'Target:' লেখা ও স্টার সরিয়ে শুধু টার্গেটের ছবি ও সংখ্যা রাখা ---
+function cleanTargetDisplay() {
+    const tEl = document.getElementById('target');
+    if (tEl && tEl.innerHTML.includes('Target:')) {
+        tEl.innerHTML = tEl.innerHTML.replace(/Target:\s*/gi, '');
+    }
+    const hudCenter = document.querySelector('#game-screen .hud-center');
+    if (hudCenter) {
+        Array.from(hudCenter.children).forEach(child => {
+            if (child.id !== 'target' && !child.querySelector('#target')) {
+                child.style.display = 'none';
+            }
+        });
+    }
+}
+
+setInterval(cleanTargetDisplay, 120);
+
+// --- ২. বোর্ড থেকে নিচের দিকে বাউন্স করে উপরের টার্গেট ছবির ওপর মিশে যাওয়া ---
 window.flyToTarget = function(fromCell, fIdx) {
-    const targetBox = document.querySelector('#game-screen .hud-center') || document.getElementById('target');
+    cleanTargetDisplay();
+    const targetBox = document.querySelector('#target img') || document.getElementById('target') || document.querySelector('#game-screen .hud-center');
     if (!fromCell || !targetBox) return;
 
-    const startRect = fromCell.getBoundingClientRect();
-    const endRect = targetBox.getBoundingClientRect();
+    const sRect = fromCell.getBoundingClientRect();
+    const eRect = targetBox.getBoundingClientRect();
 
-    const startX = startRect.left + startRect.width / 2;
-    const startY = startRect.top + startRect.height / 2;
-    const endX = endRect.left + endRect.width / 2;
-    const endY = endRect.top + endRect.height / 2;
+    const sx = sRect.left + sRect.width / 2;
+    const sy = sRect.top + sRect.height / 2;
+    const ex = eRect.left + eRect.width / 2;
+    const ey = eRect.top + eRect.height / 2;
 
-    // উড়ে যাওয়া আইটেম তৈরি (ফলের ছবি অথবা কাঠের বক্স)
     const flyer = document.createElement('div');
-    flyer.className = 'fly-target-item';
-    flyer.style.left = startX + 'px';
-    flyer.style.top = startY + 'px';
+    flyer.className = 'arc-fly-item';
+    flyer.style.left = sx + 'px';
+    flyer.style.top = sy + 'px';
 
+    // কোন আইটেমটি উড়ে যাবে (জেলি/গ্লাস, কাঠের বক্স, জুস গ্লাস নাকি ফল)
     const img = fromCell.querySelector('img');
-    if (img && img.src) {
-        const cloneImg = document.createElement('img');
-        cloneImg.src = img.src;
-        flyer.appendChild(cloneImg);
-    } else {
-        // কাঠের বক্স হলে বক্সের আইকন দেখাবে
+    if (fromCell.querySelector('.jelly-bag')) {
+        flyer.innerHTML = '<div style="width:34px;height:34px;border-radius:8px;background:rgba(180,225,255,0.85);border:2.5px solid #fff;box-shadow:0 0 8px #fff;"></div>';
+    } else if (fromCell.querySelector('.wood-box')) {
         flyer.textContent = '📦';
+    } else if (img && img.src) {
+        const clone = document.createElement('img');
+        clone.src = img.src;
+        flyer.appendChild(clone);
+    } else {
+        flyer.textContent = fromCell.textContent.trim() || '🍹';
     }
 
     document.body.appendChild(flyer);
 
-    // প্রথমে একটু নিচে/বড় হয়ে বাউন্স করবে, তারপর বাঁকা পথে উড়ে গিয়ে টার্গেট বক্সে ঢুকবে
-    const midX = (startX + endX) / 2 + (startX > endX ? 35 : -35);
-    const midY = Math.min(startY, endY) - 45;
+    // ডান বা বাম দিকে হালকা বাঁকা পথ (Curve) তৈরি
+    const curveX = (sx + ex) / 2 + (sx > ex ? 45 : -45);
+    const curveY = (sy + ey) / 2;
 
+    // ধাপ: শুরু -> নিচের দিকে হালকা বাউন্স (+28px) -> বাঁকা পথে ওপরে ওঠা -> টার্গেট ছবির ওপর মিশে যাওয়া
     const anim = flyer.animate([
-        { transform: 'translate(-50%, -50%) scale(0.8)', offset: 0 },
-        { transform: 'translate(-50%, -35%) scale(1.35)', offset: 0.22 }, // বাউন্স পপ
-        { transform: `translate(calc(-50% + ${midX - startX}px), calc(-50% + ${midY - startY}px)) scale(1.1)`, offset: 0.6 },
-        { transform: `translate(calc(-50% + ${endX - startX}px), calc(-50% + ${endY - startY}px)) scale(0.4)`, opacity: 0.85, offset: 1 }
+        { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: 0 },
+        { transform: 'translate(-50%, calc(-50% + 28px)) scale(1.25)', opacity: 1, offset: 0.24 },
+        { transform: `translate(calc(-50% + ${curveX - sx}px), calc(-50% + ${curveY - sy}px)) scale(1.05)`, opacity: 1, offset: 0.65 },
+        { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(0.45)`, opacity: 0.2, offset: 1 }
     ], {
-        duration: 580,
-        easing: 'cubic-bezier(0.25, 0.9, 0.35, 1)'
+        duration: 640,
+        easing: 'cubic-bezier(0.25, 0.85, 0.35, 1)'
     });
 
     anim.onfinish = () => {
         flyer.remove();
-        // টার্গেট বক্সে জমা হওয়ার মুহূর্তে বক্সটি একটু লাফিয়ে উঠবে
-        targetBox.classList.remove('hud-target-pulse');
-        void targetBox.offsetWidth;
-        targetBox.classList.add('hud-target-pulse');
+        // উপরের টার্গেট ছবিতে মিশে যাওয়ার মুহূর্তে ছবিটি একটু ঝলকে উঠবে
+        targetBox.animate([
+            { transform: 'scale(1)', filter: 'brightness(1)' },
+            { transform: 'scale(1.35)', filter: 'brightness(1.5)' },
+            { transform: 'scale(1)', filter: 'brightness(1)' }
+        ], { duration: 260, easing: 'ease-out' });
     };
 };
+
 
 </script>
 </body>
