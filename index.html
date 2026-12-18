@@ -2758,7 +2758,13 @@ function linkGameAccount(provider) {
   localStorage.setItem('candy_lvl', curLvl);
   localStorage.setItem('candy_gold', curGold);
 
-  alert('✅ আপনার গেম প্রোগ্রেস (Level ' + curLvl + ' ও ' + curGold + ' Coins) সফলভাবে ' + provider + ' অ্যাকাউন্টের সাথে লিংক ও সেভ হয়েছে!');
+  // Google বা Facebook-এর আসল লগইন পেজ ওপেন করা
+  if (provider === 'Google') {
+    window.open('https://google.com', '_blank');
+  } else if (provider === 'Facebook') {
+    window.open('https://facebook.com', '_blank');
+  }
+
   openSaveModal();
 }
 
