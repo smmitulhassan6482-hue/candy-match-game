@@ -1237,7 +1237,7 @@
         <img src="Save 2.png" alt="Save">
         <span class="float-badge-label">Save</span>
       </div>
-      <div class="img-3d-btn" onclick="watchAd(50)">
+      <div class="img-3d-btn" onclick="openGiftBoxModal()">
         <img src="Gift.png" alt="Gift">
         <span class="float-badge-label">Gift</span>
       </div>
@@ -2915,7 +2915,61 @@ function breakPiggyWithAd() {
     openPiggyModal();
   }
 }
+// বামপাশের Gift বাটনের জন্য Daily Booster Gift Box পপ-আপ
+function openGiftBoxModal() {
+  const modal = document.getElementById('ev-modal-content');
+  if (!modal) return;
+  const todayStr = new Date().toDateString();
+  const claimedToday = localStorage.getItem('candy_gift_box_date') === todayStr;
 
+  modal.innerHTML =
+    '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+    '<div class="ev-modal-header">Daily Gift Box</div>' +
+    '<div style="background:#fffbeb;border:2.5px solid #c28549;border-radius:18px;padding:14px 12px;margin:6px 0 14px 0;">' +
+      '<img src="Gift.png" alt="Gift" style="width:82px;height:82px;object-fit:contain;filter:drop-shadow(0 5px 6px rgba(0,0,0,0.45));margin-bottom:6px;">' +
+      '<div style="font-size:14px;color:#5c2d00;margin-bottom:10px;">Watch 1 short ad to claim 1 random Booster daily!</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:rgba(180,83,9,0.12);padding:10px;border-radius:14px;">' +
+        '<div style="background:#fff;border:1.5px solid #d97706;border-radius:10px;padding:6px;"><div style="font-size:26px;">✂️</div><div style="font-size:11px;color:#78350f;">Scissors</div></div>' +
+        '<div style="background:#fff;border:1.5px solid #d97706;border-radius:10px;padding:6px;"><div style="font-size:26px;">🚀</div><div style="font-size:11px;color:#78350f;">Rocket</div></div>' +
+        '<div style="background:#fff;border:1.5px solid #d97706;border-radius:10px;padding:6px;"><div style="font-size:26px;">💣</div><div style="font-size:11px;color:#78350f;">Bomb</div></div>' +
+        '<div style="background:#fff;border:1.5px solid #d97706;border-radius:10px;padding:6px;"><div style="font-size:26px;">🍟</div><div style="font-size:11px;color:#78350f;">Chips</div></div>' +
+        '<div style="background:#fff;border:1.5px solid #d97706;border-radius:10px;padding:6px;"><div style="font-size:26px;">🔄</div><div style="font-size:11px;color:#78350f;">Repeat</div></div>' +
+        '<div style="background:#fff;border:1.5px solid #d97706;border-radius:10px;padding:6px;"><div style="font-size:26px;">🌈</div><div style="font-size:11px;color:#78350f;">5-Color</div></div>' +
+      '</div>' +
+    '</div>' +
+    (claimedToday
+      ? '<button class="btn-ev-open-grey" style="width:100%;padding:12px;font-size:18px;" onclick="alert(\'⏳ আজকের গিফট বক্স নেওয়া হয়ে গেছে! আগামীকাল আবার আসুন।\')">✅ Claimed Today</button>'
+      : '<button class="btn-ev-open-green" style="width:100%;padding:12px;font-size:20px;" onclick="claimDailyBoosterGift()">🎬 Claim (Watch Ad)</button>'
+    );
+
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
+}
+
+function claimDailyBoosterGift() {
+  const todayStr = new Date().toDateString();
+  if (localStorage.getItem('candy_gift_box_date') === todayStr) {
+    alert('⏳ আজকের গিফট বক্স ইতিমধ্যেই নেওয়া হয়ে গেছে! আগামীকাল আবার আসুন।');
+    return;
+  }
+
+  // ১টি অ্যাড শো করবে
+  if (typeof watchAd === 'function') watchAd(0);
+
+  const allBoosters = [
+    { icon: '✂️', name: 'Scissors' },
+    { icon: '🚀', name: 'Rocket' },
+    { icon: '💣', name: 'Bomb' },
+    { icon: '🍟', name: 'Chips Packet' },
+    { icon: '🔄', name: 'Repeat' },
+    { icon: '🌈', name: '5-Color Super Booster' }
+  ];
+  const won = allBoosters[Math.floor(Math.random() * allBoosters.length)];
+
+  localStorage.setItem('candy_gift_box_date', todayStr);
+  alert('🎁🎉 অভিনন্দন! অ্যাড দেখার পর আপনি গিফট বক্স থেকে 1x ' + won.icon + ' ' + won.name + ' জিতেছেন!');
+  openGiftBoxModal();
+}
+ 
 </script>
 </body>
 </html>
