@@ -1232,12 +1232,12 @@
     z-index: 9999;
     filter: drop-shadow(0 5px 6px rgba(0,0,0,0.5));
   }
-#game-screen .hud-center > *:not(#target) { display: none !important; }
-#target { display: flex !important; align-items: center !important; justify-content: center !important; gap: 10px !important; font-size: 28px !important; }
+#game-screen .hud-center > div:last-child { display: none !important; }
+#game-screen .hud-center > div:first-child > *:not(#target) { display: none !important; }
+#target { display: flex !important; align-items: center !important; justify-content: center !important; gap: 10px !important; font-size: 28px !important; width: 100% !important; }
 #target img { width: 46px !important; height: 46px !important; object-fit: contain !important; }
 .slow-arc-fly { position: fixed; width: 46px; height: 46px; z-index: 10000; pointer-events: none; display: flex; align-items: center; justify-content: center; font-size: 36px; }
 .slow-arc-fly img { width: 100%; height: 100%; object-fit: contain; }
-
 
 </style>
 </head>
@@ -3263,9 +3263,11 @@ setInterval(() => {
 }, 150);
 
 window.flyToTarget = function(cell) {
-    const box = document.querySelector('#target img') || document.getElementById('target');
+    const box = document.querySelector('#target img') || document.getElementById('target') || document.querySelector('#game-screen .hud-center');
     if (!cell || !box) return;
-    const s = cell.getBoundingClientRect(), e = box.getBoundingClientRect();
+    const s = cell.getBoundingClientRect();
+    let e = box.getBoundingClientRect();
+    if (e.width === 0) e = document.querySelector('#game-screen .hud-center').getBoundingClientRect();
     const sx = s.left + s.width / 2, sy = s.top + s.height / 2;
     const ex = e.left + e.width / 2, ey = e.top + e.height / 2;
     const el = document.createElement('div');
