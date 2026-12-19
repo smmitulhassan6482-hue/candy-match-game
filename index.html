@@ -1265,6 +1265,54 @@
 #target svg, #target span:first-child { font-size: 36px !important; width: 42px !important; height: 42px !important; display: inline-flex !important; align-items: center; justify-content: center; }
 .slow-arc-fly { position: fixed; width: 44px; height: 44px; z-index: 10000; pointer-events: none; display: flex; align-items: center; justify-content: center; font-size: 36px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
 .slow-arc-fly img { width: 100%; height: 100%; object-fit: contain; }
+/* পুরনো ভুল কমলা উড়ে যাওয়া বন্ধ করা */
+.flying-target-fruit { display: none !important; opacity: 0 !important; }
+
+/* উপরের কাঠের বক্সে স্বয়ংক্রিয়ভাবে বসানো বড় টার্গেট ছবির ডিজাইন */
+#custom-target-visual {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+#custom-target-visual img {
+    width: 44px !important;
+    height: 44px !important;
+    object-fit: contain !important;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.5));
+}
+
+/* বরফ বা জেলি টার্গেটের ছবি */
+.target-ice-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(185,230,255,0.78));
+    border: 2.5px solid #ffffff;
+    box-shadow: inset 0 0 8px rgba(255,255,255,0.9), 0 3px 6px rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+/* কাঠের বক্স টার্গেটের ছবি */
+.target-wood-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #b87a42, #7a481d);
+    border: 2.5px solid #4d290a;
+    box-shadow: inset 0 2px 3px rgba(255,220,180,0.6), 0 3px 6px rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
 
 </style>
 </head>
@@ -3284,31 +3332,68 @@ window.blastFX = function(cell, fIdx, pts) {
         setTimeout(() => star.remove(), 750);
     }
 };
-// ১. স্কোরবোর্ড থেকে 'Target:' লেখা ও বামের ছোট আইকন সরিয়ে শুধু বড় টার্গেট আইকন ও সংখ্যা রাখা
-setInterval(() => {
+// ১. উপরের স্কোরবোর্ডে সবসময় সঠিক টার্গেটের ছবি (বরফ/জেলি, কাঠের বক্স বা ফল) বসানো ও 'Target:' লেখা সরানো
+function syncTargetVisual() {
     const hc = document.querySelector('#game-screen .hud-center');
-    if (hc) {
-        hc.querySelectorAll('span, div, i, img').forEach(el => {
-            if (!el.closest('#target') && el.id !== 'target' && !el.querySelector('#target')) {
-                el.style.display = 'none';
-            }
-        });
-    }
-    const t = document.getElementById('target');
-    if (t && t.innerHTML.includes('Target:')) {
-        t.innerHTML = t.innerHTML.replace(/Target:\s*/gi, '');
-    }
-}, 150);
-
-// ২. বোর্ড থেকে বাউন্স করে উড়ে গিয়ে মাঝখানের টার্গেট আইকনে মিশে যাওয়া
-window.flyToTarget = function(cell) {
     const tEl = document.getElementById('target');
-    const box = (tEl && (tEl.querySelector('img, svg, span') || tEl)) || document.querySelector('#game-screen .hud-center');
+    if (!hc || !tEl) return;
+
+    // 'Target:' লেখা ও বামের ছোট আইকন লুকানো
+    hc.querySelectorAll('span, div, i, img').forEach(el => {
+        if (!el.closest('#target') && el.id !== 'target' && !el.querySelector('#target')) {
+            el.style.display = 'none';
+        }
+    });
+    if (tEl.innerHTML.includes('Target:')) {
+        tEl.innerHTML = tEl.innerHTML.replace(/Target:\s*/gi, '');
+    }
+
+    // যদি টার্গেট বক্সে কোনো ছবি না থাকে, তবে বোর্ড দেখে সঠিক ছবি বসিয়ে দেওয়া
+    const hasNativeImg = tEl.querySelector('img:not(.custom-t-img)');
+    let vis = document.getElementById('custom-target-visual');
+
+    if (hasNativeImg) {
+        if (vis) vis.remove();
+        return;
+    }
+
+    if (!vis) {
+        vis = document.createElement('span');
+        vis.id = 'custom-target-visual';
+        tEl.insertBefore(vis, tEl.firstChild);
+    }
+
+    // বোর্ডে বর্তমানে কী অবস্ট্যাকল বা টার্গেট আছে তা চেক করা
+    const board = document.getElementById('board');
+    if (!board) return;
+    const hasIce = board.querySelector('.jelly-bag, .has-jelly, [class*="jelly"], [class*="ice"]');
+    const hasWood = board.querySelector('.wood-box, [class*="wood"], [class*="crate"], [class*="box"]');
+
+    if (hasIce) {
+        vis.innerHTML = '<div class="target-ice-icon">❄️</div>';
+    } else if (hasWood) {
+        vis.innerHTML = '<div class="target-wood-icon">📦</div>';
+    } else {
+        const sampleFruit = board.querySelector('.cell img');
+        if (sampleFruit && sampleFruit.src) {
+            vis.innerHTML = `<img class="custom-t-img" src="${sampleFruit.src}">`;
+        }
+    }
+}
+setInterval(syncTargetVisual, 150);
+
+// ২. বোর্ড থেকে বাউন্স করে উড়ে গিয়ে উপরের ওই টার্গেট ছবির ওপর মিশে যাওয়া
+function launchExactTarget(cell) {
+    syncTargetVisual();
+    const tEl = document.getElementById('target');
+    const vis = document.getElementById('custom-target-visual');
+    const box = vis || (tEl && tEl.querySelector('img')) || tEl;
     if (!cell || !box) return;
 
     const s = cell.getBoundingClientRect();
     let e = box.getBoundingClientRect();
     if (e.width === 0) e = document.querySelector('#game-screen .hud-center').getBoundingClientRect();
+    if (s.width === 0) return;
 
     const sx = s.left + s.width / 2, sy = s.top + s.height / 2;
     const ex = e.left + e.width / 2, ey = e.top + e.height / 2;
@@ -3318,21 +3403,18 @@ window.flyToTarget = function(cell) {
     el.style.left = sx + 'px';
     el.style.top = sy + 'px';
 
-    // বরফ/জেলি, কাঠের বক্স নাকি ফল উড়ে যাবে তা নির্ধারণ
-    const img = cell.querySelector('img');
-    if (cell.querySelector('.jelly-bag') || cell.classList.contains('has-jelly')) {
-        el.innerHTML = '<div style="width:40px;height:40px;border-radius:10px;background:rgba(210,235,255,0.85);border:2.5px solid #ffffff;box-shadow:0 0 10px #fff;display:flex;align-items:center;justify-content:center;font-size:24px;">❄️</div>';
-    } else if (cell.querySelector('.wood-box')) {
-        el.textContent = '📦';
-    } else if (img && img.src) {
-        el.innerHTML = `<img src="${img.src}">`;
+    // উপরের বক্সে যে ছবিটি আছে, হুবহু সেটিই কপি করে উড়িয়ে নেওয়া
+    if (vis && vis.innerHTML) {
+        el.innerHTML = vis.innerHTML;
+    } else if (tEl && tEl.querySelector('img')) {
+        el.innerHTML = `<img src="${tEl.querySelector('img').src}">`;
     } else {
-        el.textContent = cell.textContent.trim() || '🍹';
+        const cellImg = cell.querySelector('img');
+        el.innerHTML = cellImg ? `<img src="${cellImg.src}">` : '<div class="target-ice-icon">❄️</div>';
     }
 
     document.body.appendChild(el);
 
-    // প্রথমে নিচের দিকে হালকা বাউন্স (+32px), তারপর বাঁকা পথে উড়ে গিয়ে মাঝখানের টার্গেটে মেশা
     const cx = (sx + ex) / 2 + (sx > ex ? 45 : -45);
     const cy = (sy + ey) / 2;
 
@@ -3349,7 +3431,9 @@ window.flyToTarget = function(cell) {
             { transform: 'scale(1)' }
         ], { duration: 280 });
     };
-};
+}
+
+window.flyToTarget = launchExactTarget;
 
 
 </script>
