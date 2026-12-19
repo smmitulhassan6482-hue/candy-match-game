@@ -1223,62 +1223,9 @@
     z-index: 9998;
     animation: floatScore10 0.65s ease-out forwards;
   }
-  .flying-target-fruit {
-    position: fixed;
-    width: 38px;
-    height: 38px;
-    object-fit: contain;
-    pointer-events: none;
-    z-index: 9999;
-    filter: drop-shadow(0 5px 6px rgba(0,0,0,0.5));
-  }
-/* ১. মাঝখানের বক্সে শুধু বড় টার্গেট ছবি ও সংখ্যা রাখা (স্কোর ও প্রোগ্রেস বার লুকানো) */
-#game-screen .hud-center {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-}
-
-#game-screen .hud-center .score-wrap,
-#game-screen .hud-center .progress-bar,
-#game-screen .hud-center .prog-wrap {
+  /* ১. শুধু যে লেভেলে জেলি/বরফ মিশন নেই, সেখানে সাদা বরফ বক্স লুকানো */
+#game-screen.no-jelly-mission .jelly-bag {
     display: none !important;
-}
-
-#target {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 12px !important;
-    font-size: 30px !important;
-    font-weight: 900 !important;
-    color: #ffffff !important;
-}
-
-#target img {
-    width: 44px !important;
-    height: 44px !important;
-    object-fit: contain !important;
-}
-
-/* ২. যে লেভেলে বরফ টার্গেট নেই, সেখানে সাদা বরফ বক্স লুকানো */
-#game-screen.no-ice-target .jelly-bag,
-#game-screen.no-ice-target .has-jelly,
-#game-screen.no-ice-target [class*="jelly"],
-#game-screen.no-ice-target [class*="ice"] {
-    display: none !important;
-    opacity: 0 !important;
-}
-/* ১. বোর্ডের মাঝখানের সাদা বরফ/জেলি বক্সের দুটি লাইন স্থায়ীভাবে বন্ধ করা */
-.jelly-bag,
-.has-jelly,
-[class*="jelly"],
-[class*="ice"] {
-    display: none !important;
-    opacity: 0 !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
 }
 
 /* ২. উপরের কাঠের বক্সে শুধু বড় টার্গেট ছবি ও সংখ্যা দেখানো */
@@ -1288,16 +1235,48 @@
     justify-content: center !important;
 }
 
-#target {
+#game-screen .hud-center > div:first-child {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    margin: 0 !important;
+}
+
+#game-screen .hud-center > div:last-child,
+#game-screen .hud-center > div:first-child > span:last-child {
+    display: none !important;
+}
+
+#mission-icon-badge {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 12px !important;
+    margin-right: 10px !important;
+    font-size: 36px !important;
+}
+
+#mission-icon-badge img {
+    width: 44px !important;
+    height: 44px !important;
+    object-fit: contain !important;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.5)) !important;
+}
+
+#target {
     font-size: 30px !important;
     font-weight: 900 !important;
     color: #ffffff !important;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8) !important;
 }
 
+/* ৩. বোর্ড ও উপরের বার লাফানো বন্ধ করা */
+#board, #board-wrap, #game-screen .hud, #game-screen .hud-center {
+    animation: none !important;
+    transform: none !important;
+}
+
+/* ৪. টার্গেট আইটেম বাউন্স করে উড়ে যাওয়ার স্টাইল */
 .slow-arc-fly {
     position: fixed;
     width: 44px;
@@ -1307,7 +1286,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 34px;
+    font-size: 36px;
+    filter: drop-shadow(0 5px 8px rgba(0,0,0,0.5));
 }
 
 .slow-arc-fly img {
@@ -1315,12 +1295,7 @@
     height: 100%;
     object-fit: contain;
 }
-/* ফল ফাটলে পুরো বোর্ড ও উপরের স্কোরবোর্ড লাফানো/ঝাঁকুনি বন্ধ করা */
-#board, #board-wrap, #game-screen .hud, #game-screen .hud-center {
-    animation: none !important;
-    transform: none !important;
-    transition: none !important;
-}
+
 </style>
 </head>
 <body>
@@ -1630,7 +1605,7 @@ function flyRkt(c1, c2, fr) {
     setTimeout(() => { rk.remove(); ok(); }, 290);
   });
 }
-function flyToTarget(cell, fIdx, iconStr = '') {
+function old_flyToTarget(cell, fIdx, iconStr = '') {
   const targetBox = document.getElementById('target');
   if (!cell || !targetBox) return;
   const s = cell.getBoundingClientRect();
@@ -3339,115 +3314,92 @@ window.blastFX = function(cell, fIdx, pts) {
         setTimeout(() => star.remove(), 750);
     }
 };
-// ১. মূল গেমের আসল টার্গেট ফল/অবস্ট্যাকল নিখুঁতভাবে ধরে উপরের বক্সে দেখানো
-let fixedTargetSrc = '';
-let fixedTargetType = '';
-let lastLvlSignature = '';
-
-function syncTargetVisual() {
+// ১. মূল গেমের আসল missionType ও targetFruitId অনুযায়ী উপরের বক্স ও সাদা বরফ নিয়ন্ত্রণ
+function applyTrueMissionUI() {
+    const gs = document.getElementById('game-screen');
     const hc = document.querySelector('#game-screen .hud-center');
     const tEl = document.getElementById('target');
-    const lvlEl = document.getElementById('lvl-num') || document.querySelector('.lvl-title');
     if (!hc || !tEl) return;
 
-    // বামের ছোট আইকন ও 'Target:' লেখা লুকানো
-    hc.querySelectorAll('*').forEach(el => {
-        if (el !== tEl && !tEl.contains(el) && !el.contains(tEl)) {
-            el.style.display = 'none';
+    // 'Target:' লেখাটি সরিয়ে শুধু সংখ্যা রাখা
+    if (tEl.parentElement) {
+        tEl.parentElement.childNodes.forEach(n => {
+            if (n.nodeType === 3 && n.textContent.includes('Target')) n.textContent = '';
+        });
+    }
+
+    // শুধু 'jelly' মিশন লেভেলেই সাদা বরফ বক্স দেখাবে, বাকি লেভেলে লুকাবে
+    if (gs && typeof missionType !== 'undefined') {
+        if (missionType === 'jelly') gs.classList.remove('no-jelly-mission');
+        else gs.classList.add('no-jelly-mission');
+    }
+
+    // উপরের বড় টার্গেট ছবি আপডেট রাখা
+    const iconEl = document.getElementById('mission-icon-badge');
+    if (iconEl && typeof missionType !== 'undefined') {
+        let wantHTML = '';
+        if (missionType === 'fruit' && typeof RAW_FRUITS !== 'undefined' && RAW_FRUITS[targetFruitId]) {
+            wantHTML = `<img src="${RAW_FRUITS[targetFruitId]}">`;
+        } else if (missionType === 'box') {
+            wantHTML = `<div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#b87a42,#7a481d);border:2.5px solid #4d290a;display:flex;align-items:center;justify-content:center;font-size:22px;">📦</div>`;
+        } else if (missionType === 'juice') {
+            wantHTML = '🍹';
+        } else {
+            wantHTML = `<div style="width:38px;height:38px;border-radius:9px;background:rgba(210,240,255,0.9);border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:22px;">❄️</div>`;
         }
-    });
-    [hc, tEl.parentElement].forEach(p => {
-        if (p) p.childNodes.forEach(n => { if (n.nodeType === 3) n.textContent = ''; });
-    });
-
-    const numOnly = tEl.textContent.replace(/[^0-9]/g, '').trim();
-    const curLvl = lvlEl ? lvlEl.textContent.trim() : '';
-    if (!numOnly) return;
-
-    if (lastLvlSignature !== curLvl) {
-        lastLvlSignature = curLvl;
-        fixedTargetSrc = '';
-        fixedTargetType = '';
-    }
-
-    // মূল গেমের আসল টার্গেট ভেরিয়েবল থেকে সঠিক ছবি নেওয়া
-    if (!fixedTargetType) {
-        const nativeImg = tEl.querySelector('img:not(.fixed-t-img)');
-        const rawTxt = tEl.textContent.replace(/Target:|[\d\s]/gi, '').trim();
-        const board = document.getElementById('board');
-
-        if (nativeImg && nativeImg.src) {
-            fixedTargetType = 'fruit';
-            fixedTargetSrc = nativeImg.src;
-        } else if (typeof targetFruit !== 'undefined' && typeof fruits !== 'undefined' && fruits[targetFruit]) {
-            fixedTargetType = 'fruit';
-            fixedTargetSrc = fruits[targetFruit];
-        } else if (rawTxt.includes('🧊') || rawTxt.includes('❄')) {
-            fixedTargetType = 'ice';
-        } else if (rawTxt.includes('📦') || rawTxt.includes('🟫') || (board && board.querySelector('.wood-box, [class*="wood"], [class*="crate"]'))) {
-            fixedTargetType = 'wood';
-        }
-    }
-
-    let html = '';
-    if (fixedTargetType === 'fruit' && fixedTargetSrc) {
-        html = `<img class="fixed-t-img" src="${fixedTargetSrc}" style="width:42px;height:42px;object-fit:contain;"> <span>${numOnly}</span>`;
-    } else if (fixedTargetType === 'ice') {
-        html = `<div style="width:38px;height:38px;border-radius:9px;background:rgba(210,240,255,0.9);border:2.5px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;">❄️</div> <span>${numOnly}</span>`;
-    } else if (fixedTargetType === 'wood') {
-        html = `<div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#b87a42,#7a481d);border:2.5px solid #4d290a;display:inline-flex;align-items:center;justify-content:center;font-size:22px;">📦</div> <span>${numOnly}</span>`;
-    }
-
-    if (html && tEl.innerHTML !== html) {
-        tEl.innerHTML = html;
+        if (iconEl.innerHTML !== wantHTML) iconEl.innerHTML = wantHTML;
     }
 }
-setInterval(syncTargetVisual, 120);
+setInterval(applyTrueMissionUI, 100);
 
-// ২. ফল ফাটার সাথে সাথে আসল টার্গেট হলে সেটি বাউন্স করে উড়ে গিয়ে উপরে মিশবে
-const _prevBlast = window.blastFX;
-window.blastFX = function(cell, fIdx, pts) {
-    if (_prevBlast) _prevBlast(cell, fIdx, pts);
-    if (!cell) return;
+// ২. মূল গেমের flyToTarget ফাংশন আপগ্রেড: আসল টার্গেট আইটেমটি নিচে বাউন্স করে উড়ে গিয়ে উপরের ছবিতে মিশবে
+window.flyToTarget = function(cell, fIdx, iconStr = '') {
+    const iconEl = document.getElementById('mission-icon-badge') || document.getElementById('target');
+    if (!cell || !iconEl) return;
 
-    const tEl = document.getElementById('target');
-    const targetVisual = tEl ? tEl.querySelector('img, div') : null;
-    if (!targetVisual) return;
+    const s = cell.getBoundingClientRect();
+    const d = iconEl.getBoundingClientRect();
+    if (s.width === 0 || d.width === 0) return;
 
-    const cellImg = cell.querySelector('img');
-    // যে ফলটি ভাঙল সেটি যদি আসল টার্গেট ফলের সাথে মিলে যায় তবেই উড়বে
-    if (fixedTargetType === 'fruit' && cellImg && cellImg.src === fixedTargetSrc) {
-        const s = cell.getBoundingClientRect();
-        const e = targetVisual.getBoundingClientRect();
-        if (s.width === 0 || e.width === 0) return;
+    const sx = s.left + s.width / 2, sy = s.top + s.height / 2;
+    const ex = d.left + d.width / 2, ey = d.top + d.height / 2;
 
-        const sx = s.left + s.width / 2, sy = s.top + s.height / 2;
-        const ex = e.left + e.width / 2, ey = e.top + e.height / 2;
+    const fly = document.createElement('div');
+    fly.className = 'slow-arc-fly';
+    fly.style.left = sx + 'px';
+    fly.style.top = sy + 'px';
 
-        const el = document.createElement('div');
-        el.className = 'slow-arc-fly';
-        el.style.left = sx + 'px';
-        el.style.top = sy + 'px';
-        el.innerHTML = `<img src="${fixedTargetSrc}">`;
-        document.body.appendChild(el);
-
-        const cx = (sx + ex) / 2 + (sx > ex ? 45 : -45);
-        const cy = (sy + ey) / 2;
-
-        el.animate([
-            { transform: 'translate(-50%, -50%) scale(1)', offset: 0 },
-            { transform: 'translate(-50%, calc(-50% + 28px)) scale(1.15)', offset: 0.25 },
-            { transform: `translate(calc(-50% + ${cx - sx}px), calc(-50% + ${cy - sy}px)) scale(1.05)`, offset: 0.65 },
-            { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1)`, offset: 1 }
-        ], { duration: 1050, easing: 'ease-in-out' }).onfinish = () => {
-            el.remove();
-            targetVisual.animate([
-                { transform: 'scale(1)' },
-                { transform: 'scale(1.25)' },
-                { transform: 'scale(1)' }
-            ], { duration: 240 });
-        };
+    // আসল মিশন অনুযায়ী সঠিক আইটেম উড়ে যাবে (ফল হলে আসল টার্গেট ফল, বক্স হলে বক্স, বরফ হলে বরফ)
+    if (typeof missionType !== 'undefined') {
+        if (missionType === 'fruit' && typeof RAW_FRUITS !== 'undefined' && RAW_FRUITS[targetFruitId]) {
+            fly.innerHTML = `<img src="${RAW_FRUITS[targetFruitId]}">`;
+        } else if (missionType === 'box') {
+            fly.innerHTML = `<div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#b87a42,#7a481d);border:2.5px solid #4d290a;display:flex;align-items:center;justify-content:center;font-size:22px;">📦</div>`;
+        } else if (missionType === 'juice') {
+            fly.textContent = '🍹';
+        } else {
+            fly.innerHTML = `<div style="width:38px;height:38px;border-radius:9px;background:rgba(210,240,255,0.9);border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:22px;">❄️</div>`;
+        }
     }
+
+    document.body.appendChild(fly);
+
+    const cx = (sx + ex) / 2 + (sx > ex ? 45 : -45);
+    const cy = (sy + ey) / 2;
+
+    fly.animate([
+        { transform: 'translate(-50%, -50%) scale(1)', offset: 0 },
+        { transform: 'translate(-50%, calc(-50% + 28px)) scale(1.15)', offset: 0.25 },
+        { transform: `translate(calc(-50% + ${cx - sx}px), calc(-50% + ${cy - sy}px)) scale(1.05)`, offset: 0.65 },
+        { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1)`, offset: 1 }
+    ], { duration: 1050, easing: 'ease-in-out' }).onfinish = () => {
+        fly.remove();
+        iconEl.animate([
+            { transform: 'scale(1)' },
+            { transform: 'scale(1.28)' },
+            { transform: 'scale(1)' }
+        ], { duration: 240 });
+    };
 };
 
 </script>
