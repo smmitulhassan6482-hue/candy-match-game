@@ -2297,6 +2297,8 @@ function updUI() {
 
 let isBonusRunning = false;
 
+let isBonusRunning = false;
+
 async function checkEnd() {
   const hand = document.getElementById('guide-hand');
   if (hand) hand.style.display = 'none';
@@ -2313,10 +2315,10 @@ async function checkEnd() {
       ban.innerHTML = '<div style="font-size:64px;">⭐</div><div style="font-size:38px;font-weight:900;color:#fde047;text-align:center;text-shadow:0 4px 0 #92400e;">Level<br>Complete!</div>';
       document.body.appendChild(ban);
       playSound('star');
-      await wait(1100);
+      await wait(1000);
       ban.remove();
 
-      // ২. অবশিষ্ট Moves থাকলে বুস্টার পড়া ও দ্রুত ব্লাস্ট
+      // ২. অবশিষ্ট Moves থাকলে বুস্টার বোর্ডে বসা
       if (moves > 0) {
         skipUi = document.createElement('div');
         skipUi.style.cssText = 'position:fixed;inset:0;z-index:10025;display:flex;align-items:flex-end;justify-content:center;padding-bottom:105px;cursor:pointer;color:#fff;font-size:22px;font-weight:900;text-shadow:0 3px 6px #000;';
@@ -2328,36 +2330,52 @@ async function checkEnd() {
         const sx = sRect.left + 28, sy = sRect.top + 28;
         const cells = Array.from(document.querySelectorAll('#board .cell:not(.void)'));
         const landed = [];
+        const used = new Set();
 
         while (moves > 0 && cells.length) {
           moves--; document.getElementById('moves').innerText = moves;
           if (skip) { score += 250; continue; }
 
-          const cell = cells[Math.floor(Math.random() * cells.length)];
+          let pool = cells.filter(c => !used.has(c));
+          if (!pool.length) { used.clear(); pool = cells; }
+          const cell = pool[Math.floor(Math.random() * pool.length)];
+          used.add(cell);
+
           const isRkt = Math.random() > 0.5;
           const src = isRkt ? SP_IMGS[4] : SP_IMGS[2];
           const eRect = cell.getBoundingClientRect();
 
           const fly = document.createElement('img');
           fly.src = src;
-          fly.style.cssText = `position:fixed;left:${sx}px;top:${sy}px;width:38px;height:38px;z-index:10015;pointer-events:none;transition:all 0.12s ease-out;`;
+          fly.style.cssText = `position:fixed;left:${sx}px;top:${sy}px;width:38px;height:38px;z-index:10015;pointer-events:none;transition:all 0.11s ease-out;`;
           document.body.appendChild(fly);
           requestAnimationFrame(() => { fly.style.left = (eRect.left + 5) + 'px'; fly.style.top = (eRect.top + 5) + 'px'; });
-          setTimeout(() => fly.remove(), 130);
+          setTimeout(() => fly.remove(), 120);
 
-          const img = cell.querySelector('img');
-          if (img) img.src = src;
+          if (cell.firstChild) {
+            cell.firstChild.dataset.k = ''; // ক্যাশ রিসেট যাতে পরে ছবি আটকে না থাকে
+            cell.firstChild.innerHTML = `<img src="${src}" class="fruit-img booster-img">`;
+          }
           landed.push({ r: +cell.dataset.r, c: +cell.dataset.c, cell, isRkt });
           playSound('click');
-          await wait(45);
+          await wait(40);
         }
 
-        // ৩. ভিডিওর মতো দ্রুত চেইন ব্লাস্ট
+        // ৩. প্রতিটি বুস্টার ফাটার সাথে সাথে বোর্ড থেকে ভ্যানিশ হওয়া
         if (!skip && landed.length) {
           await wait(120);
           let blastSet = new Set();
           for (const b of landed) {
             if (skip) { score += 250; continue; }
+
+            // ফাটার সাথে সাথে ওই সেলের বুস্টার ছবি মুছে ফেলা
+            if (b.cell.firstChild) {
+              b.cell.firstChild.innerHTML = '';
+              b.cell.firstChild.dataset.k = '';
+            }
+            blastFX(b.cell, 0, 250);
+            score += 250;
+
             if (b.isRkt) {
               const horiz = Math.random() > 0.5;
               playSound('rocket'); triggerLaserBeam(b.cell, horiz);
@@ -2372,11 +2390,22 @@ async function checkEnd() {
                 if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && grid[nr][nc] !== -2) blastSet.add(nr + ',' + nc);
               }
             }
-            await wait(60);
+            await wait(65);
           }
-          const matches = Array.from(blastSet).map(k => ({ r: +k.split(',')[0], c: +k.split(',')[1] }));
+
+          // সব ফাটা ঘরের ক্যাশ ক্লিয়ার করে নতুন ফল নামানো
+          const matches = Array.from(blastSet).map(k => {
+            const [r, c] = k.split(',').map(Number);
+            const cEl = boardEl.children[r * 8 + c];
+            if (cEl && cEl.firstChild) cEl.firstChild.dataset.k = '';
+            return { r, c };
+          });
           if (matches.length) await runM({ matches, newSpecials: [] }, 2);
         }
+
+        // স্কিপ চাপলেও যেন কোনো বুস্টার বোর্ডে আটকে না থাকে
+        landed.forEach(b => { if (b.cell.firstChild) b.cell.firstChild.dataset.k = ''; });
+        drawBoard();
         updUI();
       }
 
