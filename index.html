@@ -3337,26 +3337,22 @@ function syncTargetVisual() {
     const tEl = document.getElementById('target');
     if (!hc || !tEl) return;
 
-    // 'Target:' লেখা, ছোট আইকন ও ডানের ★ 0 স্কোর লুকানো
-    if (tEl.parentElement) {
-        Array.from(tEl.parentElement.children).forEach(el => {
-            if (el.id !== 'target' && !el.querySelector('#target')) {
-                el.style.display = 'none';
-            }
-        });
-    }
+    // মাঝখানের বক্সের ভেতরে #target ছাড়া বাকি সব লেখা/আইকন ('🧊 Target:' ও '★ 90') লুকানো
+    hc.querySelectorAll('*').forEach(el => {
+        if (el !== tEl && !tEl.contains(el) && !el.contains(tEl)) {
+            el.style.display = 'none';
+        }
+    });
 
-    // শুধু সংখ্যা রেখে 'Target:' লেখা ও ছোট আইকন সরানো
+    // শুধু সংখ্যা রেখে 'Target:' টেক্সট মুছে দেওয়া
     const numOnly = tEl.textContent.replace(/[^0-9]/g, '').trim();
     const isIceLevel = tEl.innerHTML.includes('❄️') || tEl.innerHTML.includes('🧊') || hc.innerHTML.includes('🧊');
 
-    // শুধু বরফ টার্গেট লেভেলেই সাদা বরফ বক্স দেখানো
     if (gs) {
         if (isIceLevel) gs.classList.remove('no-ice-target');
         else gs.classList.add('no-ice-target');
     }
 
-    // মাঝখানে বড় টার্গেট ছবি ও সংখ্যা বসানো
     const board = document.getElementById('board');
     if (!board || !numOnly) return;
 
@@ -3375,14 +3371,11 @@ function syncTargetVisual() {
         }
     }
 
-    if (iconHTML && !tEl.querySelector('.big-t-img') && !tEl.dataset.syncedNum) {
+    if (iconHTML) {
         tEl.innerHTML = `${iconHTML} <span>${numOnly}</span>`;
-    } else if (iconHTML && tEl.lastElementChild) {
-        tEl.lastElementChild.textContent = numOnly;
     }
 }
 setInterval(syncTargetVisual, 150);
-
 
 // ২. বোর্ড থেকে বাউন্স করে উড়ে গিয়ে উপরের ছবিতে মিশে যাওয়া (স্ক্রিন সবুজ না করে)
 function launchExactTarget(cell) {
