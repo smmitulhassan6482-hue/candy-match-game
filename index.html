@@ -1232,6 +1232,35 @@
     z-index: 9999;
     filter: drop-shadow(0 5px 6px rgba(0,0,0,0.5));
   }
+/* স্কোরবোর্ডের নিচের সবুজ লোডিং দাগ লুকানো */
+#game-screen .hud-center .progress-bar,
+#game-screen .hud-center .prog-wrap,
+#game-screen .hud-center > div:last-child:not(#target) {
+    display: none !important;
+}
+
+/* মাঝখানে বোর্ডের ফলের সমান বড় টার্গেট ছবি ও সংখ্যা */
+#game-screen .hud-center {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+#target {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    font-size: 28px !important;
+    font-weight: 900 !important;
+}
+
+#target img {
+    width: 44px !important;
+    height: 44px !important;
+    object-fit: contain !important;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)) !important;
+}
 
 </style>
 </head>
@@ -3251,6 +3280,21 @@ window.blastFX = function(cell, fIdx, pts) {
         setTimeout(() => star.remove(), 750);
     }
 };
+// স্কোরবোর্ড থেকে 'Target:' লেখা ও ছোট আইকন সরিয়ে শুধু বড় টার্গেট ছবি ও সংখ্যা রাখা
+setInterval(() => {
+    const hc = document.querySelector('#game-screen .hud-center');
+    if (hc) {
+        hc.querySelectorAll('span, div').forEach(el => {
+            if (el.id !== 'target' && !el.querySelector('#target') && el.textContent.includes('Target')) {
+                el.style.display = 'none';
+            }
+        });
+    }
+    const t = document.getElementById('target');
+    if (t && t.innerHTML.includes('Target:')) {
+        t.innerHTML = t.innerHTML.replace(/Target:\s*/gi, '');
+    }
+}, 150);
 
 </script>
 </body>
