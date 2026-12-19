@@ -3384,6 +3384,15 @@ function launchExactTarget(cell) {
         const targetVisual = tEl ? (tEl.querySelector('img, div, span') || tEl) : null;
         if (!cell || !targetVisual) return;
 
+        // চেক করা বর্তমান লেভেলের টার্গেট বরফ (❄️) কি না
+        const isIceLevel = tEl.innerHTML.includes('❄️') || tEl.innerHTML.includes('🧊');
+
+        // যদি বরফ টার্গেট লেভেল হয়, তবে শুধু যে সেলে বরফ আছে সেখান থেকেই বরফ উড়বে (সাধারণ ফল উড়বে না)
+        if (isIceLevel) {
+            const hasIceOnCell = cell.querySelector('.jelly-bag, .has-jelly, [class*="jelly"], [class*="ice"]') || cell.classList.contains('has-jelly');
+            if (!hasIceOnCell) return; // সাধারণ ফল ম্যাচ হলে উড়ে যাবে না
+        }
+
         const s = cell.getBoundingClientRect();
         const e = targetVisual.getBoundingClientRect();
         if (s.width === 0 || e.width === 0) return;
@@ -3396,12 +3405,15 @@ function launchExactTarget(cell) {
         el.style.left = sx + 'px';
         el.style.top = sy + 'px';
 
-        const tImg = tEl.querySelector('img');
-        if (tImg && tImg.src) {
-            el.innerHTML = `<img src="${tImg.src}">`;
+        // টার্গেট অনুযায়ী সঠিক আইটেম উড়ানো (বরফ হলে সাদা বরফ বক্স, তা না হলে উপরের টার্গেট ছবি)
+        if (isIceLevel) {
+            el.innerHTML = `<div style="width:40px;height:40px;border-radius:10px;background:rgba(210,240,255,0.92);border:2.5px solid #fff;box-shadow:0 0 10px #fff;display:flex;align-items:center;justify-content:center;font-size:24px;">❄️</div>`;
         } else {
-            const cellImg = cell.querySelector('img');
-            el.innerHTML = cellImg ? `<img src="${cellImg.src}">` : '📦';
+            const tImg = tEl.querySelector('img');
+            const tBox = tEl.querySelector('div, span');
+            if (tImg && tImg.src) el.innerHTML = `<img src="${tImg.src}">`;
+            else if (tBox && tBox.innerHTML.trim()) el.innerHTML = tBox.innerHTML;
+            else return;
         }
 
         document.body.appendChild(el);
