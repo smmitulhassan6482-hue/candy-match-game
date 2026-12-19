@@ -1269,26 +1269,30 @@
     display: none !important;
     opacity: 0 !important;
 }
-/* ১. টার্গেট ভাঙলে স্ক্রিন সবুজ হয়ে যাওয়া বন্ধ করা */
-body, html, #game-screen {
-    background-color: transparent !important;
+/* ১. বোর্ডের মাঝখানের সাদা বরফ/জেলি বক্সের দুটি লাইন স্থায়ীভাবে বন্ধ করা */
+.jelly-bag,
+.has-jelly,
+[class*="jelly"],
+[class*="ice"] {
+    display: none !important;
+    opacity: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
 }
 
-/* ২. মাঝখানের বক্সে শুধু বড় টার্গেট ছবি ও সংখ্যা রাখা (Target: ও ★ স্কোর লুকানো) */
+/* ২. উপরের কাঠের বক্সে শুধু বড় টার্গেট ছবি ও সংখ্যা দেখানো */
 #game-screen .hud-center {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
 }
 
-#game-screen .hud-center > div:first-child { display: flex !important; align-items: center !important; justify-content: center !important; }
-#game-screen .hud-center > div:not(:first-child) { display: none !important; }
-
 #target {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 10px !important;
+    gap: 12px !important;
     font-size: 30px !important;
     font-weight: 900 !important;
     color: #ffffff !important;
@@ -3331,43 +3335,36 @@ window.blastFX = function(cell, fIdx, pts) {
     }
 };
 // ১. মাঝখানের বক্স থেকে শুধু 'Target:', ছোট আইস আইকন এবং ★ স্কোর সরিয়ে বড় টার্গেট ছবি ও সংখ্যা রাখা
+// ১. উপরের স্কোরবোর্ড থেকে '🧊 Target:' লেখা সরিয়ে আসল টার্গেট (কাঠের বক্স বা ফল) ও সংখ্যা দেখানো
 function syncTargetVisual() {
-    const gs = document.getElementById('game-screen');
     const hc = document.querySelector('#game-screen .hud-center');
     const tEl = document.getElementById('target');
     if (!hc || !tEl) return;
 
-    // মাঝখানের বক্সের ভেতরে #target ছাড়া বাকি সব লেখা/আইকন ('🧊 Target:' ও '★ 90') লুকানো
+    // বামের ছোট আইকন ও 'Target:' লেখা সম্পূর্ণ সরিয়ে দেওয়া
     hc.querySelectorAll('*').forEach(el => {
         if (el !== tEl && !tEl.contains(el) && !el.contains(tEl)) {
             el.style.display = 'none';
         }
     });
+    [hc, tEl.parentElement].forEach(p => {
+        if (p) p.childNodes.forEach(n => { if (n.nodeType === 3) n.textContent = ''; });
+    });
 
-    // শুধু সংখ্যা রেখে 'Target:' টেক্সট মুছে দেওয়া
     const numOnly = tEl.textContent.replace(/[^0-9]/g, '').trim();
-    const isIceLevel = tEl.innerHTML.includes('❄️') || tEl.innerHTML.includes('🧊') || hc.innerHTML.includes('🧊');
-
-    if (gs) {
-        if (isIceLevel) gs.classList.remove('no-ice-target');
-        else gs.classList.add('no-ice-target');
-    }
-
     const board = document.getElementById('board');
     if (!board || !numOnly) return;
 
+    // বোর্ডে কাঠের বক্স/তালা আছে কি না তা দেখে আসল টার্গেট ছবি বসানো
+    const hasWood = board.querySelector('.wood-box, [class*="wood"], [class*="crate"], [class*="lock"], [class*="box"]');
     let iconHTML = '';
-    const nativeImg = tEl.querySelector('img:not(.big-t-img)');
-    if (nativeImg && nativeImg.src) {
-        iconHTML = `<img class="big-t-img" src="${nativeImg.src}" style="width:42px;height:42px;object-fit:contain;">`;
-    } else if (isIceLevel) {
-        iconHTML = `<div style="width:38px;height:38px;border-radius:9px;background:rgba(210,240,255,0.9);border:2.5px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;">❄️</div>`;
-    } else if (board.querySelector('.wood-box, [class*="wood"], [class*="crate"]')) {
-        iconHTML = `<span style="font-size:34px;">📦</span>`;
+
+    if (hasWood) {
+        iconHTML = `<div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#b87a42,#7a481d);border:2.5px solid #4d290a;display:inline-flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 3px 6px rgba(0,0,0,0.45);">📦</div>`;
     } else {
         const fruitImg = board.querySelector('.cell img');
         if (fruitImg && fruitImg.src) {
-            iconHTML = `<img class="big-t-img" src="${fruitImg.src}" style="width:42px;height:42px;object-fit:contain;">`;
+            iconHTML = `<img src="${fruitImg.src}" style="width:42px;height:42px;object-fit:contain;">`;
         }
     }
 
@@ -3377,21 +3374,12 @@ function syncTargetVisual() {
 }
 setInterval(syncTargetVisual, 150);
 
-// ২. বোর্ড থেকে বাউন্স করে উড়ে গিয়ে উপরের ছবিতে মিশে যাওয়া (স্ক্রিন সবুজ না করে)
-function launchExactTarget(cell) {
+// ২. বোর্ড থেকে কাঠের বক্স বা টার্গেট ফল ভাঙলেই সেটি বাউন্স করে উড়ে গিয়ে উপরে মিশবে
+window.flyToTarget = function(cell) {
     try {
         const tEl = document.getElementById('target');
-        const targetVisual = tEl ? (tEl.querySelector('img, div, span') || tEl) : null;
+        const targetVisual = tEl ? (tEl.querySelector('img, div') || tEl) : null;
         if (!cell || !targetVisual) return;
-
-        // চেক করা বর্তমান লেভেলের টার্গেট বরফ (❄️) কি না
-        const isIceLevel = tEl.innerHTML.includes('❄️') || tEl.innerHTML.includes('🧊');
-
-        // যদি বরফ টার্গেট লেভেল হয়, তবে শুধু যে সেলে বরফ আছে সেখান থেকেই বরফ উড়বে (সাধারণ ফল উড়বে না)
-        if (isIceLevel) {
-            const hasIceOnCell = cell.querySelector('.jelly-bag, .has-jelly, [class*="jelly"], [class*="ice"]') || cell.classList.contains('has-jelly');
-            if (!hasIceOnCell) return; // সাধারণ ফল ম্যাচ হলে উড়ে যাবে না
-        }
 
         const s = cell.getBoundingClientRect();
         const e = targetVisual.getBoundingClientRect();
@@ -3405,15 +3393,12 @@ function launchExactTarget(cell) {
         el.style.left = sx + 'px';
         el.style.top = sy + 'px';
 
-        // টার্গেট অনুযায়ী সঠিক আইটেম উড়ানো (বরফ হলে সাদা বরফ বক্স, তা না হলে উপরের টার্গেট ছবি)
-        if (isIceLevel) {
-            el.innerHTML = `<div style="width:40px;height:40px;border-radius:10px;background:rgba(210,240,255,0.92);border:2.5px solid #fff;box-shadow:0 0 10px #fff;display:flex;align-items:center;justify-content:center;font-size:24px;">❄️</div>`;
+        // উপরের স্কোরবোর্ডে যা টার্গেট আছে (কাঠের বক্স বা ফল), ঠিক সেটিই উড়ে যাবে
+        const tImg = tEl.querySelector('img');
+        if (tImg && tImg.src) {
+            el.innerHTML = `<img src="${tImg.src}">`;
         } else {
-            const tImg = tEl.querySelector('img');
-            const tBox = tEl.querySelector('div, span');
-            if (tImg && tImg.src) el.innerHTML = `<img src="${tImg.src}">`;
-            else if (tBox && tBox.innerHTML.trim()) el.innerHTML = tBox.innerHTML;
-            else return;
+            el.innerHTML = `<div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#b87a42,#7a481d);border:2.5px solid #4d290a;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 8px rgba(0,0,0,0.5);">📦</div>`;
         }
 
         document.body.appendChild(el);
@@ -3428,27 +3413,17 @@ function launchExactTarget(cell) {
             { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1)`, offset: 1 }
         ], { duration: 1100, easing: 'ease-in-out' }).onfinish = () => {
             el.remove();
+            targetVisual.animate([
+                { transform: 'scale(1)' },
+                { transform: 'scale(1.25)' },
+                { transform: 'scale(1)' }
+            ], { duration: 240 });
         };
     } catch (err) {
         console.warn(err);
     }
-}
-
-window.flyToTarget = launchExactTarget;
-// বরফ ভাঙার পর বোর্ডে যেন আর রিপিট না হয় (বাকি টার্গেটের সাথে মিল রাখা)
-(function() {
-    const _origFly = window.flyToTarget;
-    window.flyToTarget = function(cell) {
-        if (_origFly) _origFly(cell);
-        if (!cell) return;
-
-        // বরফ ভাঙার সাথে সাথে ওই সেলের সাদা বরফের স্তরটি স্থায়ীভাবে সরিয়ে ফেলা
-        const iceLayers = cell.querySelectorAll('.jelly-bag, .has-jelly, [class*="jelly"], [class*="ice"]');
-        iceLayers.forEach(layer => layer.remove());
-        cell.classList.remove('has-jelly', 'frozen', 'ice');
-    };
-})();
-
+};
+ 
 </script>
 </body>
 </html>
