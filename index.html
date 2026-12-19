@@ -1339,9 +1339,16 @@
     display: none !important;
     opacity: 0 !important;
 }
-/* উপরের বক্সে থাকা ছোট আইস আইকন ও 'Target:' লেখা সম্পূর্ণ লুকানো */
-#game-screen .hud-center > *:not(#target),
-#game-screen .hud-center > div:first-child > *:not(#target) {
+/* মাঝখানের বক্সের কন্টেইনার দৃশ্যমান রাখা, শুধু অতিরিক্ত টেক্সট ও প্রোগ্রেস বার লুকানো */
+#game-screen .hud-center,
+#game-screen .hud-center > div:first-child {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+#game-screen .hud-center > div:last-child:not(:first-child),
+#game-screen .hud-center > div:first-child > span:first-child:not(#target) {
     display: none !important;
 }
 
@@ -1349,7 +1356,7 @@
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 12px !important;
+    gap: 10px !important;
     font-size: 30px !important;
     font-weight: 900 !important;
 }
