@@ -1325,7 +1325,12 @@
 #settings-pop {
     z-index: 99999 !important;
 }
-
+/* রেফারেন্স ভিডিওর মতো ৬০ FPS স্মুথ রেন্ডারিং */
+#board img, .hud img, .game-bot img {
+    image-rendering: -webkit-optimize-contrast;
+    will-change: transform, opacity;
+    transform: translate3d(0, 0, 0);
+}
 </style>
 </head>
 <body>
@@ -4117,7 +4122,13 @@ window.flyRkt = function(c1, c2, fr) {
         if (_origCheckEnd) return _origCheckEnd.apply(this, arguments);
     };
 })();
-    
+  /* রেফারেন্স ভিডিওর মতো ৬০ FPS স্মুথ রেন্ডারিং */
+#board img, .hud img, .game-bot img {
+    image-rendering: -webkit-optimize-contrast;
+    will-change: transform, opacity;
+    transform: translate3d(0, 0, 0);
+}
+  
 </script>
 </body>
 </html>
