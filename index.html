@@ -3435,6 +3435,19 @@ function launchExactTarget(cell) {
 }
 
 window.flyToTarget = launchExactTarget;
+// বরফ ভাঙার পর বোর্ডে যেন আর রিপিট না হয় (বাকি টার্গেটের সাথে মিল রাখা)
+(function() {
+    const _origFly = window.flyToTarget;
+    window.flyToTarget = function(cell) {
+        if (_origFly) _origFly(cell);
+        if (!cell) return;
+
+        // বরফ ভাঙার সাথে সাথে ওই সেলের সাদা বরফের স্তরটি স্থায়ীভাবে সরিয়ে ফেলা
+        const iceLayers = cell.querySelectorAll('.jelly-bag, .has-jelly, [class*="jelly"], [class*="ice"]');
+        iceLayers.forEach(layer => layer.remove());
+        cell.classList.remove('has-jelly', 'frozen', 'ice');
+    };
+})();
 
 </script>
 </body>
