@@ -3963,9 +3963,18 @@ window.flyRkt = function(c1, c2, fr) {
         activeBeams = [];
     };
 })();
-// --- টার্গেট পূরণ -> Level Complete ব্যানার -> Moves থেকে বুস্টার ছিটকে পড়া -> একে একে ব্লাস্ট -> ফাইনাল স্টার কার্ড ---
+// --- টার্গেট পূরণ -> Level Complete ব্যানার -> Moves থেকে বুস্টার -> অটো ব্লাস্ট (রিপিট বন্ধসহ) ---
 (function() {
     let isBonusRunning = false;
+    let bonusFinishedForCurrentPlay = false;
+
+    // নতুন লেভেল বা রিপ্লে শুরু হলে লক রিসেট করা
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('button, .play-btn, .lvl-node')) {
+            bonusFinishedForCurrentPlay = false;
+            isBonusRunning = false;
+        }
+    }, true);
 
     function showLevelCompleteBanner() {
         return new Promise(resolve => {
@@ -3982,7 +3991,7 @@ window.flyRkt = function(c1, c2, fr) {
                 pointer-events: none;
             `;
             overlay.innerHTML = `
-                <div style="font-size: 64px; filter: drop-shadow(0 0 18px #fde047); margin-bottom: 6px;">⭐</div>
+                <div style="font-size: 64px; margin-bottom: 6px;">⭐</div>
                 <div style="
                     font-size: 38px;
                     font-weight: 900;
@@ -3990,11 +3999,9 @@ window.flyRkt = function(c1, c2, fr) {
                     text-align: center;
                     line-height: 1.1;
                     text-shadow: 0 4px 0 #92400e, 0 0 20px rgba(253, 224, 71, 0.85);
-                    letter-spacing: 1px;
                 ">Level<br>Complete!</div>
             `;
             document.body.appendChild(overlay);
-
             if (typeof playSound === 'function') playSound('win');
 
             overlay.animate([
@@ -4002,7 +4009,7 @@ window.flyRkt = function(c1, c2, fr) {
                 { opacity: 1, transform: 'scale(1.08)', offset: 0.25 },
                 { opacity: 1, transform: 'scale(1)', offset: 0.8 },
                 { opacity: 0, transform: 'scale(1.1)', offset: 1 }
-            ], { duration: 1400, easing: 'ease-out' }).onfinish = () => {
+            ], { duration: 1300, easing: 'ease-out' }).onfinish = () => {
                 overlay.remove();
                 resolve();
             };
@@ -4010,7 +4017,7 @@ window.flyRkt = function(c1, c2, fr) {
     }
 
     async function runRemainingMovesBonus() {
-        if (isBonusRunning) return;
+        if (isBonusRunning || bonusFinishedForCurrentPlay) return;
 
         const tEl = document.getElementById('target');
         const mEl = document.getElementById('moves') || document.querySelector('#game-screen .hud-left span:last-child, #game-screen .hud-left div:last-child');
@@ -4021,13 +4028,12 @@ window.flyRkt = function(c1, c2, fr) {
 
         if (remTarget === 0) {
             isBonusRunning = true;
+            bonusFinishedForCurrentPlay = true; // একবার চালু হলে আর রিপিট হবে না
             if (typeof busy !== 'undefined') busy = true;
 
             try {
-                // ১ম ধাপ: ভিডিওর মতো "Level Complete!" তারা ব্যানার দেখানো
                 await showLevelCompleteBanner();
 
-                // ২য় ধাপ: অবশিষ্ট Moves থাকলে বামপাশের বক্স থেকে ছিটকে বোর্ডে বুস্টার বসানো
                 if (remMoves > 0) {
                     const moveBox = document.querySelector('#game-screen .hud-left') || mEl.parentElement || mEl;
                     const sRect = moveBox.getBoundingClientRect();
@@ -4069,16 +4075,9 @@ window.flyRkt = function(c1, c2, fr) {
 
                         const proj = document.createElement('div');
                         proj.style.cssText = `
-                            position: fixed;
-                            left: ${sx}px;
-                            top: ${sy}px;
-                            width: 44px;
-                            height: 44px;
-                            z-index: 10015;
-                            pointer-events: none;
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
+                            position: fixed; left: ${sx}px; top: ${sy}px;
+                            width: 44px; height: 44px; z-index: 10015;
+                            pointer-events: none; display: flex; align-items: center; justify-content: center;
                         `;
                         proj.innerHTML = `<img src="${chosen.src}" style="width:100%;height:100%;object-fit:contain;">`;
                         document.body.appendChild(proj);
@@ -4103,7 +4102,6 @@ window.flyRkt = function(c1, c2, fr) {
 
                     await new Promise(res => setTimeout(res, 180));
 
-                    // ৩য় ধাপ: বোর্ডে বসা বুস্টারগুলো একটির পর একটি অটো ব্লাস্ট হওয়া
                     for (let i = 0; i < landedBoosters.length; i++) {
                         const { cell, booster } = landedBoosters[i];
                         const r = parseInt(cell.dataset.r, 10);
@@ -4141,9 +4139,9 @@ window.flyRkt = function(c1, c2, fr) {
         }
     }
 
-    // ৪র্থ ধাপ: সব বুস্টার ফাটার পর মূল ৩ তারার স্কোর পপ-আপ দেখানো
     const _origCheckEnd = window.checkEnd;
     window.checkEnd = async function() {
+        if (isBonusRunning) return;
         await runRemainingMovesBonus();
         if (_origCheckEnd) return _origCheckEnd.apply(this, arguments);
     };
