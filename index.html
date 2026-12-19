@@ -4128,7 +4128,21 @@ window.flyRkt = function(c1, c2, fr) {
     will-change: transform, opacity;
     transform: translate3d(0, 0, 0);
 }
-  
+  // --- লোডিং স্ক্রিন যাতে কখনো আটকে না থাকে সেজন্য সেফটি আনলক ---
+(function() {
+    setTimeout(() => {
+        const splash = document.getElementById('my-custom-splash');
+        if (splash && splash.style.display !== 'none') {
+            const fill = document.getElementById('l-fill');
+            if (fill) fill.style.width = '100%';
+            setTimeout(() => {
+                splash.style.display = 'none';
+                if (typeof goScreen === 'function') goScreen('map-screen');
+            }, 300);
+        }
+    }, 1200);
+})();
+
 </script>
 </body>
 </html>
