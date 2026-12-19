@@ -3963,18 +3963,10 @@ window.flyRkt = function(c1, c2, fr) {
         activeBeams = [];
     };
 })();
-// --- টার্গেট পূরণ -> Level Complete ব্যানার -> Moves থেকে বুস্টার -> অটো ব্লাস্ট (রিপিট বন্ধসহ) ---
+// --- টার্গেট পূরণ -> Level Complete ব্যানার -> দ্রুত Moves থেকে বুস্টার পড়া -> ভিডিওর মতো দ্রুত চেইন ব্লাস্ট -> স্টার কার্ড ---
 (function() {
     let isBonusRunning = false;
-    let bonusFinishedForCurrentPlay = false;
-
-    // নতুন লেভেল বা রিপ্লে শুরু হলে লক রিসেট করা
-    document.addEventListener('click', (e) => {
-        if (e.target.closest('button, .play-btn, .lvl-node')) {
-            bonusFinishedForCurrentPlay = false;
-            isBonusRunning = false;
-        }
-    }, true);
+    window.levelBonusDone = false;
 
     function showLevelCompleteBanner() {
         return new Promise(resolve => {
@@ -3991,7 +3983,7 @@ window.flyRkt = function(c1, c2, fr) {
                 pointer-events: none;
             `;
             overlay.innerHTML = `
-                <div style="font-size: 64px; margin-bottom: 6px;">⭐</div>
+                <div style="font-size: 64px; filter: drop-shadow(0 0 18px #fde047); margin-bottom: 6px;">⭐</div>
                 <div style="
                     font-size: 38px;
                     font-weight: 900;
@@ -3999,9 +3991,11 @@ window.flyRkt = function(c1, c2, fr) {
                     text-align: center;
                     line-height: 1.1;
                     text-shadow: 0 4px 0 #92400e, 0 0 20px rgba(253, 224, 71, 0.85);
+                    letter-spacing: 1px;
                 ">Level<br>Complete!</div>
             `;
             document.body.appendChild(overlay);
+
             if (typeof playSound === 'function') playSound('win');
 
             overlay.animate([
@@ -4009,7 +4003,7 @@ window.flyRkt = function(c1, c2, fr) {
                 { opacity: 1, transform: 'scale(1.08)', offset: 0.25 },
                 { opacity: 1, transform: 'scale(1)', offset: 0.8 },
                 { opacity: 0, transform: 'scale(1.1)', offset: 1 }
-            ], { duration: 1300, easing: 'ease-out' }).onfinish = () => {
+            ], { duration: 1100, easing: 'ease-out' }).onfinish = () => {
                 overlay.remove();
                 resolve();
             };
@@ -4017,41 +4011,58 @@ window.flyRkt = function(c1, c2, fr) {
     }
 
     async function runRemainingMovesBonus() {
-        if (isBonusRunning || bonusFinishedForCurrentPlay) return;
+        if (isBonusRunning || window.levelBonusDone) return;
 
-        const tEl = document.getElementById('target');
-        const mEl = document.getElementById('moves') || document.querySelector('#game-screen .hud-left span:last-child, #game-screen .hud-left div:last-child');
-        if (!tEl || !mEl) return;
-
-        const remTarget = parseInt(tEl.textContent.replace(/[^0-9]/g, ''), 10);
-        let remMoves = (typeof movesLeft !== 'undefined') ? movesLeft : parseInt(mEl.textContent.replace(/[^0-9]/g, ''), 10);
-
-        if (remTarget === 0) {
+        if (typeof frostLeft !== 'undefined' && frostLeft <= 0) {
             isBonusRunning = true;
-            bonusFinishedForCurrentPlay = true; // একবার চালু হলে আর রিপিট হবে না
+            window.levelBonusDone = true;
             if (typeof busy !== 'undefined') busy = true;
 
+            let skipTriggered = false;
+            let skipBanner = null;
+
             try {
+                // ১ম ধাপ: "Level Complete!" ব্যানার
                 await showLevelCompleteBanner();
 
+                const mEl = document.getElementById('moves');
+                let remMoves = (typeof moves !== 'undefined') ? moves : 0;
+
                 if (remMoves > 0) {
-                    const moveBox = document.querySelector('#game-screen .hud-left') || mEl.parentElement || mEl;
-                    const sRect = moveBox.getBoundingClientRect();
+                    // ভিডিওর মতো নিচে "Tap To Skip" বাটন দেখানো
+                    skipBanner = document.createElement('div');
+                    skipBanner.style.cssText = `
+                        position: fixed;
+                        inset: 0;
+                        z-index: 10025;
+                        display: flex;
+                        align-items: flex-end;
+                        justify-content: center;
+                        padding-bottom: 105px;
+                        cursor: pointer;
+                    `;
+                    skipBanner.innerHTML = `<div style="color:#ffffff;font-size:22px;font-weight:900;text-shadow:0 3px 6px rgba(0,0,0,0.9);letter-spacing:0.5px;">Tap To Skip</div>`;
+                    skipBanner.onclick = () => { skipTriggered = true; };
+                    document.body.appendChild(skipBanner);
+
+                    const moveBox = document.querySelector('#game-screen .moves-badge') || (mEl ? mEl.parentElement : null);
+                    const sRect = moveBox ? moveBox.getBoundingClientRect() : { left: 40, top: 40, width: 40, height: 40 };
                     const sx = sRect.left + sRect.width / 2;
                     const sy = sRect.top + sRect.height / 2;
 
                     const boosterPool = [
-                        { type: 'rocket', src: (typeof SP_IMGS !== 'undefined' && SP_IMGS[4]) ? SP_IMGS[4] : 'Roket blast.PNG' },
-                        { type: 'bomb', src: (typeof SP_IMGS !== 'undefined' && SP_IMGS[5]) ? SP_IMGS[5] : 'Bomb blast.PNG' }
+                        { type: 'rocket', spId: 4, src: (typeof SP_IMGS !== 'undefined' && SP_IMGS[4]) ? SP_IMGS[4] : 'Roket blast.PNG' },
+                        { type: 'bomb', spId: 2, src: (typeof SP_IMGS !== 'undefined' && SP_IMGS[2]) ? SP_IMGS[2] : 'Bomb blast.PNG' }
                     ];
 
                     const landedBoosters = [];
                     const usedCells = new Set();
 
+                    // ২য় ধাপ: Moves থেকে খুব দ্রুত বুস্টার ছিটকে বোর্ডে বসা (একটার পর একটা দ্রুতগতিতে)
                     while (remMoves > 0) {
                         remMoves--;
-                        if (typeof movesLeft !== 'undefined') movesLeft = remMoves;
-                        mEl.textContent = remMoves;
+                        if (typeof moves !== 'undefined') moves = remMoves;
+                        if (mEl) mEl.textContent = remMoves;
 
                         const allValid = Array.from(document.querySelectorAll('#board .cell:not(.void)')).filter(c => {
                             const r = c.getBoundingClientRect();
@@ -4069,6 +4080,15 @@ window.flyRkt = function(c1, c2, fr) {
                         usedCells.add(targetCell);
 
                         const chosen = boosterPool[Math.floor(Math.random() * boosterPool.length)];
+                        const r = parseInt(targetCell.dataset.r, 10);
+                        const c = parseInt(targetCell.dataset.c, 10);
+
+                        if (skipTriggered) {
+                            // স্কিপ চাপলে সরাসরি স্কোর যোগ করে বের হয়ে যাবে
+                            score += 250;
+                            continue;
+                        }
+
                         const eRect = targetCell.getBoundingClientRect();
                         const ex = eRect.left + eRect.width / 2;
                         const ey = eRect.top + eRect.height / 2;
@@ -4076,69 +4096,86 @@ window.flyRkt = function(c1, c2, fr) {
                         const proj = document.createElement('div');
                         proj.style.cssText = `
                             position: fixed; left: ${sx}px; top: ${sy}px;
-                            width: 44px; height: 44px; z-index: 10015;
-                            pointer-events: none; display: flex; align-items: center; justify-content: center;
+                            width: 40px; height: 40px; z-index: 10015; pointer-events: none;
                         `;
                         proj.innerHTML = `<img src="${chosen.src}" style="width:100%;height:100%;object-fit:contain;">`;
                         document.body.appendChild(proj);
 
-                        await new Promise(res => {
-                            proj.animate([
-                                { transform: 'translate(-50%, -50%) scale(0.6) rotate(0deg)', offset: 0 },
-                                { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1.25) rotate(360deg)`, offset: 1 }
-                            ], { duration: 150, easing: 'ease-out' }).onfinish = () => {
-                                proj.remove();
-                                res();
-                            };
-                        });
+                        proj.animate([
+                            { transform: 'translate(-50%, -50%) scale(0.6)', offset: 0 },
+                            { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1.2)`, offset: 1 }
+                        ], { duration: 110, easing: 'ease-out' }).onfinish = () => proj.remove();
 
+                        if (typeof specials !== 'undefined' && specials[r]) specials[r][c] = chosen.spId;
                         const cellImg = targetCell.querySelector('img');
                         if (cellImg) cellImg.src = chosen.src;
-                        landedBoosters.push({ cell: targetCell, booster: chosen });
+
+                        landedBoosters.push({ r, c, cell: targetCell, booster: chosen });
 
                         if (typeof playSound === 'function') playSound('click');
-                        await new Promise(res => setTimeout(res, 55));
+                        // প্রতি ৩৫ মিলিসেকেন্ডে পরের বুস্টার ছিটকে যাবে (খুব ফাস্ট)
+                        await new Promise(res => setTimeout(res, 35));
                     }
 
-                    await new Promise(res => setTimeout(res, 180));
+                    if (!skipTriggered && landedBoosters.length > 0) {
+                        await new Promise(res => setTimeout(res, 120));
 
-                    for (let i = 0; i < landedBoosters.length; i++) {
-                        const { cell, booster } = landedBoosters[i];
-                        const r = parseInt(cell.dataset.r, 10);
-                        const c = parseInt(cell.dataset.c, 10);
-                        let blastMatches = [];
+                        // ৩য় ধাপ: ভিডিওর মতো (0:27 - 0:30) ঝড়ের গতিতে একসাথে/চেইন রিঅ্যাকশনে সব বুস্টার ফাটা
+                        let blastSet = new Set();
 
-                        if (booster.type === 'rocket') {
-                            const isHoriz = Math.random() > 0.5;
-                            if (typeof playSound === 'function') playSound('rocket');
-                            if (typeof triggerLaserBeam === 'function') triggerLaserBeam(cell, isHoriz);
-                            if (isHoriz && typeof COLS !== 'undefined') {
-                                for (let cc = 0; cc < COLS; cc++) if (grid[r][cc] !== -2) blastMatches.push({ r, c: cc });
-                            } else if (typeof ROWS !== 'undefined') {
-                                for (let rr = 0; rr < ROWS; rr++) if (grid[rr][c] !== -2) blastMatches.push({ r: rr, c });
+                        for (let i = 0; i < landedBoosters.length; i++) {
+                            if (skipTriggered) {
+                                score += (landedBoosters.length - i) * 250;
+                                break;
                             }
-                        } else {
-                            if (typeof playSound === 'function') playSound('bomb');
-                            for (let rr = Math.max(0, r - 1); rr <= Math.min((ROWS || 9) - 1, r + 1); rr++) {
-                                for (let cc = Math.max(0, c - 1); cc <= Math.min((COLS || 9) - 1, c + 1); cc++) {
-                                    if (grid[rr][cc] !== -2) blastMatches.push({ r: rr, c: cc });
+
+                            const { r, c, cell, booster } = landedBoosters[i];
+                            if (typeof specials !== 'undefined' && specials[r]) specials[r][c] = 0;
+
+                            if (booster.type === 'rocket') {
+                                const isHoriz = Math.random() > 0.5;
+                                if (typeof playSound === 'function') playSound('rocket');
+                                if (typeof triggerLaserBeam === 'function') triggerLaserBeam(cell, isHoriz);
+                                if (isHoriz && typeof COLS !== 'undefined') {
+                                    for (let cc = 0; cc < COLS; cc++) if (grid[r][cc] !== -2) blastSet.add(r + ',' + cc);
+                                } else if (typeof ROWS !== 'undefined') {
+                                    for (let rr = 0; rr < ROWS; rr++) if (grid[rr][c] !== -2) blastSet.add(rr + ',' + c);
+                                }
+                            } else {
+                                if (typeof playSound === 'function') playSound('bomb');
+                                for (let rr = Math.max(0, r - 1); rr <= Math.min((ROWS || 8) - 1, r + 1); rr++) {
+                                    for (let cc = Math.max(0, c - 1); cc <= Math.min((COLS || 8) - 1, c + 1); cc++) {
+                                        if (grid[rr][cc] !== -2) blastSet.add(rr + ',' + cc);
+                                    }
                                 }
                             }
+
+                            // প্রতি ৬৫ মিলিসেকেন্ড পরপর পরের বুস্টারটি ফাটবে (দীর্ঘ অপেক্ষা না করে ঝড়ের গতিতে)
+                            await new Promise(res => setTimeout(res, 65));
                         }
 
-                        if (blastMatches.length > 0 && typeof runM === 'function') {
-                            await runM({ matches: blastMatches, newSpecials: [] }, 1);
+                        // সব ফাটা ঘর একসাথে পরিষ্কার করে স্কোর আপডেট করা (যাতে বারবার runM এর ওয়েট না লাগে)
+                        const allMatches = Array.from(blastSet).map(k => {
+                            const [rr, cc] = k.split(',').map(Number);
+                            return { r: rr, c: cc };
+                        });
+
+                        if (allMatches.length > 0 && typeof runM === 'function') {
+                            await runM({ matches: allMatches, newSpecials: [] }, 2);
                         }
-                        await new Promise(res => setTimeout(res, 85));
                     }
+
+                    if (typeof updUI === 'function') updUI();
                 }
             } finally {
+                if (skipBanner) skipBanner.remove();
                 isBonusRunning = false;
                 if (typeof busy !== 'undefined') busy = false;
             }
         }
     }
 
+    // ৪র্থ ধাপ: ব্লাস্ট শেষ হলেই মূল ৩ তারার স্কোর পপ-আপ দেখানো
     const _origCheckEnd = window.checkEnd;
     window.checkEnd = async function() {
         if (isBonusRunning) return;
