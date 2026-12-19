@@ -3814,96 +3814,109 @@ window.flyRkt = function(c1, c2, fr) {
         requestAnimationFrame(animateLoop);
     });
 };
-// --- সুপার বোম্বের রঙিন আঁকাবাঁকা (Zigzag) লেজার লাইট ও তারা ঝলকানি ---
-window.zap = function(elA, elB) {
-    if (!elA || !elB) return;
-    const p1 = elA.getBoundingClientRect();
-    const p2 = elB.getBoundingClientRect();
-    if (!p1.width || !p2.width) return;
+// --- সুপার ফাস্ট ও ল্যাগ-ফ্রি রঙিন আঁকাবাঁকা লেজার (Single Canvas Engine) ---
+(function() {
+    let zapCanvas = null;
+    let zapCtx = null;
+    let activeBolts = [];
+    let isLoopRunning = false;
 
-    const x1 = p1.left + p1.width / 2;
-    const y1 = p1.top + p1.height / 2;
-    const x2 = p2.left + p2.width / 2;
-    const y2 = p2.top + p2.height / 2;
-
-    const neonColors = ['#38bdf8', '#fde047', '#f472b6', '#4ade80', '#a855f7'];
-    const glowColor = neonColors[Math.floor(Math.random() * neonColors.length)];
-
-    const segments = 6;
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len;
-    const ny = dx / len;
-
-    let points = `${x1},${y1}`;
-    for (let i = 1; i < segments; i++) {
-        const t = i / segments;
-        const offset = (Math.random() - 0.5) * 28;
-        const px = x1 + dx * t + nx * offset;
-        const py = y1 + dy * t + ny * offset;
-        points += ` ${px.toFixed(1)},${py.toFixed(1)}`;
+    function ensureZapCanvas() {
+        if (!zapCanvas) {
+            zapCanvas = document.createElement('canvas');
+            zapCanvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:10004;';
+            document.body.appendChild(zapCanvas);
+            zapCtx = zapCanvas.getContext('2d');
+        }
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth, h = window.innerHeight;
+        if (zapCanvas.width !== w * dpr || zapCanvas.height !== h * dpr) {
+            zapCanvas.width = w * dpr;
+            zapCanvas.height = h * dpr;
+            zapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
     }
-    points += ` ${x2},${y2}`;
 
-    const svg = document.createElementNS('http://w3.org', 'svg');
-    svg.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:10004;overflow:visible;';
+    function renderZapLoop(now) {
+        if (!activeBolts.length) {
+            isLoopRunning = false;
+            if (zapCtx) zapCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            return;
+        }
+        isLoopRunning = true;
+        zapCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-    const outerBolt = document.createElementNS('http://w3.org', 'polyline');
-    outerBolt.setAttribute('points', points);
-    outerBolt.setAttribute('fill', 'none');
-    outerBolt.setAttribute('stroke', glowColor);
-    outerBolt.setAttribute('stroke-width', '8');
-    outerBolt.setAttribute('stroke-linecap', 'round');
-    outerBolt.setAttribute('stroke-linejoin', 'round');
-    outerBolt.style.filter = `drop-shadow(0 0 10px ${glowColor})`;
+        activeBolts = activeBolts.filter(b => (now - b.start) < b.dur);
 
-    const innerBolt = document.createElementNS('http://w3.org', 'polyline');
-    innerBolt.setAttribute('points', points);
-    innerBolt.setAttribute('fill', 'none');
-    innerBolt.setAttribute('stroke', '#ffffff');
-    innerBolt.setAttribute('stroke-width', '3');
-    innerBolt.setAttribute('stroke-linecap', 'round');
-    innerBolt.setAttribute('stroke-linejoin', 'round');
+        for (let i = 0; i < activeBolts.length; i++) {
+            const b = activeBolts[i];
+            const alpha = 1 - ((now - b.start) / b.dur);
+            zapCtx.save();
+            zapCtx.globalAlpha = Math.max(0, alpha);
 
-    svg.appendChild(outerBolt);
-    svg.appendChild(innerBolt);
-    document.body.appendChild(svg);
+            // বাইরের রঙিন লেজার আভা
+            zapCtx.beginPath();
+            zapCtx.moveTo(b.pts[0].x, b.pts[0].y);
+            for (let j = 1; j < b.pts.length; j++) zapCtx.lineTo(b.pts[j].x, b.pts[j].y);
+            zapCtx.strokeStyle = b.color;
+            zapCtx.lineWidth = 7;
+            zapCtx.lineCap = 'round';
+            zapCtx.lineJoin = 'round';
+            zapCtx.stroke();
 
-    const hitStar = document.createElement('div');
-    hitStar.style.cssText = `
-        position: fixed;
-        left: ${x2}px;
-        top: ${y2}px;
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        background: radial-gradient(circle, #ffffff 25%, ${glowColor} 70%, transparent 100%);
-        box-shadow: 0 0 14px ${glowColor};
-        z-index: 10005;
-        pointer-events: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-        color: #fff;
-    `;
-    hitStar.textContent = '✦';
-    document.body.appendChild(hitStar);
+            // মাঝখানের সাদা তীব্র আলো
+            zapCtx.strokeStyle = '#ffffff';
+            zapCtx.lineWidth = 2.5;
+            zapCtx.stroke();
 
-    svg.animate([
-        { opacity: 0.2 },
-        { opacity: 1, offset: 0.25 },
-        { opacity: 1, offset: 0.75 },
-        { opacity: 0 }
-    ], { duration: 360, easing: 'ease-out' }).onfinish = () => svg.remove();
+            // টার্গেট ফলের ওপর ঝলমলে আলোর বৃত্ত
+            const endPt = b.pts[b.pts.length - 1];
+            zapCtx.fillStyle = b.color;
+            zapCtx.beginPath();
+            zapCtx.arc(endPt.x, endPt.y, 13 * alpha, 0, Math.PI * 2);
+            zapCtx.fill();
 
-    hitStar.animate([
-        { transform: 'translate(-50%, -50%) scale(0.4) rotate(0deg)', opacity: 1 },
-        { transform: 'translate(-50%, -50%) scale(1.4) rotate(90deg)', opacity: 1, offset: 0.6 },
-        { transform: 'translate(-50%, -50%) scale(0.2) rotate(180deg)', opacity: 0 }
-    ], { duration: 380, easing: 'ease-out' }).onfinish = () => hitStar.remove();
-};
+            zapCtx.fillStyle = '#ffffff';
+            zapCtx.beginPath();
+            zapCtx.arc(endPt.x, endPt.y, 6 * alpha, 0, Math.PI * 2);
+            zapCtx.fill();
+
+            zapCtx.restore();
+        }
+
+        requestAnimationFrame(renderZapLoop);
+    }
+
+    window.zap = function(elA, elB) {
+        if (!elA || !elB) return;
+        const p1 = elA.getBoundingClientRect();
+        const p2 = elB.getBoundingClientRect();
+        if (!p1.width || !p2.width) return;
+
+        ensureZapCanvas();
+
+        const x1 = p1.left + p1.width / 2, y1 = p1.top + p1.height / 2;
+        const x2 = p2.left + p2.width / 2, y2 = p2.top + p2.height / 2;
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+
+        const colors = ['#38bdf8', '#fde047', '#f472b6', '#4ade80', '#a855f7'];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+
+        const pts = [{ x: x1, y: y1 }];
+        const segs = 5;
+        for (let i = 1; i < segs; i++) {
+            const t = i / segs;
+            const off = (Math.random() - 0.5) * 24;
+            pts.push({ x: x1 + dx * t + nx * off, y: y1 + dy * t + ny * off });
+        }
+        pts.push({ x: x2, y: y2 });
+
+        activeBolts.push({ pts, color, start: performance.now(), dur: 340 });
+        if (!isLoopRunning) requestAnimationFrame(renderZapLoop);
+    };
+})();
 
 </script>
 </body>
