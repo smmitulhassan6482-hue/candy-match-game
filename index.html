@@ -2295,16 +2295,105 @@ function updUI() {
   playSound('collectTop');
 }
 
-function checkEnd() {
+let isBonusRunning = false;
+
+async function checkEnd() {
   const hand = document.getElementById('guide-hand');
   if (hand) hand.style.display = 'none';
+
   if (frostLeft <= 0) {
-    document.getElementById('win-score').innerText = score.toLocaleString();
-    document.getElementById('win-head').innerHTML = 'Level ' + selLvl + ' Complete!<div class="win-stars">⭐⭐⭐</div>';
-    openPop('win-pop');
-    playSound('star');
-    setTimeout(() => playSound('coin'), 450);
-  } else if (moves <= 0) askLevel(selLvl);
+    if (isBonusRunning) return;
+    isBonusRunning = true; busy = true;
+    let skip = false, skipUi = null;
+
+    try {
+      // ১. Level Complete ব্যানার
+      const ban = document.createElement('div');
+      ban.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:10020;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;';
+      ban.innerHTML = '<div style="font-size:64px;">⭐</div><div style="font-size:38px;font-weight:900;color:#fde047;text-align:center;text-shadow:0 4px 0 #92400e;">Level<br>Complete!</div>';
+      document.body.appendChild(ban);
+      playSound('star');
+      await wait(1100);
+      ban.remove();
+
+      // ২. অবশিষ্ট Moves থাকলে বুস্টার পড়া ও দ্রুত ব্লাস্ট
+      if (moves > 0) {
+        skipUi = document.createElement('div');
+        skipUi.style.cssText = 'position:fixed;inset:0;z-index:10025;display:flex;align-items:flex-end;justify-content:center;padding-bottom:105px;cursor:pointer;color:#fff;font-size:22px;font-weight:900;text-shadow:0 3px 6px #000;';
+        skipUi.innerText = 'Tap To Skip';
+        skipUi.onclick = () => skip = true;
+        document.body.appendChild(skipUi);
+
+        const sRect = document.querySelector('#game-screen .moves-badge').getBoundingClientRect();
+        const sx = sRect.left + 28, sy = sRect.top + 28;
+        const cells = Array.from(document.querySelectorAll('#board .cell:not(.void)'));
+        const landed = [];
+
+        while (moves > 0 && cells.length) {
+          moves--; document.getElementById('moves').innerText = moves;
+          if (skip) { score += 250; continue; }
+
+          const cell = cells[Math.floor(Math.random() * cells.length)];
+          const isRkt = Math.random() > 0.5;
+          const src = isRkt ? SP_IMGS[4] : SP_IMGS[2];
+          const eRect = cell.getBoundingClientRect();
+
+          const fly = document.createElement('img');
+          fly.src = src;
+          fly.style.cssText = `position:fixed;left:${sx}px;top:${sy}px;width:38px;height:38px;z-index:10015;pointer-events:none;transition:all 0.12s ease-out;`;
+          document.body.appendChild(fly);
+          requestAnimationFrame(() => { fly.style.left = (eRect.left + 5) + 'px'; fly.style.top = (eRect.top + 5) + 'px'; });
+          setTimeout(() => fly.remove(), 130);
+
+          const img = cell.querySelector('img');
+          if (img) img.src = src;
+          landed.push({ r: +cell.dataset.r, c: +cell.dataset.c, cell, isRkt });
+          playSound('click');
+          await wait(45);
+        }
+
+        // ৩. ভিডিওর মতো দ্রুত চেইন ব্লাস্ট
+        if (!skip && landed.length) {
+          await wait(120);
+          let blastSet = new Set();
+          for (const b of landed) {
+            if (skip) { score += 250; continue; }
+            if (b.isRkt) {
+              const horiz = Math.random() > 0.5;
+              playSound('rocket'); triggerLaserBeam(b.cell, horiz);
+              for (let i = 0; i < 8; i++) {
+                if (horiz && grid[b.r][i] !== -2) blastSet.add(b.r + ',' + i);
+                if (!horiz && grid[i][b.c] !== -2) blastSet.add(i + ',' + b.c);
+              }
+            } else {
+              playSound('bomb');
+              for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+                const nr = b.r + dr, nc = b.c + dc;
+                if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && grid[nr][nc] !== -2) blastSet.add(nr + ',' + nc);
+              }
+            }
+            await wait(60);
+          }
+          const matches = Array.from(blastSet).map(k => ({ r: +k.split(',')[0], c: +k.split(',')[1] }));
+          if (matches.length) await runM({ matches, newSpecials: [] }, 2);
+        }
+        updUI();
+      }
+
+      // ৪. ফাইনাল স্টার কার্ড ওপেন
+      document.getElementById('win-score').innerText = score.toLocaleString();
+      document.getElementById('win-head').innerHTML = 'Level ' + selLvl + ' Complete!<div class="win-stars">⭐⭐⭐</div>';
+      openPop('win-pop');
+      playSound('star');
+      setTimeout(() => playSound('coin'), 450);
+
+    } finally {
+      if (skipUi) skipUi.remove();
+      isBonusRunning = false; busy = false;
+    }
+  } else if (moves <= 0) {
+    askLevel(selLvl);
+  }
 }
 
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
