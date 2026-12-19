@@ -1281,9 +1281,8 @@ body, html, #game-screen {
     justify-content: center !important;
 }
 
-#game-screen .hud-center > *:not(#target):not(.target-wrap) {
-    display: none !important;
-}
+#game-screen .hud-center > div:first-child { display: flex !important; align-items: center !important; justify-content: center !important; }
+#game-screen .hud-center > div:not(:first-child) { display: none !important; }
 
 #target {
     display: inline-flex !important;
