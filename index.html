@@ -3337,7 +3337,7 @@ function syncTargetVisual() {
     const tEl = document.getElementById('target');
     if (!hc || !tEl) return;
 
-    // 'Target:' লেখা ও বামের ছোট আইস আইকন সরানো
+    // 'Target:' লেখা, ছোট আইকন ও ডানের ★ 0 স্কোর লুকানো
     if (tEl.parentElement) {
         Array.from(tEl.parentElement.children).forEach(el => {
             if (el.id !== 'target' && !el.querySelector('#target')) {
@@ -3345,27 +3345,44 @@ function syncTargetVisual() {
             }
         });
     }
-    Array.from(hc.children).forEach(el => {
-        if (el.id !== 'target' && !el.querySelector('#target')) {
-            el.style.display = 'none';
-        }
-    });
 
-    // শুধু সংখ্যা রেখে 'Target:' টেক্সট মুছে দেওয়া
-    tEl.childNodes.forEach(node => {
-        if (node.nodeType === 3 && node.textContent.includes('Target:')) {
-            node.textContent = node.textContent.replace(/Target:\s*/gi, '');
-        }
-    });
+    // শুধু সংখ্যা রেখে 'Target:' লেখা ও ছোট আইকন সরানো
+    const numOnly = tEl.textContent.replace(/[^0-9]/g, '').trim();
+    const isIceLevel = tEl.innerHTML.includes('❄️') || tEl.innerHTML.includes('🧊') || hc.innerHTML.includes('🧊');
 
     // শুধু বরফ টার্গেট লেভেলেই সাদা বরফ বক্স দেখানো
-    const isIceLevel = tEl.innerHTML.includes('❄️') || tEl.innerHTML.includes('target-ice-icon');
     if (gs) {
         if (isIceLevel) gs.classList.remove('no-ice-target');
         else gs.classList.add('no-ice-target');
     }
+
+    // মাঝখানে বড় টার্গেট ছবি ও সংখ্যা বসানো
+    const board = document.getElementById('board');
+    if (!board || !numOnly) return;
+
+    let iconHTML = '';
+    const nativeImg = tEl.querySelector('img:not(.big-t-img)');
+    if (nativeImg && nativeImg.src) {
+        iconHTML = `<img class="big-t-img" src="${nativeImg.src}" style="width:42px;height:42px;object-fit:contain;">`;
+    } else if (isIceLevel) {
+        iconHTML = `<div style="width:38px;height:38px;border-radius:9px;background:rgba(210,240,255,0.9);border:2.5px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;">❄️</div>`;
+    } else if (board.querySelector('.wood-box, [class*="wood"], [class*="crate"]')) {
+        iconHTML = `<span style="font-size:34px;">📦</span>`;
+    } else {
+        const fruitImg = board.querySelector('.cell img');
+        if (fruitImg && fruitImg.src) {
+            iconHTML = `<img class="big-t-img" src="${fruitImg.src}" style="width:42px;height:42px;object-fit:contain;">`;
+        }
+    }
+
+    if (iconHTML && !tEl.querySelector('.big-t-img') && !tEl.dataset.syncedNum) {
+        tEl.innerHTML = `${iconHTML} <span>${numOnly}</span>`;
+    } else if (iconHTML && tEl.lastElementChild) {
+        tEl.lastElementChild.textContent = numOnly;
+    }
 }
 setInterval(syncTargetVisual, 150);
+
 
 // ২. বোর্ড থেকে বাউন্স করে উড়ে গিয়ে উপরের ছবিতে মিশে যাওয়া (স্ক্রিন সবুজ না করে)
 function launchExactTarget(cell) {
