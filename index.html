@@ -3334,10 +3334,10 @@ window.blastFX = function(cell, fIdx, pts) {
         setTimeout(() => star.remove(), 750);
     }
 };
-// ১. মূল গেমের টার্গেট ইমোজি বা ছবি স্বয়ংক্রিয়ভাবে ধরে উপরের বক্সে বড় করে দেখানো
-let savedTargetHTML = '';
-let savedLevelText = '';
-let lastTargetNum = '';
+// ১. মূল গেমের আসল টার্গেট ছবিটি স্থির রাখা (যেকোনো ফল ফাটালে আর বদলাবে না)
+let fixedTargetSrc = '';
+let fixedTargetType = '';
+let lastLvlSignature = '';
 
 function syncTargetVisual() {
     const hc = document.querySelector('#game-screen .hud-center');
@@ -3360,54 +3360,66 @@ function syncTargetVisual() {
     if (!numOnly) return;
 
     // নতুন লেভেল শুরু হলে রিসেট করা
-    if (savedLevelText !== curLvl) {
-        savedLevelText = curLvl;
-        savedTargetHTML = '';
-        lastTargetNum = numOnly;
+    if (lastLvlSignature !== curLvl) {
+        lastLvlSignature = curLvl;
+        fixedTargetSrc = '';
+        fixedTargetType = '';
     }
 
-    // আসল টার্গেট ছবিটি খুঁজে বের করা (ইমেজ, ইমোজি বা অবস্ট্যাকল থেকে)
-    if (!savedTargetHTML) {
-        const nativeImg = tEl.querySelector('img:not(.locked-t-img)');
+    // প্রথমবার লেভেল লোড হওয়ার সময় মূল গেমের আসল টার্গেটটি ধরে রাখা
+    if (!fixedTargetType) {
+        const nativeImg = tEl.querySelector('img:not(.fixed-t-img)');
         const rawTxt = tEl.textContent.replace(/Target:|[\d\s]/gi, '').trim();
         const board = document.getElementById('board');
 
         if (nativeImg && nativeImg.src) {
-            savedTargetHTML = `<img class="locked-t-img" src="${nativeImg.src}" style="width:42px;height:42px;object-fit:contain;">`;
+            fixedTargetType = 'fruit';
+            fixedTargetSrc = nativeImg.src;
         } else if (rawTxt.includes('🧊') || rawTxt.includes('❄')) {
-            savedTargetHTML = `<div style="width:38px;height:38px;border-radius:9px;background:rgba(210,240,255,0.9);border:2.5px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;">❄️</div>`;
+            fixedTargetType = 'ice';
         } else if (rawTxt.includes('📦') || rawTxt.includes('🟫') || (board && board.querySelector('.wood-box, [class*="wood"], [class*="crate"]'))) {
-            savedTargetHTML = `<div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#b87a42,#7a481d);border:2.5px solid #4d290a;display:inline-flex;align-items:center;justify-content:center;font-size:22px;">📦</div>`;
+            fixedTargetType = 'wood';
         } else if (board) {
-            // বোর্ডের মাঝখানের একটি ফলের ছবি নেওয়া (সবসময় কোণার নয়)
-            const imgs = board.querySelectorAll('.cell img');
-            const midImg = imgs[Math.floor(imgs.length / 2)] || imgs[0];
-            if (midImg && midImg.src) {
-                savedTargetHTML = `<img class="locked-t-img" src="${midImg.src}" style="width:42px;height:42px;object-fit:contain;">`;
+            // মূল গেমের টার্গেট ফলের ছবি নেওয়া (সবসময় লেভেল অনুযায়ী নির্দিষ্ট একটি ফল)
+            const lvlNum = parseInt(curLvl.replace(/[^0-9]/g, ''), 10) || 1;
+            const imgs = Array.from(board.querySelectorAll('.cell img'));
+            const uniqueSrcs = [...new Set(imgs.map(i => i.src).filter(Boolean))];
+            if (uniqueSrcs.length > 0) {
+                fixedTargetType = 'fruit';
+                fixedTargetSrc = uniqueSrcs[lvlNum % uniqueSrcs.length];
             }
         }
     }
 
-    if (savedTargetHTML) {
-        const html = `${savedTargetHTML} <span>${numOnly}</span>`;
-        if (tEl.innerHTML !== html) tEl.innerHTML = html;
+    // স্থির রাখা টার্গেট ছবি ও বর্তমান সংখ্যাটি দেখানো
+    let html = '';
+    if (fixedTargetType === 'fruit' && fixedTargetSrc) {
+        html = `<img class="fixed-t-img" src="${fixedTargetSrc}" style="width:42px;height:42px;object-fit:contain;"> <span>${numOnly}</span>`;
+    } else if (fixedTargetType === 'ice') {
+        html = `<div style="width:38px;height:38px;border-radius:9px;background:rgba(210,240,255,0.9);border:2.5px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;">❄️</div> <span>${numOnly}</span>`;
+    } else if (fixedTargetType === 'wood') {
+        html = `<div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#b87a42,#7a481d);border:2.5px solid #4d290a;display:inline-flex;align-items:center;justify-content:center;font-size:22px;">📦</div> <span>${numOnly}</span>`;
+    }
+
+    if (html && tEl.innerHTML !== html) {
+        tEl.innerHTML = html;
     }
 }
 setInterval(syncTargetVisual, 120);
 
-// ২. টার্গেট কমার সাথে সাথে আসল টার্গেট ছবিটি আপডেট ও উড়িয়ে উপরে নেওয়া
-function launchExactTarget(cell) {
+// ২. শুধুমাত্র উপরের স্থির টার্গেট আইটেমটি ভাঙলেই সেটি বাউন্স করে উড়ে গিয়ে উপরে মিশবে
+window.flyToTarget = function(cell) {
     try {
         const tEl = document.getElementById('target');
-        if (!cell || !tEl) return;
+        const targetVisual = tEl ? (tEl.querySelector('img, div') || tEl) : null;
+        if (!cell || !targetVisual || !fixedTargetType) return;
 
-        // যে ফল বা বক্স ভাঙার কারণে টার্গেট কমল, সেটির আসল ছবিটি স্থায়ীভাবে সেট করে নেওয়া
-        const cellImg = cell.querySelector('img');
-        if (cellImg && cellImg.src && !savedTargetHTML.includes('📦') && !savedTargetHTML.includes('❄️')) {
-            savedTargetHTML = `<img class="locked-t-img" src="${cellImg.src}" style="width:42px;height:42px;object-fit:contain;">`;
+        // যদি ফলের টার্গেট হয়, তবে অন্য কোনো ফল ফাটলে তা উড়বে না—শুধু টার্গেট ফলটিই উড়বে
+        if (fixedTargetType === 'fruit') {
+            const cellImg = cell.querySelector('img');
+            if (!cellImg || cellImg.src !== fixedTargetSrc) return;
         }
 
-        const targetVisual = tEl.querySelector('img, div') || tEl;
         const s = cell.getBoundingClientRect();
         const e = targetVisual.getBoundingClientRect();
         if (s.width === 0 || e.width === 0) return;
@@ -3419,7 +3431,7 @@ function launchExactTarget(cell) {
         el.className = 'slow-arc-fly';
         el.style.left = sx + 'px';
         el.style.top = sy + 'px';
-        el.innerHTML = savedTargetHTML;
+        el.innerHTML = targetVisual.outerHTML;
 
         document.body.appendChild(el);
 
@@ -3440,9 +3452,7 @@ function launchExactTarget(cell) {
             ], { duration: 240 });
         };
     } catch (err) {}
-}
-
-window.flyToTarget = launchExactTarget;
+};
 
 </script>
 </body>
