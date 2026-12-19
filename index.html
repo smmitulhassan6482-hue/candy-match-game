@@ -1313,22 +1313,31 @@
     justify-content: center;
     font-size: 22px;
 }
-/* যেসব লেভেলে বরফ টার্গেট নেই, সেসব লেভেলে সাদা বরফ বক্স লুকানো */
-#game-screen.no-ice-target [class*="ice"],
-#game-screen.no-ice-target .ice-layer,
-#game-screen.no-ice-target .frozen,
-#game-screen.no-ice-target .jelly-bag,
-#game-screen.no-ice-target .cell > div:not(.fruit-wrap):not(.wood-box):not(.lock-box):not([class*="box"]):not([class*="lock"]) {
+/* উপরের বক্সে শুধু বড় টার্গেট ছবি ও সংখ্যা দেখানো */
+#game-screen .hud-center .progress-bar,
+#game-screen .hud-center .prog-wrap,
+#game-screen .hud-center > div:last-child:not(:first-child) {
     display: none !important;
-    opacity: 0 !important;
-    background: transparent !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
 }
 
-/* উপরের স্কোরবোর্ডের বামের ছোট আইকন ও Target: লেখা সম্পূর্ণ লুকানো */
-#game-screen .hud-center > *:not(#target) {
+#game-screen .hud-center,
+#game-screen .hud-center > div:first-child,
+#target {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    font-size: 28px !important;
+    font-weight: 900 !important;
+}
+
+/* যে লেভেলগুলোতে বরফ টার্গেট নেই, সেখানে সাদা বরফ বক্স সম্পূর্ণ লুকানো */
+#game-screen.no-ice-target .jelly-bag,
+#game-screen.no-ice-target .has-jelly,
+#game-screen.no-ice-target [class*="jelly"],
+#game-screen.no-ice-target [class*="ice"] {
     display: none !important;
+    opacity: 0 !important;
 }
 
 </style>
@@ -3355,7 +3364,7 @@ function syncTargetVisual() {
     const tEl = document.getElementById('target');
     if (!hc || !tEl) return;
 
-    // বামের ছোট আইকন ও 'Target:' লেখা সরানো
+    // বামের ছোট আইকন ও 'Target:' লেখা সম্পূর্ণ লুকানো
     hc.querySelectorAll('span, div, i, img').forEach(el => {
         if (!el.closest('#target') && el.id !== 'target' && !el.querySelector('#target')) {
             el.style.display = 'none';
@@ -3365,16 +3374,17 @@ function syncTargetVisual() {
         tEl.innerHTML = tEl.innerHTML.replace(/Target:\s*/gi, '');
     }
 
-    // চেক করা বর্তমান লেভেলের টার্গেট বরফ (❄️) কি না
+    // বর্তমান লেভেলের টার্গেট বরফ কি না তা চেক করা
     const isIceLevel = tEl.innerHTML.includes('❄️') || tEl.innerHTML.includes('target-ice-icon');
     if (gs) {
         if (isIceLevel) {
-            gs.classList.remove('no-ice-target'); // বরফ টার্গেট হলে সাদা বক্স দেখাবে
+            gs.classList.remove('no-ice-target'); // বরফ টার্গেট লেভেলে সাদা বক্স দেখাবে
         } else {
-            gs.classList.add('no-ice-target');    // অন্য টার্গেট হলে সাদা বক্স লুকাবে
+            gs.classList.add('no-ice-target');    // বাকি সব লেভেলে সাদা বক্স লুকাবে
         }
     }
 
+    // টার্গেট বক্সে সবসময় সঠিক বড় ছবি (বরফ, কাঠের বক্স বা ফল) রাখা
     const hasNativeImg = tEl.querySelector('img:not(.custom-t-img)');
     let vis = document.getElementById('custom-target-visual');
 
@@ -3391,10 +3401,9 @@ function syncTargetVisual() {
 
     const board = document.getElementById('board');
     if (!board) return;
-    const hasIce = board.querySelector('.jelly-bag, .has-jelly, [class*="jelly"], [class*="ice"]');
     const hasWood = board.querySelector('.wood-box, [class*="wood"], [class*="crate"], [class*="box"]');
 
-    if (hasIce && isIceLevel) {
+    if (isIceLevel) {
         vis.innerHTML = '<div class="target-ice-icon">❄️</div>';
     } else if (hasWood) {
         vis.innerHTML = '<div class="target-wood-icon">📦</div>';
