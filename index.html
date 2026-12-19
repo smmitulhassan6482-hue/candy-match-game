@@ -1315,7 +1315,12 @@
     height: 100%;
     object-fit: contain;
 }
-
+/* ফল ফাটলে পুরো বোর্ড ও উপরের স্কোরবোর্ড লাফানো/ঝাঁকুনি বন্ধ করা */
+#board, #board-wrap, #game-screen .hud, #game-screen .hud-center {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+}
 </style>
 </head>
 <body>
@@ -3334,7 +3339,7 @@ window.blastFX = function(cell, fIdx, pts) {
         setTimeout(() => star.remove(), 750);
     }
 };
-// ১. মূল গেমের আসল টার্গেট ছবিটি স্থির রাখা (যেকোনো ফল ফাটালে আর বদলাবে না)
+// ১. মূল গেমের আসল টার্গেট ফল/অবস্ট্যাকল নিখুঁতভাবে ধরে উপরের বক্সে দেখানো
 let fixedTargetSrc = '';
 let fixedTargetType = '';
 let lastLvlSignature = '';
@@ -3359,14 +3364,13 @@ function syncTargetVisual() {
     const curLvl = lvlEl ? lvlEl.textContent.trim() : '';
     if (!numOnly) return;
 
-    // নতুন লেভেল শুরু হলে রিসেট করা
     if (lastLvlSignature !== curLvl) {
         lastLvlSignature = curLvl;
         fixedTargetSrc = '';
         fixedTargetType = '';
     }
 
-    // প্রথমবার লেভেল লোড হওয়ার সময় মূল গেমের আসল টার্গেটটি ধরে রাখা
+    // মূল গেমের আসল টার্গেট ভেরিয়েবল থেকে সঠিক ছবি নেওয়া
     if (!fixedTargetType) {
         const nativeImg = tEl.querySelector('img:not(.fixed-t-img)');
         const rawTxt = tEl.textContent.replace(/Target:|[\d\s]/gi, '').trim();
@@ -3375,23 +3379,16 @@ function syncTargetVisual() {
         if (nativeImg && nativeImg.src) {
             fixedTargetType = 'fruit';
             fixedTargetSrc = nativeImg.src;
+        } else if (typeof targetFruit !== 'undefined' && typeof fruits !== 'undefined' && fruits[targetFruit]) {
+            fixedTargetType = 'fruit';
+            fixedTargetSrc = fruits[targetFruit];
         } else if (rawTxt.includes('🧊') || rawTxt.includes('❄')) {
             fixedTargetType = 'ice';
         } else if (rawTxt.includes('📦') || rawTxt.includes('🟫') || (board && board.querySelector('.wood-box, [class*="wood"], [class*="crate"]'))) {
             fixedTargetType = 'wood';
-        } else if (board) {
-            // মূল গেমের টার্গেট ফলের ছবি নেওয়া (সবসময় লেভেল অনুযায়ী নির্দিষ্ট একটি ফল)
-            const lvlNum = parseInt(curLvl.replace(/[^0-9]/g, ''), 10) || 1;
-            const imgs = Array.from(board.querySelectorAll('.cell img'));
-            const uniqueSrcs = [...new Set(imgs.map(i => i.src).filter(Boolean))];
-            if (uniqueSrcs.length > 0) {
-                fixedTargetType = 'fruit';
-                fixedTargetSrc = uniqueSrcs[lvlNum % uniqueSrcs.length];
-            }
         }
     }
 
-    // স্থির রাখা টার্গেট ছবি ও বর্তমান সংখ্যাটি দেখানো
     let html = '';
     if (fixedTargetType === 'fruit' && fixedTargetSrc) {
         html = `<img class="fixed-t-img" src="${fixedTargetSrc}" style="width:42px;height:42px;object-fit:contain;"> <span>${numOnly}</span>`;
@@ -3407,19 +3404,19 @@ function syncTargetVisual() {
 }
 setInterval(syncTargetVisual, 120);
 
-// ২. শুধুমাত্র উপরের স্থির টার্গেট আইটেমটি ভাঙলেই সেটি বাউন্স করে উড়ে গিয়ে উপরে মিশবে
-window.flyToTarget = function(cell) {
-    try {
-        const tEl = document.getElementById('target');
-        const targetVisual = tEl ? (tEl.querySelector('img, div') || tEl) : null;
-        if (!cell || !targetVisual || !fixedTargetType) return;
+// ২. ফল ফাটার সাথে সাথে আসল টার্গেট হলে সেটি বাউন্স করে উড়ে গিয়ে উপরে মিশবে
+const _prevBlast = window.blastFX;
+window.blastFX = function(cell, fIdx, pts) {
+    if (_prevBlast) _prevBlast(cell, fIdx, pts);
+    if (!cell) return;
 
-        // যদি ফলের টার্গেট হয়, তবে অন্য কোনো ফল ফাটলে তা উড়বে না—শুধু টার্গেট ফলটিই উড়বে
-        if (fixedTargetType === 'fruit') {
-            const cellImg = cell.querySelector('img');
-            if (!cellImg || cellImg.src !== fixedTargetSrc) return;
-        }
+    const tEl = document.getElementById('target');
+    const targetVisual = tEl ? tEl.querySelector('img, div') : null;
+    if (!targetVisual) return;
 
+    const cellImg = cell.querySelector('img');
+    // যে ফলটি ভাঙল সেটি যদি আসল টার্গেট ফলের সাথে মিলে যায় তবেই উড়বে
+    if (fixedTargetType === 'fruit' && cellImg && cellImg.src === fixedTargetSrc) {
         const s = cell.getBoundingClientRect();
         const e = targetVisual.getBoundingClientRect();
         if (s.width === 0 || e.width === 0) return;
@@ -3431,8 +3428,7 @@ window.flyToTarget = function(cell) {
         el.className = 'slow-arc-fly';
         el.style.left = sx + 'px';
         el.style.top = sy + 'px';
-        el.innerHTML = targetVisual.outerHTML;
-
+        el.innerHTML = `<img src="${fixedTargetSrc}">`;
         document.body.appendChild(el);
 
         const cx = (sx + ex) / 2 + (sx > ex ? 45 : -45);
@@ -3451,7 +3447,7 @@ window.flyToTarget = function(cell) {
                 { transform: 'scale(1)' }
             ], { duration: 240 });
         };
-    } catch (err) {}
+    }
 };
 
 </script>
