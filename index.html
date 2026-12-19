@@ -1295,6 +1295,19 @@
     height: 100%;
     object-fit: contain;
 }
+/* ১. নিচের সেটিংস ও বুস্টার বাটন বারকে একটু উপরে তোলা যাতে ব্রাউজার বারে না কাটে */
+#game-screen .game-bot {
+    padding-bottom: 24px !important;
+    margin-bottom: 12px !important;
+    position: relative !important;
+    z-index: 9600 !important;
+}
+
+/* ২. গেমের ভেতরে সেটিংস বাটনে ক্লিক করলে পপ-আপ সবার উপরে দেখানো */
+#ev-modal-overlay,
+#settings-pop {
+    z-index: 99999 !important;
+}
 
 </style>
 </head>
@@ -3626,6 +3639,29 @@ window.flyToTarget = function(cell, fIdx, iconStr = '') {
     }
 
     setInterval(addTopLeftBackBtn, 300);
+})();
+// --- গেমের নিচের সেটিংস বাটনে ক্লিক করলে কাঠের Setting পপ-আপ ওপেন করা ---
+(function() {
+    function fixGameSettingsBtn() {
+        const gearBtn = document.querySelector('#game-screen .game-bot .glossy-gear-btn');
+        if (!gearBtn || gearBtn.dataset.fixedClick) return;
+        gearBtn.dataset.fixedClick = '1';
+
+        gearBtn.style.pointerEvents = 'auto';
+        gearBtn.style.cursor = 'pointer';
+
+        gearBtn.onclick = function(e) {
+            e.stopPropagation();
+            if (typeof playSound === 'function') playSound('click');
+            if (typeof openWoodSettings === 'function') {
+                openWoodSettings();
+            } else if (typeof openPop === 'function') {
+                openPop('settings-pop');
+            }
+        };
+    }
+
+    setInterval(fixGameSettingsBtn, 300);
 })();
 
 </script>
