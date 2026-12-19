@@ -382,7 +382,21 @@
 .wood-double { background: linear-gradient(135deg, #7f4f24, #432818); border: 2.5px solid #ffbe0b; }
 .wood-double::after { content: '🔒'; }
 .juice-item { width: 95%; height: 95%; display: flex; align-items: center; justify-content: center; font-size: 30px; pointer-events: none; }
-/* ওপরের কাঠের স্কোরবোর্ড (হুবহু ছবির মতো) */
+.cell.exit-bottom::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 9px;
+  background: linear-gradient(135deg, rgba(25, 105, 155, 0.82) 50%, transparent 50%),
+              linear-gradient(225deg, rgba(25, 105, 155, 0.82) 50%, transparent 50%);
+  background-size: 14px 9px;
+  background-repeat: repeat-x;
+  z-index: 15;
+  pointer-events: none;
+}
+     /* ওপরের কাঠের স্কোরবোর্ড (হুবহু ছবির মতো) */
 .hud, #hud {
   display: flex !important;
   align-items: center !important;
@@ -1965,7 +1979,19 @@ function drawBoard() {
         if (crateVal === 1) inner += '<div class="wood-box"></div>';
         else if (crateVal === 2) inner += '<div class="wood-box wood-double"></div>';
         wrap.innerHTML = inner;
-      }     
+      for (let c = 0; c < COLS; c++) {
+    let lastValid = null;
+    for (let r = 0; r < ROWS; r++) {
+      const cell = boardEl.children[r * COLS + c];
+      if (cell) {
+        cell.classList.remove('exit-bottom');
+        if (!cell.classList.contains('void')) lastValid = cell;
+      }
+    }
+    if (missionType === 'juice' && lastValid) {
+      lastValid.classList.add('exit-bottom');
+    }
+  }
     }
   }
   showTutorialHint();
@@ -2249,7 +2275,8 @@ async function runM(res, combo = 1) {
     specials[r][c] = 0;
   });
   await wait(45);
-  drawBoard();
+
+    drawBoard();
 
   // নতুন রকেট ও বোম্ব তৈরির সময় ম্যাচ হওয়া ফলের সঠিক কালার সেট করা
   res.newSpecials.forEach(ns => {
@@ -2285,6 +2312,30 @@ async function runM(res, combo = 1) {
   drawBoard(); await wait(80);
   const nxt = findM();
   if (nxt.matches.length) await runM(nxt, combo + 1);
+  if (missionType === 'juice') {
+    let collected = false;
+    for (let c = 0; c < COLS; c++) {
+      for (let r = ROWS - 1; r >= 0; r--) {
+        if (grid[r][c] === -2) continue;
+        if (grid[r][c] === 88) {
+          const cell = boardEl.children[r * COLS + c];
+          flyToTarget(cell, 88);
+          grid[r][c] = Math.floor(Math.random() * activeTypes);
+          frostLeft--;
+          score += 200;
+          collected = true;
+        }
+        break;
+      }
+    }
+    if (collected) {
+      drawBoard();
+      updUI();
+      await wait(100);
+      const dropMatch = findM();
+      if (dropMatch.matches.length) await runM(dropMatch, combo + 1);
+    }
+  }
 }
 
 function updUI() {
