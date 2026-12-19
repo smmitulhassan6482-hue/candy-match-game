@@ -3335,8 +3335,9 @@ window.blastFX = function(cell, fIdx, pts) {
     }
 };
 // ১. লেভেলের আসল টার্গেট ছবি একবার সেট করে স্থির রাখা (বোর্ড নড়লেও আর বদলাবে না)
-let lockedLevelId = '';
-let lockedTargetHTML = '';
+// ১. মূল গেমের আসল টার্গেট (যে ফল, কাঠের বক্স, বরফ বা গ্লাস ম্যাচ করলে টার্গেট কমে) নিখুঁতভাবে দেখানো
+let savedTargetHTML = '';
+let savedLevelText = '';
 
 function syncTargetVisual() {
     const hc = document.querySelector('#game-screen .hud-center');
@@ -3355,48 +3356,52 @@ function syncTargetVisual() {
     });
 
     const numOnly = tEl.textContent.replace(/[^0-9]/g, '').trim();
-    const board = document.getElementById('board');
-    if (!board || !numOnly) return;
+    const curLvl = lvlEl ? lvlEl.textContent.trim() : '';
+    if (!numOnly) return;
 
-    const currentLvl = lvlEl ? lvlEl.textContent.trim() : 'default';
+    // লেভেল বদলালে রিসেট করা
+    if (savedLevelText !== curLvl) {
+        savedLevelText = curLvl;
+        savedTargetHTML = '';
+    }
 
-    // নতুন লেভেল শুরু হলে কেবল একবারই টার্গেট ছবিটি লক করা
-    if (lockedLevelId !== currentLvl || !lockedTargetHTML) {
+    // আসল টার্গেট ছবিটি খুঁজে বের করে স্থির রাখা
+    if (!savedTargetHTML) {
         const nativeImg = tEl.querySelector('img:not(.locked-t-img)');
-        const hasWood = board.querySelector('.wood-box, [class*="wood"], [class*="crate"], [class*="lock"], [class*="box"]');
-
         if (nativeImg && nativeImg.src) {
-            lockedTargetHTML = `<img class="locked-t-img" src="${nativeImg.src}" style="width:42px;height:42px;object-fit:contain;">`;
-        } else if (hasWood) {
-            lockedTargetHTML = `<div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#b87a42,#7a481d);border:2.5px solid #4d290a;display:inline-flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 3px 6px rgba(0,0,0,0.45);">📦</div>`;
-        } else {
-            // মূল গেমের টার্গেট ফলের ছবি নেওয়া (সবসময় প্রথম ফলের বদলে আসল টার্গেট)
-            const targetFruitImg = (typeof targetFruit !== 'undefined' && typeof fruits !== 'undefined' && fruits[targetFruit])
-                ? fruits[targetFruit]
-                : (board.querySelector('.cell img') ? board.querySelector('.cell img').src : '');
-            if (targetFruitImg) {
-                lockedTargetHTML = `<img class="locked-t-img" src="${targetFruitImg}" style="width:42px;height:42px;object-fit:contain;">`;
+            savedTargetHTML = `<img class="locked-t-img" src="${nativeImg.src}" style="width:42px;height:42px;object-fit:contain;">`;
+        } else if (typeof curTarget !== 'undefined' && curTarget) {
+            // মূল গেমের curTarget অবজেক্ট থেকে আসল টার্গেট নেওয়া
+            if (curTarget.type === 'wood' || curTarget.type === 'box') {
+                savedTargetHTML = `<div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#b87a42,#7a481d);border:2.5px solid #4d290a;display:inline-flex;align-items:center;justify-content:center;font-size:22px;">📦</div>`;
+            } else if (curTarget.type === 'ice' || curTarget.type === 'jelly') {
+                savedTargetHTML = `<div style="width:38px;height:38px;border-radius:9px;background:rgba(210,240,255,0.9);border:2.5px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;">❄️</div>`;
+            } else if (typeof fruits !== 'undefined' && fruits[curTarget.fruit]) {
+                savedTargetHTML = `<img class="locked-t-img" src="${fruits[curTarget.fruit]}" style="width:42px;height:42px;object-fit:contain;">`;
             }
         }
-        if (lockedTargetHTML) lockedLevelId = currentLvl;
     }
 
-    // লক করা ছবি ও বর্তমান সংখ্যাটি দেখানো
-    if (lockedTargetHTML) {
-        const expected = `${lockedTargetHTML} <span>${numOnly}</span>`;
-        if (tEl.innerHTML !== expected) {
-            tEl.innerHTML = expected;
-        }
+    if (savedTargetHTML) {
+        const html = `${savedTargetHTML} <span>${numOnly}</span>`;
+        if (tEl.innerHTML !== html) tEl.innerHTML = html;
     }
 }
-setInterval(syncTargetVisual, 150);
+setInterval(syncTargetVisual, 120);
 
-// ২. বোর্ড থেকে কাঠের বক্স বা টার্গেট ফল ভাঙলেই সেটি বাউন্স করে উড়ে গিয়ে উপরে মিশবে
-window.flyToTarget = function(cell) {
+// ২. যে আইটেমটি আসল টার্গেট, বোর্ড থেকে সেটি ভাঙলেই নিচে বাউন্স করে উড়ে গিয়ে উপরে মিশবে
+function launchExactTarget(cell) {
     try {
         const tEl = document.getElementById('target');
         const targetVisual = tEl ? (tEl.querySelector('img, div') || tEl) : null;
-        if (!cell || !targetVisual) return;
+        if (!cell || !targetVisual || !savedTargetHTML) return;
+
+        // বোর্ডের সেল থেকে ভাঙা ফলের ছবি বা আইকন নেওয়া
+        const cellImg = cell.querySelector('img');
+        const targetImg = tEl.querySelector('img');
+
+        // যদি ফলের টার্গেট হয়, তবে শুধু সেই নির্দিষ্ট টার্গেট ফলটি ভাঙলেই উড়বে
+        if (targetImg && cellImg && targetImg.src !== cellImg.src) return;
 
         const s = cell.getBoundingClientRect();
         const e = targetVisual.getBoundingClientRect();
@@ -3409,14 +3414,7 @@ window.flyToTarget = function(cell) {
         el.className = 'slow-arc-fly';
         el.style.left = sx + 'px';
         el.style.top = sy + 'px';
-
-        // উপরের স্কোরবোর্ডে যা টার্গেট আছে (কাঠের বক্স বা ফল), ঠিক সেটিই উড়ে যাবে
-        const tImg = tEl.querySelector('img');
-        if (tImg && tImg.src) {
-            el.innerHTML = `<img src="${tImg.src}">`;
-        } else {
-            el.innerHTML = `<div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#b87a42,#7a481d);border:2.5px solid #4d290a;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 8px rgba(0,0,0,0.5);">📦</div>`;
-        }
+        el.innerHTML = savedTargetHTML;
 
         document.body.appendChild(el);
 
@@ -3428,7 +3426,7 @@ window.flyToTarget = function(cell) {
             { transform: 'translate(-50%, calc(-50% + 28px)) scale(1.15)', offset: 0.25 },
             { transform: `translate(calc(-50% + ${cx - sx}px), calc(-50% + ${cy - sy}px)) scale(1.05)`, offset: 0.65 },
             { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1)`, offset: 1 }
-        ], { duration: 1100, easing: 'ease-in-out' }).onfinish = () => {
+        ], { duration: 1050, easing: 'ease-in-out' }).onfinish = () => {
             el.remove();
             targetVisual.animate([
                 { transform: 'scale(1)' },
@@ -3436,11 +3434,11 @@ window.flyToTarget = function(cell) {
                 { transform: 'scale(1)' }
             ], { duration: 240 });
         };
-    } catch (err) {
-        console.warn(err);
-    }
-};
- 
+    } catch (err) {}
+}
+
+window.flyToTarget = launchExactTarget;
+
 </script>
 </body>
 </html>
