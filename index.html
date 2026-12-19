@@ -1807,7 +1807,7 @@ function blastFX(cell, fruitIdx, pts = 10) {
   if (cell.firstElementChild) cell.firstElementChild.classList.add('instant-pop');
 }
 
- async function superLightningBlast(srcCell, targetCells) {
+ async function old_superLightningBlast(srcCell, targetCells) {
   if (!srcCell || !targetCells.length) return;
   targetCells.forEach((cell, i) => {
     setTimeout(() => {
@@ -3814,17 +3814,17 @@ window.flyRkt = function(c1, c2, fr) {
         requestAnimationFrame(animateLoop);
     });
 };
-// --- সুপার ফাস্ট ও ল্যাগ-ফ্রি রঙিন আঁকাবাঁকা লেজার (Single Canvas Engine) ---
+// --- সুপার বোম্ব: একে একে ফল ধরা -> সব ফল ফাটা শুরু হওয়া -> লেজার একে একে বন্ধ হওয়া ---
 (function() {
     let zapCanvas = null;
     let zapCtx = null;
-    let activeBolts = [];
-    let isLoopRunning = false;
+    let heldBeams = [];
+    let isDrawing = false;
 
-    function ensureZapCanvas() {
+    function ensureCanvas() {
         if (!zapCanvas) {
             zapCanvas = document.createElement('canvas');
-            zapCanvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:10004;';
+            zapCanvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:10005;';
             document.body.appendChild(zapCanvas);
             zapCtx = zapCanvas.getContext('2d');
         }
@@ -3837,84 +3837,110 @@ window.flyRkt = function(c1, c2, fr) {
         }
     }
 
-    function renderZapLoop(now) {
-        if (!activeBolts.length) {
-            isLoopRunning = false;
+    function drawHeldBeamsLoop() {
+        if (!heldBeams.length) {
+            isDrawing = false;
             if (zapCtx) zapCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
             return;
         }
-        isLoopRunning = true;
+        isDrawing = true;
         zapCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-        activeBolts = activeBolts.filter(b => (now - b.start) < b.dur);
+        for (let i = 0; i < heldBeams.length; i++) {
+            const b = heldBeams[i];
+            const dx = b.x2 - b.x1, dy = b.y2 - b.y1;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len, ny = dx / len;
 
-        for (let i = 0; i < activeBolts.length; i++) {
-            const b = activeBolts[i];
-            const alpha = 1 - ((now - b.start) / b.dur);
             zapCtx.save();
-            zapCtx.globalAlpha = Math.max(0, alpha);
-
-            // বাইরের রঙিন লেজার আভা
             zapCtx.beginPath();
-            zapCtx.moveTo(b.pts[0].x, b.pts[0].y);
-            for (let j = 1; j < b.pts.length; j++) zapCtx.lineTo(b.pts[j].x, b.pts[j].y);
+            zapCtx.moveTo(b.x1, b.y1);
+            const segs = 5;
+            for (let s = 1; s < segs; s++) {
+                const t = s / segs;
+                const jitter = (Math.random() - 0.5) * 20;
+                zapCtx.lineTo(b.x1 + dx * t + nx * jitter, b.y1 + dy * t + ny * jitter);
+            }
+            zapCtx.lineTo(b.x2, b.y2);
+
             zapCtx.strokeStyle = b.color;
-            zapCtx.lineWidth = 7;
+            zapCtx.lineWidth = 7.5;
             zapCtx.lineCap = 'round';
             zapCtx.lineJoin = 'round';
             zapCtx.stroke();
 
-            // মাঝখানের সাদা তীব্র আলো
             zapCtx.strokeStyle = '#ffffff';
-            zapCtx.lineWidth = 2.5;
+            zapCtx.lineWidth = 2.8;
             zapCtx.stroke();
 
-            // টার্গেট ফলের ওপর ঝলমলে আলোর বৃত্ত
-            const endPt = b.pts[b.pts.length - 1];
             zapCtx.fillStyle = b.color;
             zapCtx.beginPath();
-            zapCtx.arc(endPt.x, endPt.y, 13 * alpha, 0, Math.PI * 2);
+            zapCtx.arc(b.x2, b.y2, 14 + Math.random() * 4, 0, Math.PI * 2);
             zapCtx.fill();
 
             zapCtx.fillStyle = '#ffffff';
             zapCtx.beginPath();
-            zapCtx.arc(endPt.x, endPt.y, 6 * alpha, 0, Math.PI * 2);
+            zapCtx.arc(b.x2, b.y2, 7, 0, Math.PI * 2);
             zapCtx.fill();
-
             zapCtx.restore();
         }
 
-        requestAnimationFrame(renderZapLoop);
+        requestAnimationFrame(drawHeldBeamsLoop);
     }
 
-    window.zap = function(elA, elB) {
+    window.zap = function(elA, elB, holdMode = false) {
         if (!elA || !elB) return;
         const p1 = elA.getBoundingClientRect();
         const p2 = elB.getBoundingClientRect();
         if (!p1.width || !p2.width) return;
 
-        ensureZapCanvas();
-
-        const x1 = p1.left + p1.width / 2, y1 = p1.top + p1.height / 2;
-        const x2 = p2.left + p2.width / 2, y2 = p2.top + p2.height / 2;
-        const dx = x2 - x1, dy = y2 - y1;
-        const len = Math.hypot(dx, dy) || 1;
-        const nx = -dy / len, ny = dx / len;
-
+        ensureCanvas();
         const colors = ['#38bdf8', '#fde047', '#f472b6', '#4ade80', '#a855f7'];
-        const color = colors[Math.floor(Math.random() * colors.length)];
+        const color = colors[heldBeams.length % colors.length];
 
-        const pts = [{ x: x1, y: y1 }];
-        const segs = 5;
-        for (let i = 1; i < segs; i++) {
-            const t = i / segs;
-            const off = (Math.random() - 0.5) * 24;
-            pts.push({ x: x1 + dx * t + nx * off, y: y1 + dy * t + ny * off });
+        const beamObj = {
+            x1: p1.left + p1.width / 2,
+            y1: p1.top + p1.height / 2,
+            x2: p2.left + p2.width / 2,
+            y2: p2.top + p2.height / 2,
+            color: color
+        };
+
+        heldBeams.push(beamObj);
+        if (!isDrawing) requestAnimationFrame(drawHeldBeamsLoop);
+
+        if (!holdMode) {
+            setTimeout(() => {
+                heldBeams = heldBeams.filter(item => item !== beamObj);
+            }, 300);
         }
-        pts.push({ x: x2, y: y2 });
+        return beamObj;
+    };
 
-        activeBolts.push({ pts, color, start: performance.now(), dur: 340 });
-        if (!isLoopRunning) requestAnimationFrame(renderZapLoop);
+    window.superLightningBlast = async function(srcCell, targetCells) {
+        if (!srcCell || !targetCells || !targetCells.length) return;
+        heldBeams = [];
+
+        // ১ম ধাপ: একে একে লেজার রশ্মি গিয়ে প্রতিটি ফলকে ধরবে
+        for (let i = 0; i < targetCells.length; i++) {
+            const cell = targetCells[i];
+            window.zap(srcCell, cell, true);
+            if (cell.firstElementChild) {
+                cell.firstElementChild.classList.add('target-shock');
+            }
+            await new Promise(r => setTimeout(r, 75));
+        }
+
+        // ২য় ধাপ: সবগুলো ফল ধরা হয়ে গেলে ১ মুহূর্ত (১৮০ms) একসাথে জ্বলবে
+        await new Promise(r => setTimeout(r, 180));
+
+        // ৩য় ধাপ: মূল কোড সবগুলো ফল ফাটানো শুরু করার সাথে সাথেই লেজার রশ্মিগুলো একটি একটি করে নিভে যাবে
+        (async function fadeOutBeamsOneByOne() {
+            while (heldBeams.length > 0) {
+                heldBeams.shift(); // প্রথম থেকে একটি একটি করে লেজার বন্ধ করা
+                await new Promise(r => setTimeout(r, 45));
+            }
+        })();
     };
 })();
 
