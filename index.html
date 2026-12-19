@@ -3334,14 +3334,17 @@ window.blastFX = function(cell, fIdx, pts) {
         setTimeout(() => star.remove(), 750);
     }
 };
-// ১. মাঝখানের বক্স থেকে শুধু 'Target:', ছোট আইস আইকন এবং ★ স্কোর সরিয়ে বড় টার্গেট ছবি ও সংখ্যা রাখা
-// ১. উপরের স্কোরবোর্ড থেকে '🧊 Target:' লেখা সরিয়ে আসল টার্গেট (কাঠের বক্স বা ফল) ও সংখ্যা দেখানো
+// ১. লেভেলের আসল টার্গেট ছবি একবার সেট করে স্থির রাখা (বোর্ড নড়লেও আর বদলাবে না)
+let lockedLevelId = '';
+let lockedTargetHTML = '';
+
 function syncTargetVisual() {
     const hc = document.querySelector('#game-screen .hud-center');
     const tEl = document.getElementById('target');
+    const lvlEl = document.getElementById('lvl-num') || document.querySelector('.lvl-title');
     if (!hc || !tEl) return;
 
-    // বামের ছোট আইকন ও 'Target:' লেখা সম্পূর্ণ সরিয়ে দেওয়া
+    // বামের ছোট আইকন ও 'Target:' লেখা লুকানো
     hc.querySelectorAll('*').forEach(el => {
         if (el !== tEl && !tEl.contains(el) && !el.contains(tEl)) {
             el.style.display = 'none';
@@ -3355,21 +3358,35 @@ function syncTargetVisual() {
     const board = document.getElementById('board');
     if (!board || !numOnly) return;
 
-    // বোর্ডে কাঠের বক্স/তালা আছে কি না তা দেখে আসল টার্গেট ছবি বসানো
-    const hasWood = board.querySelector('.wood-box, [class*="wood"], [class*="crate"], [class*="lock"], [class*="box"]');
-    let iconHTML = '';
+    const currentLvl = lvlEl ? lvlEl.textContent.trim() : 'default';
 
-    if (hasWood) {
-        iconHTML = `<div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#b87a42,#7a481d);border:2.5px solid #4d290a;display:inline-flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 3px 6px rgba(0,0,0,0.45);">📦</div>`;
-    } else {
-        const fruitImg = board.querySelector('.cell img');
-        if (fruitImg && fruitImg.src) {
-            iconHTML = `<img src="${fruitImg.src}" style="width:42px;height:42px;object-fit:contain;">`;
+    // নতুন লেভেল শুরু হলে কেবল একবারই টার্গেট ছবিটি লক করা
+    if (lockedLevelId !== currentLvl || !lockedTargetHTML) {
+        const nativeImg = tEl.querySelector('img:not(.locked-t-img)');
+        const hasWood = board.querySelector('.wood-box, [class*="wood"], [class*="crate"], [class*="lock"], [class*="box"]');
+
+        if (nativeImg && nativeImg.src) {
+            lockedTargetHTML = `<img class="locked-t-img" src="${nativeImg.src}" style="width:42px;height:42px;object-fit:contain;">`;
+        } else if (hasWood) {
+            lockedTargetHTML = `<div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#b87a42,#7a481d);border:2.5px solid #4d290a;display:inline-flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 3px 6px rgba(0,0,0,0.45);">📦</div>`;
+        } else {
+            // মূল গেমের টার্গেট ফলের ছবি নেওয়া (সবসময় প্রথম ফলের বদলে আসল টার্গেট)
+            const targetFruitImg = (typeof targetFruit !== 'undefined' && typeof fruits !== 'undefined' && fruits[targetFruit])
+                ? fruits[targetFruit]
+                : (board.querySelector('.cell img') ? board.querySelector('.cell img').src : '');
+            if (targetFruitImg) {
+                lockedTargetHTML = `<img class="locked-t-img" src="${targetFruitImg}" style="width:42px;height:42px;object-fit:contain;">`;
+            }
         }
+        if (lockedTargetHTML) lockedLevelId = currentLvl;
     }
 
-    if (iconHTML) {
-        tEl.innerHTML = `${iconHTML} <span>${numOnly}</span>`;
+    // লক করা ছবি ও বর্তমান সংখ্যাটি দেখানো
+    if (lockedTargetHTML) {
+        const expected = `${lockedTargetHTML} <span>${numOnly}</span>`;
+        if (tEl.innerHTML !== expected) {
+            tEl.innerHTML = expected;
+        }
     }
 }
 setInterval(syncTargetVisual, 150);
