@@ -3831,9 +3831,8 @@ window.flyRkt = function(c1, c2, fr) {
         requestAnimationFrame(animateLoop);
     });
 };
-// --- ল্যাগ-ফ্রি সুপার ব্লাস্ট ও গেম স্পিড অপ্টিমাইজার ---
+// --- সুপার বুস্টার: শুধুমাত্র বোর্ডের ভেতরের আসল টার্গেট ফলগুলোকে নিখুঁতভাবে ধরা ও ফাটানো ---
 (function() {
-    // ১. সুপার ব্লাস্টের সময় যাতে ফোন হ্যাং না হয় সেজন্য হালকা সিঙ্গেল-লেয়ার লেজার ইঞ্জিন
     let zapCanvas = null, zapCtx = null, activeBeams = [], loopId = null;
 
     function getCtx() {
@@ -3863,7 +3862,7 @@ window.flyRkt = function(c1, c2, fr) {
 
         for (let i = 0; i < activeBeams.length; i++) {
             const b = activeBeams[i];
-            const prog = Math.min(1, (now - b.t0) / 110);
+            const prog = Math.min(1, (now - b.t0) / 100);
             const x2 = b.x1 + (b.x2 - b.x1) * prog;
             const y2 = b.y1 + (b.y2 - b.y1) * prog;
             const dx = x2 - b.x1, dy = y2 - b.y1;
@@ -3901,11 +3900,19 @@ window.flyRkt = function(c1, c2, fr) {
         loopId = requestAnimationFrame(drawFrame);
     }
 
+    // বোর্ডের বাইরের কোনো লুকানো বা খালি সেলে লেজার যাওয়া সম্পূর্ণ বন্ধ করা
+    function isValidBoardCell(el) {
+        if (!el || !el.closest('#board')) return false;
+        if (el.classList.contains('void')) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 10 && r.height > 10;
+    }
+
     window.zap = function(elA, elB, hold = false) {
-        if (!elA || !elB) return null;
+        if (!isValidBoardCell(elA) || !isValidBoardCell(elB)) return null;
         const p1 = elA.getBoundingClientRect(), p2 = elB.getBoundingClientRect();
-        if (!p1.width || !p2.width) return null;
         getCtx();
+
         const colors = ['#38bdf8', '#fde047', '#f472b6', '#4ade80', '#c084fc'];
         const beam = {
             id: Math.random(),
@@ -3921,38 +3928,35 @@ window.flyRkt = function(c1, c2, fr) {
     };
 
     window.superLightningBlast = async function(srcCell, targetCells) {
-        if (!srcCell || !targetCells || !targetCells.length) return;
+        if (!isValidBoardCell(srcCell) || !targetCells) return;
+
+        // শুধুমাত্র বোর্ডের ভেতরের দৃশ্যমান টার্গেট সেলগুলোই ফিল্টার করা
+        const validTargets = targetCells.filter(c => isValidBoardCell(c) && c !== srcCell);
+        if (!validTargets.length) return;
+
         activeBeams = [];
         const records = [];
 
-        // ১. একে একে দ্রুত লেজার গিয়ে প্রতিটি ফল ধরবে (কোনো ভারী DOM অ্যানিমেশন ছাড়াই)
-        for (let i = 0; i < targetCells.length; i++) {
-            const cell = targetCells[i];
+        // ১. একে একে লেজার গিয়ে বোর্ডের আসল টার্গেট ফলগুলোকে ধরবে
+        for (let i = 0; i < validTargets.length; i++) {
+            const cell = validTargets[i];
             const beam = window.zap(srcCell, cell, true);
             records.push({ cell, beam });
-            await new Promise(r => setTimeout(r, 55));
+            await new Promise(r => setTimeout(r, 50));
         }
 
-        await new Promise(r => setTimeout(r, 150));
+        await new Promise(r => setTimeout(r, 140));
 
-        // ২. একের পর এক ফল ফাটবে ও লেজার বন্ধ হবে
+        // ২. ফল ফাটার সাথে সাথে লেজারগুলো একটি একটি করে বন্ধ হবে
         for (let i = 0; i < records.length; i++) {
             const { cell, beam } = records[i];
             if (beam) activeBeams = activeBeams.filter(x => x.id !== beam.id);
             const inner = cell.firstElementChild;
             if (inner) inner.style.opacity = '0';
-            await new Promise(r => setTimeout(r, 35));
+            await new Promise(r => setTimeout(r, 30));
         }
         activeBeams = [];
     };
-
-    // ২. পুরনো জমে থাকা বাড়তি DOM কণা ও অপ্রয়োজনীয় এলিমেন্ট পরিষ্কার রাখা যাতে গেম সবসময় ফাস্ট থাকে
-    setInterval(() => {
-        const extras = document.querySelectorAll('.fruit-splatter, .sparkle-star, .w-smoke, .slow-arc-fly');
-        if (extras.length > 35) {
-            for (let i = 0; i < extras.length - 35; i++) extras[i].remove();
-        }
-    }, 1000);
 })();
 
 </script>
