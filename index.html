@@ -1269,6 +1269,49 @@
     display: none !important;
     opacity: 0 !important;
 }
+/* ১. টার্গেট ভাঙলে স্ক্রিন সবুজ হয়ে যাওয়া বন্ধ করা */
+body, html, #game-screen {
+    background-color: transparent !important;
+}
+
+/* ২. মাঝখানের বক্সে শুধু বড় টার্গেট ছবি ও সংখ্যা রাখা (Target: ও ★ স্কোর লুকানো) */
+#game-screen .hud-center {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+#game-screen .hud-center > *:not(#target):not(.target-wrap) {
+    display: none !important;
+}
+
+#target {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    font-size: 30px !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+}
+
+.slow-arc-fly {
+    position: fixed;
+    width: 44px;
+    height: 44px;
+    z-index: 10000;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+}
+
+.slow-arc-fly img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
 
 </style>
 </head>
@@ -3288,31 +3331,28 @@ window.blastFX = function(cell, fIdx, pts) {
         setTimeout(() => star.remove(), 750);
     }
 };
-// ১. মাঝখানের বক্সে শুধু টার্গেটের ছবি ও সংখ্যা দেখানো (স্কোর ও ছোট আইকন সরানো)
+// ১. মাঝখানের বক্স থেকে শুধু 'Target:', ছোট আইস আইকন এবং ★ স্কোর সরিয়ে বড় টার্গেট ছবি ও সংখ্যা রাখা
 function syncTargetVisual() {
     const gs = document.getElementById('game-screen');
     const hc = document.querySelector('#game-screen .hud-center');
     const tEl = document.getElementById('target');
     if (!hc || !tEl) return;
 
-    // স্কোর (★ 1,300) এবং টার্গেটের বাইরের যেকোনো অতিরিক্ত লেখা/আইকন লুকানো
-    Array.from(hc.children).forEach(child => {
-        if (child.id !== 'target' && !child.querySelector('#target')) {
-            child.style.display = 'none';
-        } else {
-            child.style.display = 'flex';
-            child.style.alignItems = 'center';
-            child.style.justifyContent = 'center';
+    // 'Target:' লেখা ও বামের ছোট আইস আইকন সরানো
+    if (tEl.parentElement) {
+        Array.from(tEl.parentElement.children).forEach(el => {
+            if (el.id !== 'target' && !el.querySelector('#target')) {
+                el.style.display = 'none';
+            }
+        });
+    }
+    Array.from(hc.children).forEach(el => {
+        if (el.id !== 'target' && !el.querySelector('#target')) {
+            el.style.display = 'none';
         }
     });
 
-    if (tEl.parentElement && tEl.parentElement !== hc) {
-        Array.from(tEl.parentElement.children).forEach(sib => {
-            if (sib.id !== 'target') sib.style.display = 'none';
-        });
-    }
-
-    // 'Target:' লেখাটি সরিয়ে শুধু ছবি ও সংখ্যা রাখা
+    // শুধু সংখ্যা রেখে 'Target:' টেক্সট মুছে দেওয়া
     tEl.childNodes.forEach(node => {
         if (node.nodeType === 3 && node.textContent.includes('Target:')) {
             node.textContent = node.textContent.replace(/Target:\s*/gi, '');
@@ -3328,56 +3368,49 @@ function syncTargetVisual() {
 }
 setInterval(syncTargetVisual, 150);
 
-// ২. বোর্ড থেকে টার্গেট আইটেম বাউন্স করে উড়ে গিয়ে উপরের ছবিতে মিশে যাওয়া
+// ২. বোর্ড থেকে বাউন্স করে উড়ে গিয়ে উপরের ছবিতে মিশে যাওয়া (স্ক্রিন সবুজ না করে)
 function launchExactTarget(cell) {
-    syncTargetVisual();
-    const tEl = document.getElementById('target');
-    const targetVisual = tEl ? (tEl.querySelector('img, div, span') || tEl) : null;
-    if (!cell || !targetVisual) return;
+    try {
+        const tEl = document.getElementById('target');
+        const targetVisual = tEl ? (tEl.querySelector('img, div, span') || tEl) : null;
+        if (!cell || !targetVisual) return;
 
-    const s = cell.getBoundingClientRect();
-    const e = targetVisual.getBoundingClientRect();
-    if (s.width === 0 || e.width === 0) return;
+        const s = cell.getBoundingClientRect();
+        const e = targetVisual.getBoundingClientRect();
+        if (s.width === 0 || e.width === 0) return;
 
-    const sx = s.left + s.width / 2, sy = s.top + s.height / 2;
-    const ex = e.left + e.width / 2, ey = e.top + e.height / 2;
+        const sx = s.left + s.width / 2, sy = s.top + s.height / 2;
+        const ex = e.left + e.width / 2, ey = e.top + e.height / 2;
 
-    const el = document.createElement('div');
-    el.className = 'slow-arc-fly';
-    el.style.left = sx + 'px';
-    el.style.top = sy + 'px';
+        const el = document.createElement('div');
+        el.className = 'slow-arc-fly';
+        el.style.left = sx + 'px';
+        el.style.top = sy + 'px';
 
-    const tImg = tEl.querySelector('img');
-    const tBox = tEl.querySelector('div, span');
-    if (tImg && tImg.src) {
-        el.innerHTML = `<img src="${tImg.src}">`;
-    } else if (tBox && tBox.innerHTML.trim()) {
-        el.innerHTML = tBox.innerHTML;
-    } else {
-        const cellImg = cell.querySelector('img');
-        el.innerHTML = cellImg ? `<img src="${cellImg.src}">` : '📦';
-    }
-
-    document.body.appendChild(el);
-
-    const cx = (sx + ex) / 2 + (sx > ex ? 45 : -45);
-    const cy = (sy + ey) / 2;
-
-    el.animate([
-        { transform: 'translate(-50%, -50%) scale(1)', offset: 0 },
-        { transform: 'translate(-50%, calc(-50% + 28px)) scale(1.15)', offset: 0.25 },
-        { transform: `translate(calc(-50% + ${cx - sx}px), calc(-50% + ${cy - sy}px)) scale(1.05)`, offset: 0.65 },
-        { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1)`, offset: 1 }
-    ], { duration: 1100, easing: 'ease-in-out' }).onfinish = () => {
-        el.remove();
-        if (targetVisual !== tEl) {
-            targetVisual.animate([
-                { transform: 'scale(1)' },
-                { transform: 'scale(1.25)' },
-                { transform: 'scale(1)' }
-            ], { duration: 240 });
+        const tImg = tEl.querySelector('img');
+        if (tImg && tImg.src) {
+            el.innerHTML = `<img src="${tImg.src}">`;
+        } else {
+            const cellImg = cell.querySelector('img');
+            el.innerHTML = cellImg ? `<img src="${cellImg.src}">` : '📦';
         }
-    };
+
+        document.body.appendChild(el);
+
+        const cx = (sx + ex) / 2 + (sx > ex ? 45 : -45);
+        const cy = (sy + ey) / 2;
+
+        el.animate([
+            { transform: 'translate(-50%, -50%) scale(1)', offset: 0 },
+            { transform: 'translate(-50%, calc(-50% + 28px)) scale(1.15)', offset: 0.25 },
+            { transform: `translate(calc(-50% + ${cx - sx}px), calc(-50% + ${cy - sy}px)) scale(1.05)`, offset: 0.65 },
+            { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1)`, offset: 1 }
+        ], { duration: 1100, easing: 'ease-in-out' }).onfinish = () => {
+            el.remove();
+        };
+    } catch (err) {
+        console.warn(err);
+    }
 }
 
 window.flyToTarget = launchExactTarget;
