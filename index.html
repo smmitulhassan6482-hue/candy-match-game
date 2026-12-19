@@ -2248,7 +2248,7 @@ async function runM(res, combo = 1) {
     grid[r][c] = -1;
     specials[r][c] = 0;
   });
-  await wait(160);
+  await wait(45);
   drawBoard();
 
   // নতুন রকেট ও বোম্ব তৈরির সময় ম্যাচ হওয়া ফলের সঠিক কালার সেট করা
@@ -2259,7 +2259,7 @@ async function runM(res, combo = 1) {
     specials[ns.r][ns.c] = spType;
   });
 
-  updUI(); await wait(150);
+  updUI(); await wait(35);
 
   // গ্র্যাভিটি ফিক্স: রেইনবো বল (99) এবং সব স্পেশাল আইটেম যেন নিচে নামতে পারে
   for (let c = 0; c < COLS; c++) {
