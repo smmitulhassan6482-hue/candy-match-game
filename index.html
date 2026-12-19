@@ -3401,6 +3401,136 @@ window.flyToTarget = function(cell, fIdx, iconStr = '') {
         ], { duration: 240 });
     };
 };
+// --- নিচের ৪টি বুস্টারের (কাঁচি, উপর-নিচ রকেট, ডানে-বামে রকেট, রিপিট) সম্পূর্ণ সিস্টেম ---
+(function() {
+    let activeTool = null; // 'scissors', 'updown', 'leftright'
+
+    // ১. প্রতিদিন প্রতিটি বুস্টার ৩টি করে সেট রাখা
+    function getDailyBoosters() {
+        const today = new Date().toDateString();
+        let data = JSON.parse(localStorage.getItem('candy_daily_boosters') || 'null');
+        if (!data || data.date !== today) {
+            data = { date: today, sc: 3, ud: 3, lr: 3, rp: 3 };
+            localStorage.setItem('candy_daily_boosters', JSON.stringify(data));
+        }
+        return data;
+    }
+
+    function saveDailyBoosters(data) {
+        localStorage.setItem('candy_daily_boosters', JSON.stringify(data));
+        renderBottomBoosters();
+    }
+
+    // ২. নিচের বাটন বার সাজানো (কাঁচি, উপর-নিচ রকেট, ডানে-বামে রকেট, রিপিট - প্রতিটি ৩টি করে)
+    function renderBottomBoosters() {
+        const botBar = document.querySelector('#game-screen .game-bot');
+        if (!botBar) return;
+        const gear = botBar.querySelector('.glossy-gear-btn');
+        const b = getDailyBoosters();
+
+        // সেটিংস বাটনের ডানপাশের বাটনগুলো আপডেট করা
+        let btnGroup = document.getElementById('custom-booster-group');
+        if (!btnGroup) {
+            Array.from(botBar.children).forEach(ch => { if (ch !== gear) ch.remove(); });
+            btnGroup = document.createElement('div');
+            btnGroup.id = 'custom-booster-group';
+            btnGroup.style.cssText = 'display:flex;gap:10px;align-items:center;';
+            botBar.appendChild(btnGroup);
+        }
+
+        const makeBtn = (id, innerHtml, count, isSelected) => `
+            <div id="bst-${id}" onclick="selectBottomBooster('${id}')" style="position:relative;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe680,#d97706);border:3px solid ${isSelected ? '#38bdf8' : '#fff'};box-shadow:${isSelected ? '0 0 14px #38bdf8, 0 4px 8px rgba(0,0,0,0.5)' : '0 4px 8px rgba(0,0,0,0.45)'};display:flex;align-items:center;justify-content:center;cursor:pointer;transform:${isSelected ? 'scale(1.12)' : 'scale(1)'};transition:0.15s;">
+                ${innerHtml}
+                <span style="position:absolute;right:-4px;bottom:-4px;background:${count > 0 ? '#9333ea' : '#64748b'};border:1.5px solid #fff;color:#fff;font-size:12px;font-weight:900;padding:1px 6px;border-radius:10px;">${count}</span>
+            </div>
+        `;
+
+        btnGroup.innerHTML =
+            makeBtn('sc', '<span style="font-size:26px;">✂️</span>', b.sc, activeTool === 'scissors') +
+            makeBtn('ud', '<img src="Arrow flash up-down.PNG" style="width:40px;height:40px;object-fit:contain;">', b.ud, activeTool === 'updown') +
+            makeBtn('lr', '<img src="Arrow flash left-right.PNG" style="width:40px;height:40px;object-fit:contain;">', b.lr, activeTool === 'leftright') +
+            makeBtn('rp', '<span style="font-size:26px;">🔄</span>', b.rp, false);
+    }
+
+    // ৩. বুস্টারে ক্লিক করলে সিলেক্ট বা কাজ করা
+    window.selectBottomBooster = function(type) {
+        if (typeof busy !== 'undefined' && busy) return;
+        const b = getDailyBoosters();
+
+        if (b[type] <= 0) {
+            alert('⏳ আজকের জন্য এই বুস্টারটি শেষ! আগামীকাল আবার ৩টি পাবেন।');
+            return;
+        }
+
+        if (type === 'rp') {
+            // ৪/ রিপিট: সাথে সাথে বোর্ডের সব ফল ওলট-পালট করে দেবে
+            b.rp--;
+            saveDailyBoosters(b);
+            if (typeof shuffleBoard === 'function') shuffleBoard();
+            activeTool = null;
+            return;
+        }
+
+        const mapTool = { sc: 'scissors', ud: 'updown', lr: 'leftright' };
+        activeTool = (activeTool === mapTool[type]) ? null : mapTool[type];
+        renderBottomBoosters();
+    };
+
+    // ৪. বোর্ডের যেকোনো ফলে ট্যাপ করলে সিলেক্ট করা বুস্টার চালানো
+    const board = document.getElementById('board');
+    if (board) {
+        board.addEventListener('pointerdown', async function(e) {
+            if (!activeTool) return;
+            const cell = e.target.closest('.cell');
+            if (!cell || cell.classList.contains('void')) return;
+
+            e.stopImmediatePropagation();
+            e.preventDefault();
+
+            const r = parseInt(cell.dataset.r, 10);
+            const c = parseInt(cell.dataset.c, 10);
+            const tool = activeTool;
+            activeTool = null;
+
+            const b = getDailyBoosters();
+            let matches = [];
+
+            if (tool === 'scissors' && b.sc > 0) {
+                // ১/ কাঁচি: শুধু ওই ১টি ঘরের ফল/বক্স কাটবে
+                b.sc--;
+                matches.push({ r, c });
+            } else if (tool === 'updown' && b.ud > 0) {
+                // ২/ উপর-নিচ রকেট: ওই কলামের উপর-নিচের সব ফল ফ্ল্যাশ করে ফাটাবে
+                b.ud--;
+                if (typeof triggerLaserBeam === 'function') triggerLaserBeam(cell, false);
+                for (let rr = 0; rr < ROWS; rr++) {
+                    if (grid[rr][c] !== -2) matches.push({ r: rr, c });
+                }
+            } else if (tool === 'leftright' && b.lr > 0) {
+                // ৩/ ডানে-বামে রকেট: ওই সারির ডানে-বামের সব ফল ফ্ল্যাশ করে ফাটাবে
+                b.lr--;
+                if (typeof triggerLaserBeam === 'function') triggerLaserBeam(cell, true);
+                for (let cc = 0; cc < COLS; cc++) {
+                    if (grid[r][cc] !== -2) matches.push({ r, c: cc });
+                }
+            }
+
+            saveDailyBoosters(b);
+
+            if (matches.length > 0 && typeof runM === 'function') {
+                busy = true;
+                try {
+                    await runM({ matches: matches, newSpecials: [] }, 1);
+                    if (typeof checkEnd === 'function') checkEnd();
+                } finally {
+                    busy = false;
+                }
+            }
+        }, true);
+    }
+
+    setInterval(renderBottomBoosters, 400);
+})();
 
 </script>
 </body>
