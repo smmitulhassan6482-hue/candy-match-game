@@ -3994,16 +3994,34 @@ window.flyRkt = function(c1, c2, fr) {
         loopId = requestAnimationFrame(drawFrame);
     }
 
-    // বোর্ডের বাইরের কোনো লুকানো বা খালি সেলে লেজার যাওয়া সম্পূর্ণ বন্ধ করা
+        // শুধুমাত্র বোর্ডের ভেতরের দৃশ্যমান ও আসল ফল আছে এমন ঘর যাচাই করা
     function isValidBoardCell(el) {
         if (!el || !el.closest('#board')) return false;
         if (el.classList.contains('void')) return false;
-        const r = el.getBoundingClientRect();
-        return r.width > 10 && r.height > 10;
+
+        const r = parseInt(el.dataset.r, 10);
+        const c = parseInt(el.dataset.c, 10);
+        if (isNaN(r) || isNaN(c)) return false;
+
+        // গ্রিডে আসল ফল (0 থেকে activeTypes-1) বা স্পেশাল আইটেম আছে কি না চেক করা
+        if (typeof grid !== 'undefined' && grid[r]) {
+            const val = grid[r][c];
+            if (val < 0 || val === 88) return false; // -2 (ফাঁকা কোণা), -1 (খালি), 88 (জুস) বাদ
+        }
+
+        // ঘরের ভেতরে দৃশ্যমান ফলের ছবি আছে কি না চেক করা
+        const img = el.querySelector('img');
+        if (!img || getComputedStyle(el.firstElementChild).opacity === '0') return false;
+
+        const rect = el.getBoundingClientRect();
+        return rect.width > 10 && rect.height > 10;
     }
 
     window.zap = function(elA, elB, hold = false) {
-        if (!isValidBoardCell(elA) || !isValidBoardCell(elB)) return null;
+        // elA (সুপার ব্লাস্ট) এবং elB (টার্গেট ফল) দুটোই আসল ও দৃশ্যমান ঘর হতে হবে
+        if (!elA || !elA.closest('#board') || elA.classList.contains('void')) return null;
+        if (!isValidBoardCell(elB)) return null;
+
         const p1 = elA.getBoundingClientRect(), p2 = elB.getBoundingClientRect();
         getCtx();
 
