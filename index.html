@@ -1232,133 +1232,42 @@
     z-index: 9999;
     filter: drop-shadow(0 5px 6px rgba(0,0,0,0.5));
   }
-/* স্কোরবোর্ডের নিচের সবুজ লোডিং দাগ লুকানো */
-#game-screen .hud-center .progress-bar,
-#game-screen .hud-center .prog-wrap,
-#game-screen .hud-center > div:last-child:not(#target) {
-    display: none !important;
-}
-
-/* মাঝখানে বোর্ডের ফলের সমান বড় টার্গেট ছবি ও সংখ্যা */
+/* ১. মাঝখানের বক্সে শুধু বড় টার্গেট ছবি ও সংখ্যা রাখা (স্কোর ও প্রোগ্রেস বার লুকানো) */
 #game-screen .hud-center {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
 }
 
+#game-screen .hud-center .score-wrap,
+#game-screen .hud-center .progress-bar,
+#game-screen .hud-center .prog-wrap {
+    display: none !important;
+}
+
 #target {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 10px !important;
-    font-size: 28px !important;
+    gap: 12px !important;
+    font-size: 30px !important;
     font-weight: 900 !important;
+    color: #ffffff !important;
 }
 
 #target img {
     width: 44px !important;
     height: 44px !important;
     object-fit: contain !important;
-    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)) !important;
-}
-/* টার্গেট আইকন (বরফ, বক্স বা ফল) বোর্ডের সমান বড় করা */
-#target svg, #target span:first-child { font-size: 36px !important; width: 42px !important; height: 42px !important; display: inline-flex !important; align-items: center; justify-content: center; }
-.slow-arc-fly { position: fixed; width: 44px; height: 44px; z-index: 10000; pointer-events: none; display: flex; align-items: center; justify-content: center; font-size: 36px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
-.slow-arc-fly img { width: 100%; height: 100%; object-fit: contain; }
-/* পুরনো ভুল কমলা উড়ে যাওয়া বন্ধ করা */
-.flying-target-fruit { display: none !important; opacity: 0 !important; }
-
-/* উপরের কাঠের বক্সে স্বয়ংক্রিয়ভাবে বসানো বড় টার্গেট ছবির ডিজাইন */
-#custom-target-visual {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    margin-right: 6px;
-    vertical-align: middle;
 }
 
-#custom-target-visual img {
-    width: 44px !important;
-    height: 44px !important;
-    object-fit: contain !important;
-    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.5));
-}
-
-/* বরফ বা জেলি টার্গেটের ছবি */
-.target-ice-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(185,230,255,0.78));
-    border: 2.5px solid #ffffff;
-    box-shadow: inset 0 0 8px rgba(255,255,255,0.9), 0 3px 6px rgba(0,0,0,0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-}
-
-/* কাঠের বক্স টার্গেটের ছবি */
-.target-wood-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
-    background: linear-gradient(180deg, #b87a42, #7a481d);
-    border: 2.5px solid #4d290a;
-    box-shadow: inset 0 2px 3px rgba(255,220,180,0.6), 0 3px 6px rgba(0,0,0,0.45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-}
-/* উপরের বক্সে শুধু বড় টার্গেট ছবি ও সংখ্যা দেখানো */
-#game-screen .hud-center .progress-bar,
-#game-screen .hud-center .prog-wrap,
-#game-screen .hud-center > div:last-child:not(:first-child) {
-    display: none !important;
-}
-
-#game-screen .hud-center,
-#game-screen .hud-center > div:first-child,
-#target {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 10px !important;
-    font-size: 28px !important;
-    font-weight: 900 !important;
-}
-
-/* যে লেভেলগুলোতে বরফ টার্গেট নেই, সেখানে সাদা বরফ বক্স সম্পূর্ণ লুকানো */
+/* ২. যে লেভেলে বরফ টার্গেট নেই, সেখানে সাদা বরফ বক্স লুকানো */
 #game-screen.no-ice-target .jelly-bag,
 #game-screen.no-ice-target .has-jelly,
 #game-screen.no-ice-target [class*="jelly"],
 #game-screen.no-ice-target [class*="ice"] {
     display: none !important;
     opacity: 0 !important;
-}
-/* মাঝখানের বক্সের কন্টেইনার দৃশ্যমান রাখা, শুধু অতিরিক্ত টেক্সট ও প্রোগ্রেস বার লুকানো */
-#game-screen .hud-center,
-#game-screen .hud-center > div:first-child {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-}
-
-#game-screen .hud-center > div:last-child:not(:first-child),
-#game-screen .hud-center > div:first-child > span:first-child:not(#target) {
-    display: none !important;
-}
-
-#target {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 10px !important;
-    font-size: 30px !important;
-    font-weight: 900 !important;
 }
 
 </style>
@@ -3379,24 +3288,31 @@ window.blastFX = function(cell, fIdx, pts) {
         setTimeout(() => star.remove(), 750);
     }
 };
-// ১. উপরের স্কোরবোর্ডে শুধু টার্গেটের ছবি ও সংখ্যা রাখা (ছোট আইস আইকন ও 'Target:' লেখা সরানো)
+// ১. মাঝখানের বক্সে শুধু টার্গেটের ছবি ও সংখ্যা দেখানো (স্কোর ও ছোট আইকন সরানো)
 function syncTargetVisual() {
     const gs = document.getElementById('game-screen');
     const hc = document.querySelector('#game-screen .hud-center');
     const tEl = document.getElementById('target');
     if (!hc || !tEl) return;
 
-    // 'Target:' লেখা ও ছোট আইস আইকন লুকানো
+    // স্কোর (★ 1,300) এবং টার্গেটের বাইরের যেকোনো অতিরিক্ত লেখা/আইকন লুকানো
     Array.from(hc.children).forEach(child => {
         if (child.id !== 'target' && !child.querySelector('#target')) {
             child.style.display = 'none';
+        } else {
+            child.style.display = 'flex';
+            child.style.alignItems = 'center';
+            child.style.justifyContent = 'center';
         }
     });
+
     if (tEl.parentElement && tEl.parentElement !== hc) {
         Array.from(tEl.parentElement.children).forEach(sib => {
             if (sib.id !== 'target') sib.style.display = 'none';
         });
     }
+
+    // 'Target:' লেখাটি সরিয়ে শুধু ছবি ও সংখ্যা রাখা
     tEl.childNodes.forEach(node => {
         if (node.nodeType === 3 && node.textContent.includes('Target:')) {
             node.textContent = node.textContent.replace(/Target:\s*/gi, '');
@@ -3412,10 +3328,10 @@ function syncTargetVisual() {
 }
 setInterval(syncTargetVisual, 150);
 
-// ২. শুধু টার্গেট আইটেমটি বাউন্স করে উড়ে যাবে (পুরো বোর্ড বা বার নড়বে না)
+// ২. বোর্ড থেকে টার্গেট আইটেম বাউন্স করে উড়ে গিয়ে উপরের ছবিতে মিশে যাওয়া
 function launchExactTarget(cell) {
+    syncTargetVisual();
     const tEl = document.getElementById('target');
-    // শুধু টার্গেটের ভেতরের ছবি/আইকনকে টার্গেট করা (পুরো বারকে নয়)
     const targetVisual = tEl ? (tEl.querySelector('img, div, span') || tEl) : null;
     if (!cell || !targetVisual) return;
 
@@ -3431,7 +3347,6 @@ function launchExactTarget(cell) {
     el.style.left = sx + 'px';
     el.style.top = sy + 'px';
 
-    // উপরের বক্সে যে ছবি বা আইকনটি আছে, ঠিক সেটিই উড়ে যাবে
     const tImg = tEl.querySelector('img');
     const tBox = tEl.querySelector('div, span');
     if (tImg && tImg.src) {
@@ -3455,7 +3370,6 @@ function launchExactTarget(cell) {
         { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1)`, offset: 1 }
     ], { duration: 1100, easing: 'ease-in-out' }).onfinish = () => {
         el.remove();
-        // শুধু টার্গেট ছবিটিই হালকা ঝলকে উঠবে, পুরো বোর্ড বা স্কোরবোর্ড নড়বে না
         if (targetVisual !== tEl) {
             targetVisual.animate([
                 { transform: 'scale(1)' },
