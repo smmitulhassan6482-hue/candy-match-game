@@ -2479,13 +2479,17 @@ async function checkEnd() {
             await wait(35);
           }
 
-          const matches = Array.from(blastSet).map(k => {
+                  blastSet.forEach(k => {
             const [r, c] = k.split(',').map(Number);
-            const cEl = boardEl.children[r * 8 + c];
-            if (cEl && cEl.firstChild) cEl.firstChild.dataset.k = '';
-            return { r, c };
+            if (grid[r] && grid[r][c] >= 0 && grid[r][c] !== 88) {
+              grid[r][c] = Math.floor(Math.random() * activeTypes);
+              specials[r][c] = 0;
+              score += 60;
+            }
           });
-          if (matches.length) await runM({ matches, newSpecials: [] }, 2);
+          drawBoard();
+          updUI();
+          await wait(120);
         }
 
         // স্কিপ চাপলেও যেন কোনো বুস্টার বোর্ডে আটকে না থাকে
