@@ -1981,7 +1981,10 @@ function drawBoard() {
         if (crateVal === 1) inner += '<div class="wood-box"></div>';
         else if (crateVal === 2) inner += '<div class="wood-box wood-double"></div>';
         wrap.innerHTML = inner;
-      for (let c = 0; c < COLS; c++) {
+      }
+    }
+   }
+        for (let c = 0; c < COLS; c++) {
     let lastValid = null;
     for (let r = 0; r < ROWS; r++) {
       const cell = boardEl.children[r * COLS + c];
@@ -1992,8 +1995,6 @@ function drawBoard() {
     }
     if (missionType === 'juice' && lastValid) {
       lastValid.classList.add('exit-bottom');
-    }
-  }
     }
   }
   showTutorialHint();
@@ -4026,7 +4027,7 @@ window.flyRkt = function(c1, c2, fr) {
         return zapCtx;
     }
 
-    function drawFrame() {
+        function drawFrame() {
         if (!activeBeams.length) {
             loopId = null;
             if (zapCtx) zapCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -4034,13 +4035,22 @@ window.flyRkt = function(c1, c2, fr) {
         }
         const ctx = getCtx();
         ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-        const now = performance.now();
 
+        // বোর্ডের সীমানা নির্ধারণ (যাতে লেজার বোর্ডের বাইরে না যায়)
+        const boardEl = document.getElementById('board');
+        ctx.save();
+        if (boardEl) {
+            const bRect = boardEl.getBoundingClientRect();
+            ctx.beginPath();
+            ctx.rect(bRect.left, bRect.top, bRect.width, bRect.height);
+            ctx.clip();
+        }
+
+        const now = performance.now();
         for (let i = 0; i < activeBeams.length; i++) {
             const b = activeBeams[i];
             const prog = Math.min(1, (now - b.t0) / 100);
-            const x2 = b.x1 + (b.x2 - b.x1) * prog;
-            const y2 = b.y1 + (b.y2 - b.y1) * prog;
+            const x2 = b.x1 + (b.x2 - b.x1) * prog, y2 = b.y1 + (b.y2 - b.y1) * prog;
             const dx = x2 - b.x1, dy = y2 - b.y1;
             const len = Math.hypot(dx, dy) || 1;
             const nx = -dy / len, ny = dx / len;
@@ -4048,31 +4058,19 @@ window.flyRkt = function(c1, c2, fr) {
             ctx.beginPath();
             ctx.moveTo(b.x1, b.y1);
             for (let s = 1; s < 5; s++) {
-                const t = s / 5;
-                const off = (Math.random() - 0.5) * 18;
+                const t = s / 5, off = (Math.random() - 0.5) * 14;
                 ctx.lineTo(b.x1 + dx * t + nx * off, b.y1 + dy * t + ny * off);
             }
             ctx.lineTo(x2, y2);
-            ctx.strokeStyle = b.color;
-            ctx.lineWidth = 6.5;
-            ctx.lineCap = 'round';
-            ctx.stroke();
-
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2.5;
-            ctx.stroke();
+            ctx.strokeStyle = b.color; ctx.lineWidth = 6.5; ctx.lineCap = 'round'; ctx.stroke();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
 
             if (prog >= 1) {
-                ctx.fillStyle = b.color;
-                ctx.beginPath();
-                ctx.arc(x2, y2, 13, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath();
-                ctx.arc(x2, y2, 6, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(x2, y2, 13, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x2, y2, 6, 0, Math.PI * 2); ctx.fill();
             }
         }
+        ctx.restore();
         loopId = requestAnimationFrame(drawFrame);
     }
 
