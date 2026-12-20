@@ -3651,52 +3651,67 @@ let skipBonusTriggered = false;
   }
 })();
 
-window.checkEnd = async function() {
+// ৫. নিরাপদ ও এরর-ফ্রি বোনাস ব্লাস্ট এবং লেভেল শেষ করার ফাংশন
+let skipBonusTriggered = false;
+(function initSkipButton() {
+  if (!document.getElementById('skip-bonus-btn')) {
+    const btn = document.createElement('button');
+    btn.id = 'skip-bonus-btn';
+    btn.textContent = 'Tap To Skip ⏭️';
+    btn.onclick = () => { skipBonusTriggered = true; };
+    document.body.appendChild(btn);
+  }
+})();
+
+checkEnd = function() {
   const hand = document.getElementById('guide-hand');
   if (hand) hand.style.display = 'none';
 
   if (frostLeft <= 0) {
+    busy = true;
     const skipBtn = document.getElementById('skip-bonus-btn');
     skipBonusTriggered = false;
 
-    if (moves > 0) {
-      if (skipBtn) skipBtn.style.display = 'block';
-      const cells = boardEl.children;
+    (async function runBonusAndWin() {
+      try {
+        if (moves > 0) {
+          if (skipBtn) skipBtn.style.display = 'block';
+          while (moves > 0 && !skipBonusTriggered) {
+            moves--;
+            score += 250;
+            updUI();
 
-      while (moves > 0 && !skipBonusTriggered) {
-        moves--;
-        score += 250;
-        updUI();
-
-        // বোর্ডের যেকোনো একটি র‍্যান্ডম ফলের ওপর রকেট বা বম্ব বসিয়ে ফাটানো
-        let r = Math.floor(Math.random() * ROWS);
-        let c = Math.floor(Math.random() * COLS);
-        if (grid[r] && grid[r][c] >= 0) {
-          const spType = Math.random() > 0.5 ? 4 : 1;
-          specials[r][c] = spType;
-          drawBoard();
-          await wait(110);
-          await runM({ matches: [{ r, c }], newSpecials: [] }, 2);
-        } else {
-          await wait(70);
+            let r = Math.floor(Math.random() * ROWS);
+            let c = Math.floor(Math.random() * COLS);
+            if (grid[r] && grid[r][c] >= 0) {
+              specials[r][c] = Math.random() > 0.5 ? 4 : 1;
+              drawBoard();
+              await wait(110);
+              await runM({ matches: [{ r, c }], newSpecials: [] }, 2);
+            } else {
+              await wait(70);
+            }
+          }
+          if (moves > 0) {
+            score += moves * 250;
+            moves = 0;
+            updUI();
+          }
         }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (skipBtn) skipBtn.style.display = 'none';
+        busy = false;
+        document.getElementById('win-score').innerText = score.toLocaleString();
+        document.getElementById('win-head').innerHTML = 'Level ' + selLvl + ' Complete!<div class="win-stars">⭐⭐⭐</div>';
+        openPop('win-pop');
+        playSound('star');
+        setTimeout(() => playSound('coin'), 450);
       }
-
-      // স্কিপ চাপলে বাকি মুভের স্কোর একবারে যোগ হয়ে যাবে
-      if (moves > 0) {
-        score += moves * 250;
-        moves = 0;
-        updUI();
-      }
-      if (skipBtn) skipBtn.style.display = 'none';
-    }
-
-    document.getElementById('win-score').innerText = score.toLocaleString();
-    document.getElementById('win-head').innerHTML = 'Level ' + selLvl + ' Complete!<div class="win-stars">⭐⭐⭐</div>';
-    openPop('win-pop');
-    playSound('star');
-    setTimeout(() => playSound('coin'), 450);
+    })();
   } else if (moves <= 0) {
+    busy = false;
     askLevel(selLvl);
   }
 };
