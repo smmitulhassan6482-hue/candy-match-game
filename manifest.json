@@ -1,0 +1,16 @@
+{
+  "name": "Fruit Crush BD",
+  "short_name": "Fruit Crush",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "icons": [
+    {
+      "src": "Board fruit 3.PNG",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
