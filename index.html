@@ -4,7 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Fruit Crush BD</title>
-<link rel="icon" type="image/jpeg" href="App icon image.JPEG">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fruit Crush">
+<link rel="apple-touch-icon" href="Board fruit 3.PNG">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+  <link rel="icon" type="image/jpeg" href="App icon image.JPEG">
 <!-- গেমের লোডিং ২ গুণ ফাস্ট করার Preload ও ক্যাশ বুস্টার -->
 <link rel="preconnect" href="https://googleapis.com" crossorigin>
 <link rel="dns-prefetch" href="https://github.io">
