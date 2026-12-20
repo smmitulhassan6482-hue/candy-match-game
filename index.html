@@ -2271,14 +2271,12 @@ async function runM(res, combo = 1) {
       }
     });
 
-    grid[r][c] = -1;
+        grid[r][c] = -1;
     specials[r][c] = 0;
   });
   await wait(45);
+  drawBoard();
 
-    drawBoard();
-
-  // নতুন রকেট ও বোম্ব তৈরির সময় ম্যাচ হওয়া ফলের সঠিক কালার সেট করা
   res.newSpecials.forEach(ns => {
     const spType = ns.type || ns.sp;
     const fId = (typeof ns.fruit === 'number' && ns.fruit >= 0) ? ns.fruit : 0;
@@ -2286,32 +2284,35 @@ async function runM(res, combo = 1) {
     specials[ns.r][ns.c] = spType;
   });
 
-  updUI(); await wait(35);
+  updUI();
+  await wait(35);
 
-  // গ্র্যাভিটি ফিক্স: রেইনবো বল (99) এবং সব স্পেশাল আইটেম যেন নিচে নামতে পারে
   for (let c = 0; c < COLS; c++) {
-    let validItems = [];
-    for (let r = 0; r < ROWS; r++) {
-      if (grid[r][c] >= 0) {
-        validItems.push({ f: grid[r][c], sp: specials[r][c] });
-        grid[r][c] = -1; specials[r][c] = 0;
+    let colItems = [];
+    for (let r = ROWS - 1; r >= 0; r--) {
+      if (grid[r][c] !== -2 && grid[r][c] !== -1) {
+        colItems.push({ f: grid[r][c], sp: specials[r][c] });
       }
     }
+    let idx = 0;
     for (let r = ROWS - 1; r >= 0; r--) {
-      if (grid[r][c] === -2) continue;
-      if (validItems.length > 0) {
-        const item = validItems.pop();
-        grid[r][c] = item.f; specials[r][c] = item.sp;
-      } else {
-        grid[r][c] = Math.floor(Math.random() * activeTypes);
-        specials[r][c] = 0;
+      if (grid[r][c] !== -2) {
+        if (idx < colItems.length) {
+          grid[r][c] = colItems[idx].f;
+          specials[r][c] = colItems[idx].sp;
+          idx++;
+        } else {
+          grid[r][c] = Math.floor(Math.random() * activeTypes);
+          specials[r][c] = 0;
+        }
       }
     }
   }
+
   playSound('drop');
-  drawBoard(); await wait(80);
-  const nxt = findM();
-  if (nxt.matches.length) await runM(nxt, combo + 1);
+  drawBoard();
+  await wait(80);
+
   if (missionType === 'juice') {
     let collected = false;
     for (let c = 0; c < COLS; c++) {
@@ -2332,10 +2333,11 @@ async function runM(res, combo = 1) {
       drawBoard();
       updUI();
       await wait(100);
-      const dropMatch = findM();
-      if (dropMatch.matches.length) await runM(dropMatch, combo + 1);
     }
   }
+
+  const nxt = findM();
+  if (nxt.matches.length) await runM(nxt, combo + 1);
 }
 
 function updUI() {
