@@ -2297,7 +2297,10 @@ async function runM(res, combo = 1) {
         colItems.push({ f: grid[r][c], sp: specials[r][c] });
       }
     }
-    let idx = 0;
+        let idx = 0;
+    let glassOnBoard = 0;
+    for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++) if (grid[rr][cc] === 88) glassOnBoard++;
+
     for (let r = ROWS - 1; r >= 0; r--) {
       if (grid[r][c] !== -2) {
         if (idx < colItems.length) {
@@ -2305,7 +2308,12 @@ async function runM(res, combo = 1) {
           specials[r][c] = colItems[idx].sp;
           idx++;
         } else {
-          grid[r][c] = Math.floor(Math.random() * activeTypes);
+          if (missionType === 'juice' && glassOnBoard < frostLeft && (glassOnBoard === 0 || Math.random() < 0.25)) {
+            grid[r][c] = 88;
+            glassOnBoard++;
+          } else {
+            grid[r][c] = Math.floor(Math.random() * activeTypes);
+          }
           specials[r][c] = 0;
         }
       }
@@ -4027,7 +4035,7 @@ window.flyRkt = function(c1, c2, fr) {
         return zapCtx;
     }
 
-        function drawFrame() {
+          function drawFrame() {
         if (!activeBeams.length) {
             loopId = null;
             if (zapCtx) zapCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -4036,19 +4044,20 @@ window.flyRkt = function(c1, c2, fr) {
         const ctx = getCtx();
         ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-        // বোর্ডের সীমানা নির্ধারণ (যাতে লেজার বোর্ডের বাইরে না যায়)
         const boardEl = document.getElementById('board');
+        if (!boardEl) return;
+        const bRect = boardEl.getBoundingClientRect();
+
         ctx.save();
-        if (boardEl) {
-            const bRect = boardEl.getBoundingClientRect();
-            ctx.beginPath();
-            ctx.rect(bRect.left, bRect.top, bRect.width, bRect.height);
-            ctx.clip();
-        }
+        ctx.beginPath();
+        ctx.rect(bRect.left + 4, bRect.top + 4, bRect.width - 8, bRect.height - 8);
+        ctx.clip();
 
         const now = performance.now();
         for (let i = 0; i < activeBeams.length; i++) {
             const b = activeBeams[i];
+            if (b.y2 > bRect.bottom - 10 || b.y2 < bRect.top + 10 || b.x2 < bRect.left + 10 || b.x2 > bRect.right - 10) continue;
+
             const prog = Math.min(1, (now - b.t0) / 100);
             const x2 = b.x1 + (b.x2 - b.x1) * prog, y2 = b.y1 + (b.y2 - b.y1) * prog;
             const dx = x2 - b.x1, dy = y2 - b.y1;
@@ -4058,21 +4067,21 @@ window.flyRkt = function(c1, c2, fr) {
             ctx.beginPath();
             ctx.moveTo(b.x1, b.y1);
             for (let s = 1; s < 5; s++) {
-                const t = s / 5, off = (Math.random() - 0.5) * 14;
+                const t = s / 5, off = (Math.random() - 0.5) * 10;
                 ctx.lineTo(b.x1 + dx * t + nx * off, b.y1 + dy * t + ny * off);
             }
             ctx.lineTo(x2, y2);
-            ctx.strokeStyle = b.color; ctx.lineWidth = 6.5; ctx.lineCap = 'round'; ctx.stroke();
+            ctx.strokeStyle = b.color; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.stroke();
             ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
 
             if (prog >= 1) {
-                ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(x2, y2, 13, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x2, y2, 6, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(x2, y2, 11, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x2, y2, 5, 0, Math.PI * 2); ctx.fill();
             }
         }
         ctx.restore();
         loopId = requestAnimationFrame(drawFrame);
-    }
+    }  
 
         // শুধুমাত্র বোর্ডের ভেতরের দৃশ্যমান ও আসল ফল আছে এমন ঘর যাচাই করা
     function isValidBoardCell(el) {
