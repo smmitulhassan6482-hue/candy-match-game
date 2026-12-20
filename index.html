@@ -3639,18 +3639,6 @@ window.blastFX = function(cell, fIdx, pts) {
   }
 };
 
-// ৫. লেভেল জেতার পর অবশিষ্ট মুভগুলো রকেট/বম্ব হয়ে ফাটা (Tap To Skip বাটনসহ)
-let skipBonusTriggered = false;
-(function initSkipButton() {
-  if (!document.getElementById('skip-bonus-btn')) {
-    const btn = document.createElement('button');
-    btn.id = 'skip-bonus-btn';
-    btn.textContent = 'Tap To Skip ⏭️';
-    btn.onclick = () => { skipBonusTriggered = true; };
-    document.body.appendChild(btn);
-  }
-})();
-
 // ৫. নিরাপদ ও এরর-ফ্রি বোনাস ব্লাস্ট এবং লেভেল শেষ করার ফাংশন
 let skipBonusTriggered = false;
 (function initSkipButton() {
