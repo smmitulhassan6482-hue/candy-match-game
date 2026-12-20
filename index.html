@@ -1357,42 +1357,6 @@ window._cachedImgs = [];
     will-change: transform, opacity;
     transform: translate3d(0, 0, 0);
 }
-/* বম্ব শকওয়েভ ও Tap To Skip বাটন */
-.bomb-shockwave {
-  position: fixed;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 4px solid #fde047;
-  box-shadow: 0 0 18px #ffbe0b, inset 0 0 12px #fff;
-  pointer-events: none;
-  z-index: 9995;
-  transform: translate(-50%, -50%) scale(0.3);
-  animation: shockExpand 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-@keyframes shockExpand {
-  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.3); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(4.2); }
-}
-#skip-bonus-btn {
-  position: fixed;
-  bottom: 95px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.65);
-  color: #fff;
-  border: 2px solid #ffd166;
-  padding: 8px 22px;
-  border-radius: 20px;
-  font-size: 16px;
-  font-weight: 900;
-  z-index: 9999;
-  cursor: pointer;
-  display: none;
-  animation: pulseTip 0.8s infinite alternate;
-}
-
-   
 </style>
 </head>
 <body>
@@ -3477,232 +3441,968 @@ function confirmDeleteProgress() {
     location.reload();
   }
 }
-// ১. স্মুথ ও হালকা টার্গেট আইকন আপডেট (কোনো setInterval ল্যাগ ছাড়াই)
-let fixedTargetSrc = '';
-let fixedTargetType = '';
-let lastLvlSignature = '';
+// টেনিস বল বাউন্স, +10 পপ-আপ এবং নিচে বাউন্স করে উপরের টার্গেট বক্সে উড়ে যাওয়ার ইঞ্জিন
+function triggerBouncePopAndFly(cellEl, imgSrc) {
+  if (!cellEl) return;
+  const rect = cellEl.getBoundingClientRect();
+  const startX = rect.left + rect.width / 2;
+  const startY = rect.top + rect.height / 2;
 
-function syncTargetVisual() {
-  const tEl = document.getElementById('target');
-  const lvlEl = document.getElementById('lvl-badge');
-  if (!tEl) return;
+  // ১. সোনালী 10 পয়েন্ট পপ-আপ
+  const ten = document.createElement('div');
+  ten.className = 'pop-ten-label';
+  ten.textContent = '10';
+  ten.style.left = startX + 'px';
+  ten.style.top = startY + 'px';
+  document.body.appendChild(ten);
+  setTimeout(() => ten.remove(), 650);
 
-  const numOnly = tEl.textContent.replace(/[^0-9]/g, '').trim();
-  const curLvl = lvlEl ? lvlEl.textContent.trim() : '';
-  if (!numOnly) return;
+  // ২. নিচে বাউন্স করে উপরের টার্গেট বক্সে উড়ে যাওয়া (ভিডিওর 0:01 - 0:04 এর মতো)
+  const targetBox = document.getElementById('target');
+  if (targetBox && imgSrc) {
+    const tRect = targetBox.getBoundingClientRect();
+    const endX = tRect.left + tRect.width / 2;
+    const endY = tRect.top + tRect.height / 2;
 
-  if (lastLvlSignature !== curLvl) {
-    lastLvlSignature = curLvl;
-    fixedTargetSrc = '';
-    fixedTargetType = '';
-  }
+    const flyer = document.createElement('img');
+    flyer.src = imgSrc;
+    flyer.className = 'flying-target-fruit';
+    flyer.style.left = (startX - 19) + 'px';
+    flyer.style.top = (startY - 19) + 'px';
+    document.body.appendChild(flyer);
 
-  if (!fixedTargetType) {
-    if (missionType === 'fruit' && RAW_FRUITS[targetFruitId]) {
-      fixedTargetType = 'fruit';
-      fixedTargetSrc = RAW_FRUITS[targetFruitId];
-    } else if (missionType === 'box') {
-      fixedTargetType = 'wood';
-    } else if (missionType === 'juice') {
-      fixedTargetType = 'juice';
-    } else {
-      fixedTargetType = 'ice';
-    }
-  }
+    // প্রথমে নিচের দিকে টেনিস বলের মতো বাউন্স করে নেমে তারপর উপরের বক্সে উড়ে যাবে
+    flyer.animate([
+      { transform: 'translate(0, 0) scale(1)', offset: 0 },
+      { transform: 'translate(0, 14px) scale(1.08, 0.92)', offset: 0.25 },
+      { transform: 'translate(0, 6px) scale(0.98, 1.03)', offset: 0.42 },
+      { transform: 'translate(' + (endX - startX) + 'px, ' + (endY - startY) + 'px) scale(0.55)', offset: 1 }
+    ], {
+      duration: 720,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'forwards'
+    });
 
-  let html = '';
-  if (fixedTargetType === 'fruit' && fixedTargetSrc) {
-    html = `<img class="fixed-t-img" src="${fixedTargetSrc}" style="width:42px;height:42px;object-fit:contain;"> <span>${numOnly}</span>`;
-  } else if (fixedTargetType === 'wood') {
-    html = `<div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#b87a42,#7a481d);border:2.5px solid #4d290a;display:inline-flex;align-items:center;justify-content:center;font-size:22px;">📦</div> <span>${numOnly}</span>`;
-  } else if (fixedTargetType === 'juice') {
-    html = `<span style="font-size:32px;">🍹</span> <span>${numOnly}</span>`;
-  } else {
-    html = `<div style="width:38px;height:38px;border-radius:9px;background:rgba(210,240,255,0.9);border:2.5px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;">❄️</div> <span>${numOnly}</span>`;
-  }
-
-  if (html && tEl.innerHTML !== html) {
-    tEl.innerHTML = html;
+    setTimeout(() => {
+      flyer.remove();
+      // টার্গেট বক্সে ঢোকার সময় হালকা বাউন্স
+      targetBox.parentElement.animate([
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.25)' },
+        { transform: 'scale(1)' }
+      ], { duration: 220 });
+    }, 720);
   }
 }
 
-const _origUpdUI = updUI;
-updUI = function() {
-  _origUpdUI();
-  syncTargetVisual();
-};
-
-// ২. ভিডিওর মতো বাঁকা হয়ে ঘুরে টার্গেটে পড়া রকেট (Smooth Curve)
-window.flyRkt = function(c1, c2, fr) {
-  playSound('rocket');
-  return new Promise(ok => {
-    if (!c1 || !c2) return ok();
-    const a = c1.getBoundingClientRect(), b = c2.getBoundingClientRect();
-    const rk = document.createElement('img');
-    rk.src = SP_IMGS[4];
-    rk.style.cssText = `position:fixed;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;z-index:9999;pointer-events:none;will-change:transform;`;
-    document.body.appendChild(rk);
-
-    const dx = b.left - a.left;
-    const dy = b.top - a.top;
-    const curveX = dx * 0.4 + (dy > 0 ? 48 : -48);
-    const curveY = dy * 0.4 - 38;
-    const endAng = Math.atan2(dy, dx) * 180 / Math.PI + 45;
-
-    rk.animate([
-      { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', offset: 0 },
-      { transform: `translate(${curveX}px, ${curveY}px) rotate(${endAng - 45}deg) scale(1.25)`, offset: 0.45 },
-      { transform: `translate(${dx}px, ${dy}px) rotate(${endAng}deg) scale(1.1)`, offset: 1 }
-    ], {
-      duration: 360,
-      easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)',
-      fill: 'forwards'
-    }).onfinish = () => {
-      rk.remove();
-      ok();
-    };
-  });
-};
-
-// ৩. সুপার ব্লাস্টের উজ্জ্বল লেজার লাইট (Zero Lag)
-window.zap = function(elA, elB) {
-  if (!elA || !elB) return;
-  const p1 = elA.getBoundingClientRect(), p2 = elB.getBoundingClientRect();
-  const sx = p1.left + p1.width / 2, sy = p1.top + p1.height / 2;
-  const ex = p2.left + p2.width / 2, ey = p2.top + p2.height / 2;
-  const len = Math.hypot(ex - sx, ey - sy);
-  const deg = Math.atan2(ey - sy, ex - sx) * 180 / Math.PI;
-
-  const ray = document.createElement('div');
-  ray.style.cssText = `position:fixed;left:${sx}px;top:${sy}px;width:${len}px;height:6px;background:linear-gradient(90deg,#fff,#38bdf8,#fde047,#fff);border-radius:4px;transform-origin:0 50%;transform:rotate(${deg}deg);z-index:9998;pointer-events:none;box-shadow:0 0 12px #38bdf8;transition:opacity 0.2s;`;
-  document.body.appendChild(ray);
-
-  requestAnimationFrame(() => { ray.style.opacity = '0'; });
-  setTimeout(() => ray.remove(), 210);
-};
-
-// ৪. বম্ব শকওয়েভ ও হালকা ফলের রস + টার্গেট ফ্লাইং (একসাথে সব কাজ করবে)
-const _origBlastFX = typeof blastFX === 'function' ? blastFX : null;
-window.blastFX = function(cell, fIdx, pts) {
-  if (_origBlastFX) _origBlastFX(cell, fIdx, pts);
-  if (!cell) return;
-
-  const rect = cell.getBoundingClientRect();
-  if (rect.width === 0) return;
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-
-  // বড় ব্লাস্ট বা বম্ব হলে গোল শকওয়েভ রিং তৈরি হবে
-  if (pts >= 150) {
-    const ring = document.createElement('div');
-    ring.className = 'bomb-shockwave';
-    ring.style.left = cx + 'px';
-    ring.style.top = cy + 'px';
-    document.body.appendChild(ring);
-    setTimeout(() => ring.remove(), 370);
-  }
-
-  // মাত্র ৪টি হালকা রঙিন রসের ফোঁটা (ফোন গরম বা স্লো হবে না)
-  const fallbackColors = ['#7cfc00', '#ffa500', '#ff2a4b', '#9b30ff', '#1e90ff'];
-  const baseColor = fallbackColors[fIdx] || '#ffbe0b';
-  for (let i = 0; i < 4; i++) {
-    const chunk = document.createElement('div');
-    chunk.className = 'fruit-splatter';
-    chunk.style.cssText = `width:8px;height:8px;left:${cx}px;top:${cy}px;background:${baseColor};box-shadow:none;`;
-    const angle = (Math.PI * 2 * i) / 4;
-    chunk.style.setProperty('--sx', (Math.cos(angle) * 42) + 'px');
-    chunk.style.setProperty('--sy', (Math.sin(angle) * 42) + 'px');
-    document.body.appendChild(chunk);
-    setTimeout(() => chunk.remove(), 480);
-  }
-
-  // টার্গেট ফল হলে বাউন্স করে উপরে উড়ে যাবে
-  const cellImg = cell.querySelector('img');
-  if (fixedTargetType === 'fruit' && cellImg && cellImg.src === fixedTargetSrc) {
-    const tEl = document.getElementById('target');
-    const targetVisual = tEl ? tEl.querySelector('img') : null;
-    if (!targetVisual) return;
-    const e = targetVisual.getBoundingClientRect();
-    const ex = e.left + e.width / 2;
-    const ey = e.top + e.height / 2;
-
-    const el = document.createElement('div');
-    el.className = 'slow-arc-fly';
-    el.style.cssText = `left:${cx}px;top:${cy}px;transition:transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);transform:translate(-50%,-50%) scale(1);`;
-    el.innerHTML = `<img src="${fixedTargetSrc}">`;
-    document.body.appendChild(el);
-
-    requestAnimationFrame(() => {
-      el.style.transform = `translate(calc(-50% + ${ex - cx}px), calc(-50% + ${ey - cy}px)) scale(0.75)`;
-    });
-    setTimeout(() => el.remove(), 530);
-  }
-};
-
-// ৫. নিরাপদ ও এরর-ফ্রি বোনাস ব্লাস্ট এবং লেভেল শেষ করার ফাংশন
-let skipBonusTriggered = false;
-(function initSkipButton() {
-  if (!document.getElementById('skip-bonus-btn')) {
-    const btn = document.createElement('button');
-    btn.id = 'skip-bonus-btn';
-    btn.textContent = 'Tap To Skip ⏭️';
-    btn.onclick = () => { skipBonusTriggered = true; };
-    document.body.appendChild(btn);
-  }
-})();
-
-checkEnd = function() {
-  const hand = document.getElementById('guide-hand');
-  if (hand) hand.style.display = 'none';
-
-  if (frostLeft <= 0) {
-    busy = true;
-    const skipBtn = document.getElementById('skip-bonus-btn');
-    skipBonusTriggered = false;
-
-    (async function runBonusAndWin() {
-      try {
-        if (moves > 0) {
-          if (skipBtn) skipBtn.style.display = 'block';
-          while (moves > 0 && !skipBonusTriggered) {
-            moves--;
-            score += 250;
-            updUI();
-
-            let r = Math.floor(Math.random() * ROWS);
-            let c = Math.floor(Math.random() * COLS);
-            if (grid[r] && grid[r][c] >= 0) {
-              specials[r][c] = Math.random() > 0.5 ? 4 : 1;
-              drawBoard();
-              await wait(110);
-              await runM({ matches: [{ r, c }], newSpecials: [] }, 2);
-            } else {
-              await wait(70);
-            }
-          }
-          if (moves > 0) {
-            score += moves * 250;
-            moves = 0;
-            updUI();
-          }
+// বোর্ডে নতুন ফল বসলে অটোমেটিক টেনিস বলের মতো বাউন্স ড্রপ চালু রাখা
+(function initTennisBoardObserver() {
+  const boardEl = document.getElementById('board');
+  if (!boardEl) return;
+  const obs = new MutationObserver(mutations => {
+    mutations.forEach(m => {
+      m.addedNodes.forEach(node => {
+        if (node.nodeType === 1) {
+          node.classList.add('fruit-drop-bounce');
+          setTimeout(() => node.classList.remove('fruit-drop-bounce'), 450);
         }
-      } catch (e) {
-        console.error(e);
-      } finally {
-        if (skipBtn) skipBtn.style.display = 'none';
-        busy = false;
-        document.getElementById('win-score').innerText = score.toLocaleString();
-        document.getElementById('win-head').innerHTML = 'Level ' + selLvl + ' Complete!<div class="win-stars">⭐⭐⭐</div>';
-        openPop('win-pop');
-        playSound('star');
-        setTimeout(() => playSound('coin'), 450);
-      }
-    })();
-  } else if (moves <= 0) {
-    busy = false;
-    askLevel(selLvl);
-  }
+      });
+    });
+  });
+  obs.observe(boardEl, { childList: true, subtree: true });
+})();
+// --- ফল ফাটা, টুকরো ছিটকে পড়া ও ঝিলিমিলি আলোর আপগ্রেড ---
+const _origBlastFX = typeof blastFX === 'function' ? blastFX : null;
+
+window.blastFX = function(cell, fIdx, pts) {
+    // আগের স্কোর বা সাউন্ড ইফেক্ট বজায় রাখা
+    if (_origBlastFX) _origBlastFX(cell, fIdx, pts);
+    if (!cell) return;
+
+    const rect = cell.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    // ফলের আসল ছবি ও ব্যাকআপ কালার (সবুজ আপেল, কমলা, স্ট্রবেরি, আঙুর, ব্লুবেরি)
+    const imgEl = cell.querySelector('img');
+    const imgSrc = imgEl ? imgEl.src : '';
+    const fallbackColors = ['#7cfc00', '#ffa500', '#ff2a4b', '#9b30ff', '#1e90ff'];
+    const baseColor = fallbackColors[fIdx] || '#ffbe0b';
+
+    // ১. ফলের ছোট টুকরো ও রসের ছিটে চারদিকে ছিটকে পড়া (১৪টি টুকরো)
+    for (let i = 0; i < 14; i++) {
+        const chunk = document.createElement('div');
+        chunk.className = 'fruit-splatter';
+        const size = Math.random() * 8 + 5; // 5px থেকে 13px টুকরো
+        chunk.style.width = size + 'px';
+        chunk.style.height = size + 'px';
+        chunk.style.left = cx + 'px';
+        chunk.style.top = cy + 'px';
+
+        if (imgSrc) {
+            chunk.style.backgroundImage = `url('${imgSrc}')`;
+            chunk.style.backgroundPosition = `${Math.random() * 100}% ${Math.random() * 100}%`;
+        } else {
+            chunk.style.backgroundColor = baseColor;
+        }
+
+        const angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.4);
+        const dist = Math.random() * 65 + 25;
+        chunk.style.setProperty('--sx', (Math.cos(angle) * dist) + 'px');
+        chunk.style.setProperty('--sy', (Math.sin(angle) * dist) + 'px');
+
+        document.body.appendChild(chunk);
+        setTimeout(() => chunk.remove(), 680);
+    }
+
+    // ২. ঝিলিমিলি তারা বা আলো (৮টি স্পার্কেল)
+    for (let i = 0; i < 8; i++) {
+        const star = document.createElement('div');
+        star.className = 'sparkle-star';
+        star.textContent = i % 2 === 0 ? '✦' : '✨';
+        star.style.left = cx + 'px';
+        star.style.top = cy + 'px';
+        star.style.fontSize = (Math.random() * 10 + 13) + 'px';
+
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 55 + 15;
+        star.style.setProperty('--tx', (Math.cos(angle) * dist) + 'px');
+        star.style.setProperty('--ty', (Math.sin(angle) * dist) + 'px');
+
+        document.body.appendChild(star);
+        setTimeout(() => star.remove(), 750);
+    }
 };
+// ১. মূল গেমের আসল missionType ও targetFruitId অনুযায়ী উপরের বক্স ও সাদা বরফ নিয়ন্ত্রণ
+function applyTrueMissionUI() {
+    const gs = document.getElementById('game-screen');
+    const hc = document.querySelector('#game-screen .hud-center');
+    const tEl = document.getElementById('target');
+    if (!hc || !tEl) return;
+
+    // 'Target:' লেখাটি সরিয়ে শুধু সংখ্যা রাখা
+    if (tEl.parentElement) {
+        tEl.parentElement.childNodes.forEach(n => {
+            if (n.nodeType === 3 && n.textContent.includes('Target')) n.textContent = '';
+        });
+    }
+
+    // শুধু 'jelly' মিশন লেভেলেই সাদা বরফ বক্স দেখাবে, বাকি লেভেলে লুকাবে
+    if (gs && typeof missionType !== 'undefined') {
+        if (missionType === 'jelly') gs.classList.remove('no-jelly-mission');
+        else gs.classList.add('no-jelly-mission');
+    }
+
+    // উপরের বড় টার্গেট ছবি আপডেট রাখা
+    const iconEl = document.getElementById('mission-icon-badge');
+    if (iconEl && typeof missionType !== 'undefined') {
+        let wantHTML = '';
+        if (missionType === 'fruit' && typeof RAW_FRUITS !== 'undefined' && RAW_FRUITS[targetFruitId]) {
+            wantHTML = `<img src="${RAW_FRUITS[targetFruitId]}">`;
+        } else if (missionType === 'box') {
+            wantHTML = `<div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#b87a42,#7a481d);border:2.5px solid #4d290a;display:flex;align-items:center;justify-content:center;font-size:22px;">📦</div>`;
+        } else if (missionType === 'juice') {
+            wantHTML = '🍹';
+        } else {
+            wantHTML = `<div style="width:38px;height:38px;border-radius:9px;background:rgba(210,240,255,0.9);border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:22px;">❄️</div>`;
+        }
+        if (iconEl.innerHTML !== wantHTML) iconEl.innerHTML = wantHTML;
+    }
+}
+setInterval(applyTrueMissionUI, 100);
+
+// ২. মূল গেমের flyToTarget ফাংশন আপগ্রেড: আসল টার্গেট আইটেমটি নিচে বাউন্স করে উড়ে গিয়ে উপরের ছবিতে মিশবে
+window.flyToTarget = function(cell, fIdx, iconStr = '') {
+    const iconEl = document.getElementById('mission-icon-badge') || document.getElementById('target');
+    if (!cell || !iconEl) return;
+
+    const s = cell.getBoundingClientRect();
+    const d = iconEl.getBoundingClientRect();
+    if (s.width === 0 || d.width === 0) return;
+
+    const sx = s.left + s.width / 2, sy = s.top + s.height / 2;
+    const ex = d.left + d.width / 2, ey = d.top + d.height / 2;
+
+    const fly = document.createElement('div');
+    fly.className = 'slow-arc-fly';
+    fly.style.left = sx + 'px';
+    fly.style.top = sy + 'px';
+
+    // আসল মিশন অনুযায়ী সঠিক আইটেম উড়ে যাবে (ফল হলে আসল টার্গেট ফল, বক্স হলে বক্স, বরফ হলে বরফ)
+    if (typeof missionType !== 'undefined') {
+        if (missionType === 'fruit' && typeof RAW_FRUITS !== 'undefined' && RAW_FRUITS[targetFruitId]) {
+            fly.innerHTML = `<img src="${RAW_FRUITS[targetFruitId]}">`;
+        } else if (missionType === 'box') {
+            fly.innerHTML = `<div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(180deg,#b87a42,#7a481d);border:2.5px solid #4d290a;display:flex;align-items:center;justify-content:center;font-size:22px;">📦</div>`;
+        } else if (missionType === 'juice') {
+            fly.textContent = '🍹';
+        } else {
+            fly.innerHTML = `<div style="width:38px;height:38px;border-radius:9px;background:rgba(210,240,255,0.9);border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:22px;">❄️</div>`;
+        }
+    }
+
+    document.body.appendChild(fly);
+
+    const cx = (sx + ex) / 2 + (sx > ex ? 45 : -45);
+    const cy = (sy + ey) / 2;
+
+    fly.animate([
+        { transform: 'translate(-50%, -50%) scale(1)', offset: 0 },
+        { transform: 'translate(-50%, calc(-50% + 28px)) scale(1.15)', offset: 0.25 },
+        { transform: `translate(calc(-50% + ${cx - sx}px), calc(-50% + ${cy - sy}px)) scale(1.05)`, offset: 0.65 },
+        { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1)`, offset: 1 }
+    ], { duration: 1050, easing: 'ease-in-out' }).onfinish = () => {
+        fly.remove();
+        iconEl.animate([
+            { transform: 'scale(1)' },
+            { transform: 'scale(1.28)' },
+            { transform: 'scale(1)' }
+        ], { duration: 240 });
+    };
+};
+// --- নিচের ৪টি বুস্টারের (উড়ে গিয়ে কাঁচি কাটা ও রকেট ফ্ল্যাশ) সম্পূর্ণ সিস্টেম ---
+(function() {
+    let activeTool = null; // 'scissors', 'updown', 'leftright'
+
+    function getDailyBoosters() {
+        const today = new Date().toDateString();
+        let data = JSON.parse(localStorage.getItem('candy_daily_boosters') || 'null');
+        if (!data || data.date !== today) {
+            data = { date: today, sc: 3, ud: 3, lr: 3, rp: 3 };
+            localStorage.setItem('candy_daily_boosters', JSON.stringify(data));
+        }
+        return data;
+    }
+
+    function saveDailyBoosters(data) {
+        localStorage.setItem('candy_daily_boosters', JSON.stringify(data));
+        renderBottomBoosters();
+    }
+
+    function renderBottomBoosters() {
+        const botBar = document.querySelector('#game-screen .game-bot');
+        if (!botBar) return;
+        const gear = botBar.querySelector('.glossy-gear-btn');
+        const b = getDailyBoosters();
+
+        let btnGroup = document.getElementById('custom-booster-group');
+        if (!btnGroup) {
+            Array.from(botBar.children).forEach(ch => { if (ch !== gear) ch.remove(); });
+            btnGroup = document.createElement('div');
+            btnGroup.id = 'custom-booster-group';
+            btnGroup.style.cssText = 'display:flex;gap:10px;align-items:center;';
+            botBar.appendChild(btnGroup);
+        }
+
+        const makeBtn = (id, innerHtml, count, isSelected) => `
+            <div id="bst-${id}" onclick="selectBottomBooster('${id}')" style="position:relative;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe680,#d97706);border:3px solid ${isSelected ? '#38bdf8' : '#fff'};box-shadow:${isSelected ? '0 0 14px #38bdf8, 0 4px 8px rgba(0,0,0,0.5)' : '0 4px 8px rgba(0,0,0,0.45)'};display:flex;align-items:center;justify-content:center;cursor:pointer;transform:${isSelected ? 'scale(1.12)' : 'scale(1)'};transition:0.15s;">
+                ${innerHtml}
+                <span style="position:absolute;right:-4px;bottom:-4px;background:${count > 0 ? '#9333ea' : '#64748b'};border:1.5px solid #fff;color:#fff;font-size:12px;font-weight:900;padding:1px 6px;border-radius:10px;">${count}</span>
+            </div>
+        `;
+
+        btnGroup.innerHTML =
+            makeBtn('sc', '<span style="font-size:26px;">✂️</span>', b.sc, activeTool === 'scissors') +
+            makeBtn('ud', '<img src="Arrow flash up-down.PNG" style="width:40px;height:40px;object-fit:contain;">', b.ud, activeTool === 'updown') +
+            makeBtn('lr', '<img src="Arrow flash left-right.PNG" style="width:40px;height:40px;object-fit:contain;">', b.lr, activeTool === 'leftright') +
+            makeBtn('rp', '<span style="font-size:26px;">🔄</span>', b.rp, false);
+    }
+
+    // নিচের বাটন থেকে টার্গেট ফলের ওপর উড়ে যাওয়ার অ্যানিমেশন
+    function flyBoosterToCell(btnId, targetCell, toolType) {
+        return new Promise(resolve => {
+            const btn = document.getElementById('bst-' + btnId);
+            if (!btn || !targetCell) return resolve();
+
+            const s = btn.getBoundingClientRect();
+            const e = targetCell.getBoundingClientRect();
+            const sx = s.left + s.width / 2, sy = s.top + s.height / 2;
+            const ex = e.left + e.width / 2, ey = e.top + e.height / 2;
+
+            const flyer = document.createElement('div');
+            flyer.style.cssText = `position:fixed;left:${sx}px;top:${sy}px;width:54px;height:54px;z-index:10005;pointer-events:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.6));`;
+
+            if (toolType === 'scissors') {
+                flyer.innerHTML = '<span style="font-size:44px;">✂️</span>';
+            } else if (toolType === 'updown') {
+                flyer.innerHTML = '<img src="Arrow flash up-down.PNG" style="width:54px;height:54px;object-fit:contain;">';
+            } else {
+                flyer.innerHTML = '<img src="Arrow flash left-right.PNG" style="width:54px;height:54px;object-fit:contain;">';
+            }
+
+            document.body.appendChild(flyer);
+
+            if (toolType === 'scissors') {
+                // কাঁচি উড়ে গিয়ে ফলের ওপর কাটার ভঙ্গিতে ঘুরে কাটবে
+                flyer.animate([
+                    { transform: 'translate(-50%, -50%) scale(0.8) rotate(0deg)', offset: 0 },
+                    { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1.25) rotate(-35deg)`, offset: 0.65 },
+                    { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1.1) rotate(25deg)`, offset: 0.85 },
+                    { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1.3) rotate(-15deg)`, opacity: 0.8, offset: 1 }
+                ], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => {
+                    flyer.remove();
+                    resolve();
+                };
+            } else {
+                // রকেট উড়ে গিয়ে টার্গেট সেলের ওপর পৌঁছে ঝলকে উঠবে
+                flyer.animate([
+                    { transform: 'translate(-50%, -50%) scale(0.85)', offset: 0 },
+                    { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1.25)`, offset: 0.8 },
+                    { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1.5)`, opacity: 0.9, offset: 1 }
+                ], { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => {
+                    flyer.remove();
+                    resolve();
+                };
+            }
+        });
+    }
+
+    window.selectBottomBooster = function(type) {
+        if (typeof busy !== 'undefined' && busy) return;
+        const b = getDailyBoosters();
+
+        if (b[type] <= 0) {
+            alert('⏳ আজকের জন্য এই বুস্টারটি শেষ! আগামীকাল আবার ৩টি পাবেন।');
+            return;
+        }
+
+        if (type === 'rp') {
+            b.rp--;
+            saveDailyBoosters(b);
+            if (typeof shuffleBoard === 'function') shuffleBoard();
+            activeTool = null;
+            return;
+        }
+
+        const mapTool = { sc: 'scissors', ud: 'updown', lr: 'leftright' };
+        activeTool = (activeTool === mapTool[type]) ? null : mapTool[type];
+        renderBottomBoosters();
+    };
+
+    const board = document.getElementById('board');
+    if (board) {
+        board.addEventListener('pointerdown', async function(e) {
+            if (!activeTool) return;
+            const cell = e.target.closest('.cell');
+            if (!cell || cell.classList.contains('void')) return;
+
+            e.stopImmediatePropagation();
+            e.preventDefault();
+
+            const r = parseInt(cell.dataset.r, 10);
+            const c = parseInt(cell.dataset.c, 10);
+            const tool = activeTool;
+            activeTool = null;
+
+            const b = getDailyBoosters();
+            let matches = [];
+            let btnKey = '';
+
+            if (tool === 'scissors' && b.sc > 0) {
+                b.sc--; btnKey = 'sc';
+                matches.push({ r, c });
+            } else if (tool === 'updown' && b.ud > 0) {
+                b.ud--; btnKey = 'ud';
+                for (let rr = 0; rr < ROWS; rr++) {
+                    if (grid[rr][c] !== -2) matches.push({ r: rr, c });
+                }
+            } else if (tool === 'leftright' && b.lr > 0) {
+                b.lr--; btnKey = 'lr';
+                for (let cc = 0; cc < COLS; cc++) {
+                    if (grid[r][cc] !== -2) matches.push({ r, c: cc });
+                }
+            }
+
+            saveDailyBoosters(b);
+
+            if (matches.length > 0 && typeof runM === 'function') {
+                busy = true;
+                try {
+                    // প্রথমে বাটন থেকে কাঁচি বা রকেট উড়ে গিয়ে ফলের ওপর পৌঁছাবে
+                    await flyBoosterToCell(btnKey, cell, tool);
+
+                    // এরপর রকেট হলে ফ্ল্যাশ লেজার ছুড়ে লাইন ফাটাবে, আর কাঁচি হলে ফলটি কেটে ফাটাবে
+                    if (tool === 'updown') {
+                        if (typeof playSound === 'function') playSound('rocket');
+                        if (typeof triggerLaserBeam === 'function') triggerLaserBeam(cell, false);
+                    } else if (tool === 'leftright') {
+                        if (typeof playSound === 'function') playSound('rocket');
+                        if (typeof triggerLaserBeam === 'function') triggerLaserBeam(cell, true);
+                    }
+
+                    await runM({ matches: matches, newSpecials: [] }, 1);
+                    if (typeof checkEnd === 'function') checkEnd();
+                } finally {
+                    busy = false;
+                }
+            }
+        }, true);
+    }
+
+    setInterval(renderBottomBoosters, 400);
+})();
+// --- স্কোরবোর্ডের ঠিক নিচে বামপাশে ব্যাক বাটন যোগ করা ---
+(function() {
+    function addTopLeftBackBtn() {
+        const gameScreen = document.getElementById('game-screen');
+        const hud = gameScreen ? gameScreen.querySelector('.hud') : null;
+        if (!gameScreen || !hud || document.getElementById('top-left-exit-btn')) return;
+
+        const btn = document.createElement('button');
+        btn.id = 'top-left-exit-btn';
+        btn.innerHTML = '↩';
+        btn.title = 'Back to Map';
+        btn.style.cssText = `
+            position: absolute;
+            top: 86px;
+            left: 14px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(180deg, #ff7b54 0%, #d9381e 100%);
+            border: 2.5px solid #ffd584;
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 0 #7f1d1d, 0 5px 10px rgba(0,0,0,0.45);
+            cursor: pointer;
+            z-index: 9500;
+        `;
+
+        btn.onclick = function() {
+            if (typeof playSound === 'function') playSound('click');
+            if (typeof goScreen === 'function') {
+                goScreen('map-screen');
+            } else {
+                location.reload();
+            }
+        };
+
+        gameScreen.appendChild(btn);
+    }
+
+    setInterval(addTopLeftBackBtn, 300);
+})();
+// --- গেমের নিচের সেটিংস বাটনে ক্লিক করলে কাঠের Setting পপ-আপ ওপেন করা ---
+(function() {
+    function fixGameSettingsBtn() {
+        const gearBtn = document.querySelector('#game-screen .game-bot .glossy-gear-btn');
+        if (!gearBtn || gearBtn.dataset.fixedClick) return;
+        gearBtn.dataset.fixedClick = '1';
+
+        gearBtn.style.pointerEvents = 'auto';
+        gearBtn.style.cursor = 'pointer';
+
+        gearBtn.onclick = function(e) {
+            e.stopPropagation();
+            if (typeof playSound === 'function') playSound('click');
+            if (typeof openWoodSettings === 'function') {
+                openWoodSettings();
+            } else if (typeof openPop === 'function') {
+                openPop('settings-pop');
+            }
+        };
+    }
+
+    setInterval(fixGameSettingsBtn, 300);
+})();
+// --- রকেট বোর্ডের উপরে উঠে আসল গোল চক্কর (360° Circle Loop) ঘুরে সাদা ধোঁয়া ছেড়ে টার্গেটে আছড়ে পড়া ---
+window.flyRkt = function(c1, c2, fr) {
+    if (typeof playSound === 'function') playSound('rocket');
+    return new Promise(ok => {
+        if (!c1 || !c2) return ok();
+        const a = c1.getBoundingClientRect();
+        const b = c2.getBoundingClientRect();
+
+        const sx = a.left + a.width / 2;
+        const sy = a.top + a.height / 2;
+        const ex = b.left + b.width / 2;
+        const ey = b.top + b.height / 2;
+
+        // বোর্ডের উপরের দিকে চক্কর দেওয়ার কেন্দ্রবিন্দু (Loop Center) ও বৃত্তের ব্যাসার্ধ (Radius)
+        const loopCenterX = sx + (ex > sx ? 15 : -15);
+        const loopCenterY = Math.min(sy, ey) - 65;
+        const radius = 38;
+
+        const rkWrap = document.createElement('div');
+        rkWrap.style.cssText = `
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: ${a.width * 1.35}px;
+            height: ${a.height * 1.35}px;
+            z-index: 10005;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+        `;
+
+        const rkImg = document.createElement('img');
+        rkImg.src = (typeof SP_IMGS !== 'undefined' && SP_IMGS[4]) ? SP_IMGS[4] : 'Roket blast.PNG';
+        rkImg.style.cssText = 'width: 100%; height: 100%; object-fit: contain;';
+        rkWrap.appendChild(rkImg);
+        document.body.appendChild(rkWrap);
+
+        // পেছন থেকে ঘন সাদা মেঘ বা ধোঁয়ার পার্টিকেল ছাড়ার ফাংশন
+        function spawnWhiteSmoke(px, py) {
+            for (let i = 0; i < 2; i++) {
+                const smoke = document.createElement('div');
+                const size = Math.random() * 14 + 14;
+                const ox = (Math.random() - 0.5) * 12;
+                const oy = (Math.random() - 0.5) * 12;
+
+                smoke.style.cssText = `
+                    position: fixed;
+                    left: ${px + ox}px;
+                    top: ${py + oy}px;
+                    width: ${size}px;
+                    height: ${size}px;
+                    border-radius: 50%;
+                    background: radial-gradient(circle, rgba(255,255,255,0.98) 35%, rgba(240,245,255,0.8) 70%, rgba(255,255,255,0) 100%);
+                    box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+                    z-index: 10003;
+                    pointer-events: none;
+                `;
+                document.body.appendChild(smoke);
+
+                smoke.animate([
+                    { transform: 'translate(-50%, -50%) scale(0.55)', opacity: 0.95 },
+                    { transform: `translate(calc(-50% + ${(Math.random()-0.5)*16}px), calc(-50% + ${(Math.random()-0.5)*16}px)) scale(2.0)`, opacity: 0 }
+                ], { duration: 580, easing: 'ease-out' }).onfinish = () => smoke.remove();
+            }
+        }
+
+        const totalDuration = 950; // মোট সময় (প্রায় ১ সেকেন্ড)
+        const startTime = performance.now();
+        let lastSmokeTime = 0;
+
+        // চক্কর শুরুর বিন্দু (বৃত্তের নিচের বিন্দু)
+        const loopStartX = loopCenterX;
+        const loopStartY = loopCenterY + radius;
+
+        function animateLoop(now) {
+            const elapsed = now - startTime;
+            const t = Math.min(1, elapsed / totalDuration);
+
+            let curX = sx, curY = sy, curDeg = 0, curScale = 1;
+
+            if (t < 0.22) {
+                // ধাপ ১: বোর্ডের উপরের দিকে ভেসে ওঠা
+                const p = t / 0.22;
+                const ease = 1 - Math.pow(1 - p, 2);
+                curX = sx + (loopStartX - sx) * ease;
+                curY = sy + (loopStartY - sy) * ease;
+                curDeg = Math.atan2(loopStartY - sy, loopStartX - sx) * 180 / Math.PI + 45;
+                curScale = 1 + 0.35 * ease;
+            } else if (t < 0.72) {
+                // ধাপ ২: বোর্ডের উপরে পুরো ১ পাক (360° বৃত্তাকার চক্কর) ঘোরা
+                const p = (t - 0.22) / 0.50;
+                const theta = Math.PI / 2 - p * Math.PI * 2; // নিচ থেকে শুরু হয়ে পুরো ৩৬০ ডিগ্রি চক্কর
+                curX = loopCenterX + Math.cos(theta) * radius;
+                curY = loopCenterY + Math.sin(theta) * radius;
+                // রকেটের মাথা সবসময় বৃত্তের ঘূর্ণনের দিকে তাক করা থাকবে
+                curDeg = (theta - Math.PI / 2) * 180 / Math.PI + 45;
+                curScale = 1.4;
+            } else {
+                // ধাপ ৩: চক্কর শেষ করে দ্রুতগতিতে টার্গেট ঘরের ওপর আছড়ে পড়া
+                const p = (t - 0.72) / 0.28;
+                const ease = p * p;
+                curX = loopStartX + (ex - loopStartX) * ease;
+                curY = loopStartY + (ey - loopStartY) * ease;
+                curDeg = Math.atan2(ey - loopStartY, ex - loopStartX) * 180 / Math.PI + 45;
+                curScale = 1.4 - 0.15 * ease;
+            }
+
+            rkWrap.style.transform = `translate(${curX}px, ${curY}px) translate(-50%, -50%) scale(${curScale}) rotate(${curDeg}deg)`;
+
+            // প্রতি ২২ মিলিসেকেন্ড পরপর রকেটের পেছন থেকে সাদা ধোঁয়া ছাড়া
+            if (now - lastSmokeTime > 22) {
+                spawnWhiteSmoke(curX, curY);
+                lastSmokeTime = now;
+            }
+
+            if (t < 1) {
+                requestAnimationFrame(animateLoop);
+            } else {
+                rkWrap.remove();
+
+                // টার্গেটে আছড়ে পড়ার মুহূর্তে উজ্জ্বল সাদা-সোনালি ঝলকানি
+                for (let i = 0; i < 6; i++) {
+                    const burstGlow = document.createElement('div');
+                    const ang = (Math.PI * 2 * i) / 6;
+                    burstGlow.style.cssText = `
+                        position: fixed;
+                        left: ${ex}px;
+                        top: ${ey}px;
+                        width: 24px;
+                        height: 24px;
+                        border-radius: 50%;
+                        background: radial-gradient(circle, #ffffff 30%, #fde047 70%, transparent 100%);
+                        z-index: 10006;
+                        pointer-events: none;
+                    `;
+                    document.body.appendChild(burstGlow);
+                    burstGlow.animate([
+                        { transform: 'translate(-50%, -50%) scale(0.5)', opacity: 1 },
+                        { transform: `translate(calc(-50% + ${Math.cos(ang)*32}px), calc(-50% + ${Math.sin(ang)*32}px)) scale(1.6)`, opacity: 0 }
+                    ], { duration: 350, easing: 'ease-out' }).onfinish = () => burstGlow.remove();
+                }
+
+                ok();
+            }
+        }
+
+        requestAnimationFrame(animateLoop);
+    });
+};
+// --- সুপার বুস্টার: শুধুমাত্র বোর্ডের ভেতরের আসল টার্গেট ফলগুলোকে নিখুঁতভাবে ধরা ও ফাটানো ---
+(function() {
+    let zapCanvas = null, zapCtx = null, activeBeams = [], loopId = null;
+
+    function getCtx() {
+        if (!zapCanvas) {
+            zapCanvas = document.createElement('canvas');
+            zapCanvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:10006;';
+            document.body.appendChild(zapCanvas);
+            zapCtx = zapCanvas.getContext('2d');
+        }
+        const w = window.innerWidth, h = window.innerHeight;
+        if (zapCanvas.width !== w || zapCanvas.height !== h) {
+            zapCanvas.width = w;
+            zapCanvas.height = h;
+        }
+        return zapCtx;
+    }
+
+          function drawFrame() {
+        if (!activeBeams.length) {
+            loopId = null;
+            if (zapCtx) zapCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            return;
+        }
+        const ctx = getCtx();
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        const boardEl = document.getElementById('board');
+        if (!boardEl) return;
+        const bRect = boardEl.getBoundingClientRect();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(bRect.left + 4, bRect.top + 4, bRect.width - 8, bRect.height - 8);
+        ctx.clip();
+
+        const now = performance.now();
+        for (let i = 0; i < activeBeams.length; i++) {
+            const b = activeBeams[i];
+            if (b.y2 > bRect.bottom - 10 || b.y2 < bRect.top + 10 || b.x2 < bRect.left + 10 || b.x2 > bRect.right - 10) continue;
+
+            const prog = Math.min(1, (now - b.t0) / 100);
+            const x2 = b.x1 + (b.x2 - b.x1) * prog, y2 = b.y1 + (b.y2 - b.y1) * prog;
+            const dx = x2 - b.x1, dy = y2 - b.y1;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len, ny = dx / len;
+
+            ctx.beginPath();
+            ctx.moveTo(b.x1, b.y1);
+            for (let s = 1; s < 5; s++) {
+                const t = s / 5, off = (Math.random() - 0.5) * 10;
+                ctx.lineTo(b.x1 + dx * t + nx * off, b.y1 + dy * t + ny * off);
+            }
+            ctx.lineTo(x2, y2);
+            ctx.strokeStyle = b.color; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.stroke();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+
+            if (prog >= 1) {
+                ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(x2, y2, 11, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x2, y2, 5, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+        ctx.restore();
+        loopId = requestAnimationFrame(drawFrame);
+    }  
+
+        // শুধুমাত্র বোর্ডের ভেতরের দৃশ্যমান ও আসল ফল আছে এমন ঘর যাচাই করা
+    function isValidBoardCell(el) {
+        if (!el || !el.closest('#board')) return false;
+        if (el.classList.contains('void')) return false;
+
+        const r = parseInt(el.dataset.r, 10);
+        const c = parseInt(el.dataset.c, 10);
+        if (isNaN(r) || isNaN(c)) return false;
+
+        // গ্রিডে আসল ফল (0 থেকে activeTypes-1) বা স্পেশাল আইটেম আছে কি না চেক করা
+        if (typeof grid !== 'undefined' && grid[r]) {
+            const val = grid[r][c];
+            if (val < 0 || val === 88) return false; // -2 (ফাঁকা কোণা), -1 (খালি), 88 (জুস) বাদ
+        }
+
+        // ঘরের ভেতরে দৃশ্যমান ফলের ছবি আছে কি না চেক করা
+        const img = el.querySelector('img');
+        if (!img || getComputedStyle(el.firstElementChild).opacity === '0') return false;
+
+        const rect = el.getBoundingClientRect();
+        return rect.width > 10 && rect.height > 10;
+    }
+
+        window.zap = function(elA, elB, hold = false) {
+        if (!elA || !elB) return null;
+        const boardEl = document.getElementById('board');
+        if (!boardEl || !boardEl.contains(elA) || !boardEl.contains(elB)) return null;
+        if (elA.classList.contains('void') || elB.classList.contains('void')) return null;
+
+        const r = +elB.dataset.r, c = +elB.dataset.c;
+        if (typeof grid !== 'undefined' && grid[r] && (grid[r][c] < 0 || grid[r][c] === 88)) return null;
+
+        // সরাসরি ফলের ছবি (img)-এর কেন্দ্রবিন্দু নেওয়া, যাতে নিচের খাঁজকাটা বর্ডারের কারণে নিচে না নামে
+        const imgA = elA.querySelector('img') || elA;
+        const imgB = elB.querySelector('img');
+        if (!imgB) return null;
+
+        const bRect = boardEl.getBoundingClientRect();
+        const p1 = imgA.getBoundingClientRect(), p2 = imgB.getBoundingClientRect();
+
+        // টার্গেট ফলের কেন্দ্র বোর্ডের সীমানার বাইরে হলে বাতিল করা
+        const x2 = p2.left + p2.width / 2;
+        const y2 = p2.top + p2.height / 2;
+        if (x2 < bRect.left + 5 || x2 > bRect.right - 5 || y2 < bRect.top + 5 || y2 > bRect.bottom - 5) return null;
+
+        getCtx();
+        const colors = ['#38bdf8', '#fde047', '#f472b6', '#4ade80', '#c084fc'];
+        const beam = {
+            id: Math.random(),
+            x1: p1.left + p1.width / 2, y1: p1.top + p1.height / 2,
+            x2: x2, y2: y2,
+            color: colors[activeBeams.length % colors.length],
+            t0: performance.now()
+        };
+        activeBeams.push(beam);
+        if (!loopId) loopId = requestAnimationFrame(drawFrame);
+        if (!hold) setTimeout(() => { activeBeams = activeBeams.filter(x => x.id !== beam.id); }, 260);
+        return beam;
+    };
+
+    window.superLightningBlast = async function(srcCell, targetCells) {
+        if (!isValidBoardCell(srcCell) || !targetCells) return;
+
+        // শুধুমাত্র বোর্ডের ভেতরের দৃশ্যমান টার্গেট সেলগুলোই ফিল্টার করা
+        const validTargets = targetCells.filter(c => isValidBoardCell(c) && c !== srcCell);
+        if (!validTargets.length) return;
+
+        activeBeams = [];
+        const records = [];
+
+        // ১. একে একে লেজার গিয়ে বোর্ডের আসল টার্গেট ফলগুলোকে ধরবে
+        for (let i = 0; i < validTargets.length; i++) {
+            const cell = validTargets[i];
+            const beam = window.zap(srcCell, cell, true);
+            records.push({ cell, beam });
+            await new Promise(r => setTimeout(r, 50));
+        }
+
+        await new Promise(r => setTimeout(r, 140));
+
+        // ২. ফল ফাটার সাথে সাথে লেজারগুলো একটি একটি করে বন্ধ হবে
+        for (let i = 0; i < records.length; i++) {
+            const { cell, beam } = records[i];
+            if (beam) activeBeams = activeBeams.filter(x => x.id !== beam.id);
+            const inner = cell.firstElementChild;
+            if (inner) inner.style.opacity = '0';
+            await new Promise(r => setTimeout(r, 30));
+        }
+        activeBeams = [];
+    };
+})();
+// --- স্মুথ সাউন্ড ও ফাস্ট বোনাস বুস্টার ব্লাস্ট ইঞ্জিন ---
+const _lastSfxTime = {};
+window.playSound = function(k) {
+    const a = typeof SFX !== 'undefined' ? SFX[k] : null;
+    if (!a || (typeof muted !== 'undefined' && muted) || window.sfxMuted) return;
+    if (k === 'bg') {
+        if (!document.hidden && a.paused) a.play().catch(() => {});
+        return;
+    }
+
+    const now = performance.now();
+    if (_lastSfxTime[k] && now - _lastSfxTime[k] < 75) return;
+    _lastSfxTime[k] = now;
+
+    a.pause();
+    a.currentTime = 0;
+
+    if (k === 'rocket' || k === 'line' || k === 'superBlast') {
+        a.playbackRate = 1.25 + (Math.random() * 0.15);
+        a.volume = 0.72;
+    } else if (k === 'bomb') {
+        a.playbackRate = 1.0;
+        a.volume = 0.85;
+    } else if (k === 'collectTop' || k === 'coin' || k === 'fruitBlast') {
+        a.playbackRate = 1.05 + (Math.random() * 0.1);
+        a.volume = 0.45;
+    } else {
+        a.playbackRate = 1.0;
+        a.volume = 0.80;
+    }
+
+    a.play().catch(() => {});
+};
+
+(function() {
+    let isBonusRunning = false;
+
+    function showLevelCompleteBanner() {
+        return new Promise(resolve => {
+            const overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:10020;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;';
+            overlay.innerHTML = '<div style="font-size:64px;filter:drop-shadow(0 0 18px #fde047);margin-bottom:6px;">⭐</div><div style="font-size:38px;font-weight:900;color:#fde047;text-align:center;line-height:1.1;text-shadow:0 4px 0 #92400e,0 0 20px rgba(253,224,71,0.85);">Level<br>Complete!</div>';
+            document.body.appendChild(overlay);
+            if (typeof playSound === 'function') playSound('star');
+            overlay.animate([
+                { opacity: 0, transform: 'scale(0.6)' },
+                { opacity: 1, transform: 'scale(1.08)', offset: 0.25 },
+                { opacity: 1, transform: 'scale(1)', offset: 0.8 },
+                { opacity: 0, transform: 'scale(1.1)', offset: 1 }
+            ], { duration: 1400, easing: 'ease-out' }).onfinish = () => {
+                overlay.remove();
+                resolve();
+            };
+        });
+    }
+
+    async function runRemainingMovesBonus() {
+        if (isBonusRunning) return;
+        const tEl = document.getElementById('target');
+        const mEl = document.getElementById('moves');
+        if (!tEl || !mEl) return;
+
+        const remTarget = parseInt(tEl.textContent.replace(/[^0-9]/g, ''), 10);
+        let remMoves = (typeof moves !== 'undefined') ? moves : parseInt(mEl.textContent.replace(/[^0-9]/g, ''), 10);
+
+        if (remTarget === 0) {
+            isBonusRunning = true;
+            if (typeof busy !== 'undefined') busy = true;
+            try {
+                await showLevelCompleteBanner();
+
+                if (remMoves > 0) {
+                    const moveBox = mEl.parentElement || mEl;
+                    const sRect = moveBox.getBoundingClientRect();
+                    const sx = sRect.left + sRect.width / 2;
+                    const sy = sRect.top + sRect.height / 2;
+
+                    const boosterPool = [
+                        { type: 'rocket', src: (typeof SP_IMGS !== 'undefined' && SP_IMGS[4]) ? SP_IMGS[4] : 'Roket blast.PNG' },
+                        { type: 'bomb', src: (typeof SP_IMGS !== 'undefined' && SP_IMGS[2]) ? SP_IMGS[2] : 'Bomb blast.PNG' }
+                    ];
+
+                    const landedBoosters = [];
+                    const usedCells = new Set();
+
+                    while (remMoves > 0) {
+                        remMoves--;
+                        if (typeof moves !== 'undefined') moves = remMoves;
+                        mEl.textContent = remMoves;
+
+                        const allValid = Array.from(document.querySelectorAll('#board .cell:not(.void)')).filter(c => {
+                            const r = c.getBoundingClientRect();
+                            return r.width > 10 && r.height > 10;
+                        });
+                        if (!allValid.length) break;
+
+                        let available = allValid.filter(c => !usedCells.has(c));
+                        if (!available.length) { usedCells.clear(); available = allValid; }
+
+                        const targetCell = available[Math.floor(Math.random() * available.length)];
+                        usedCells.add(targetCell);
+                        const chosen = boosterPool[Math.floor(Math.random() * boosterPool.length)];
+
+                        const eRect = targetCell.getBoundingClientRect();
+                        const ex = eRect.left + eRect.width / 2;
+                        const ey = eRect.top + eRect.height / 2;
+
+                        const proj = document.createElement('div');
+                        proj.style.cssText = `position:fixed;left:${sx}px;top:${sy}px;width:44px;height:44px;z-index:10015;pointer-events:none;display:flex;align-items:center;justify-content:center;`;
+                        proj.innerHTML = `<img src="${chosen.src}" style="width:100%;height:100%;object-fit:contain;">`;
+                        document.body.appendChild(proj);
+
+                        await new Promise(res => {
+                            proj.animate([
+                                { transform: 'translate(-50%, -50%) scale(0.6) rotate(0deg)', offset: 0 },
+                                { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1.25) rotate(360deg)`, offset: 1 }
+                            ], { duration: 150, easing: 'ease-out' }).onfinish = () => { proj.remove(); res(); };
+                        });
+
+                        const cellImg = targetCell.querySelector('img');
+                        if (cellImg) cellImg.src = chosen.src;
+                        landedBoosters.push({ cell: targetCell, booster: chosen });
+                        if (typeof playSound === 'function') playSound('click');
+                        await new Promise(res => setTimeout(res, 55));
+                    }
+
+                    await new Promise(res => setTimeout(res, 180));
+
+                    for (let i = 0; i < landedBoosters.length; i++) {
+                        const { cell, booster } = landedBoosters[i];
+                        const r = parseInt(cell.dataset.r, 10);
+                        const c = parseInt(cell.dataset.c, 10);
+                        let blastMatches = [];
+
+                        if (booster.type === 'rocket') {
+                            const isHoriz = Math.random() > 0.5;
+                            if (typeof playSound === 'function') playSound('rocket');
+                            if (typeof triggerLaserBeam === 'function') triggerLaserBeam(cell, isHoriz);
+                            if (isHoriz && typeof COLS !== 'undefined') {
+                                for (let cc = 0; cc < COLS; cc++) if (grid[r][cc] !== -2) blastMatches.push({ r, c: cc });
+                            } else if (typeof ROWS !== 'undefined') {
+                                for (let rr = 0; rr < ROWS; rr++) if (grid[rr][c] !== -2) blastMatches.push({ r: rr, c });
+                            }
+                        } else {
+                            if (typeof playSound === 'function') playSound('bomb');
+                            for (let rr = Math.max(0, r - 1); rr <= Math.min((ROWS || 8) - 1, r + 1); rr++) {
+                                for (let cc = Math.max(0, c - 1); cc <= Math.min((COLS || 8) - 1, c + 1); cc++) {
+                                    if (grid[rr][cc] !== -2) blastMatches.push({ r: rr, c: cc });
+                                }
+                            }
+                        }
+
+                        blastMatches.forEach(m => {
+                            const targetEl = boardEl.children[m.r * COLS + m.c];
+                            if (targetEl && grid[m.r][m.c] >= 0) {
+                                if (typeof blastFX === 'function') blastFX(targetEl, grid[m.r][m.c], 50);
+                                score += 50;
+                                grid[m.r][m.c] = Math.floor(Math.random() * activeTypes);
+                                specials[m.r][m.c] = 0;
+                            }
+                        });
+
+                        if (typeof drawBoard === 'function') drawBoard();
+                        if (typeof updUI === 'function') updUI();
+
+                        setTimeout(() => {
+                            if (typeof playSound === 'function') playSound('coin');
+                        }, 80);
+
+                        await new Promise(res => setTimeout(res, 90));
+                    }
+                }
+            } finally {
+                isBonusRunning = false;
+                if (typeof busy !== 'undefined') busy = false;
+            }
+        }
+    }
+
+    const _origCheckEnd = window.checkEnd;
+    window.checkEnd = async function() {
+        await runRemainingMovesBonus();
+        if (_origCheckEnd) return _origCheckEnd.apply(this, arguments);
+    };
+})();
 
 </script>
 </body>
