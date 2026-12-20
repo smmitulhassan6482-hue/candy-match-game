@@ -2451,7 +2451,7 @@ async function checkEnd() {
           }
           landed.push({ r: +cell.dataset.r, c: +cell.dataset.c, cell, isRkt });
           playSound('click');
-          await wait(40);
+          await wait(140);
         }
 
         // ৩. প্রতিটি বুস্টার ফাটার সাথে সাথে বোর্ড থেকে ভ্যানিশ হওয়া
@@ -2493,7 +2493,7 @@ async function checkEnd() {
                 }
               }
             }
-            await wait(35);
+            await wait(220);
           }
 
                   blastSet.forEach(k => {
@@ -2506,7 +2506,7 @@ async function checkEnd() {
           });
           drawBoard();
           updUI();
-          await wait(120);
+          await wait(450);
         }
 
         // স্কিপ চাপলেও যেন কোনো বুস্টার বোর্ডে আটকে না থাকে
