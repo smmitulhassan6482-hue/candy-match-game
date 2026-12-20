@@ -9,18 +9,20 @@
 <link rel="preconnect" href="https://googleapis.com" crossorigin>
 <link rel="dns-prefetch" href="https://github.io">
 <script>
-// পেজ লোড হওয়ার সাথে সাথে মূল ফলের ছবিগুলো ব্যাকগ্রাউন্ডে দ্রুত ক্যাশ করে নেওয়া
-(function() {
-    const fastImgs = [
-        'Apple.PNG', 'Orange.PNG', 'Strawberry.PNG', 'Blueberry.PNG', 'Grapes.PNG', 'Banana.PNG',
-        'Roket blast.PNG', 'Arrow flash up-down.PNG', 'Arrow flash left-right.PNG'
-    ];
-    fastImgs.forEach(src => {
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = src;
-    });
-})();
+window.onerror = function(msg, url, line) {
+  alert("Error: " + msg + "\nLine: " + line);
+};
+window._cachedImgs = [];
+[
+  'Board fruit 1.PNG', 'Board fruit 2.PNG', 'Board fruit 3.PNG', 'Board fruit 4.PNG', 'Board fruit 5.PNG',
+  'Chips blast.PNG', 'Bomb blast.PNG', 'Super blast.PNG', 'Roket blast.PNG',
+  'Arrow flash up-down.PNG', 'Arrow flash left-right.PNG', 'Coin bar.PNG', 'Coin.png'
+].forEach(src => {
+  const img = new Image();
+  img.src = src;
+  if (img.decode) img.decode().catch(() => {});
+  window._cachedImgs.push(img);
+});
 </script>
  <style>
   * { -webkit-tap-highlight-color: transparent; user-select: none; }
