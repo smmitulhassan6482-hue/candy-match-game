@@ -1357,6 +1357,23 @@ window._cachedImgs = [];
     will-change: transform, opacity;
     transform: translate3d(0, 0, 0);
 }
+@keyframes realGravityDrop {
+  0% {
+    transform: translate3d(0, var(--drop-y, -100%), 0);
+  }
+  82% {
+    transform: translate3d(0, 4px, 0) scale(1.03, 0.96);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+}
+.gravity-slide {
+  animation: realGravityDrop 0.34s cubic-bezier(0.25, 0.9, 0.35, 1) backwards;
+  will-change: transform;
+}
+
+   
 </style>
 </head>
 <body>
@@ -2321,31 +2338,63 @@ async function runM(res, combo = 1) {
   updUI();
   await wait(35);
 
-  for (let c = 0; c < COLS; c++) {
+    for (let c = 0; c < COLS; c++) {
     let colItems = [];
     for (let r = ROWS - 1; r >= 0; r--) {
       if (grid[r][c] !== -2 && grid[r][c] !== -1) {
-        colItems.push({ f: grid[r][c], sp: specials[r][c] });
+        colItems.push({ f: grid[r][c], sp: specials[r][c], oldR: r });
       }
     }
-        let idx = 0;
+    let idx = 0;
+    let newSpawnCount = 0;
     let glassOnBoard = 0;
     for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++) if (grid[rr][cc] === 88) glassOnBoard++;
 
     for (let r = ROWS - 1; r >= 0; r--) {
       if (grid[r][c] !== -2) {
+        let dropDistance = 0;
         if (idx < colItems.length) {
           grid[r][c] = colItems[idx].f;
           specials[r][c] = colItems[idx].sp;
+          dropDistance = r - colItems[idx].oldR;
           idx++;
         } else {
-          if (missionType === 'juice' && glassOnBoard < frostLeft && (glassOnBoard === 0 || Math.random() < 0.25)) {
+          newSpawnCount++;
+          dropDistance = r + newSpawnCount;
+          if (missionType === 'juice' && glassOnBoard < 2 && Math.random() < 0.08) {
             grid[r][c] = 88;
             glassOnBoard++;
           } else {
             grid[r][c] = Math.floor(Math.random() * activeTypes);
           }
           specials[r][c] = 0;
+        }
+
+        // ভিডিওর মতো উপর থেকে নিচে স্লাইড করে নামার ইফেক্ট
+        if (dropDistance > 0) {
+          const targetCell = boardEl.children[r * COLS + c];
+          if (targetCell && targetCell.firstChild) {
+            const hasJelly = jelly[r][c] === 1;
+            const crateVal = (crates[r] && crates[r][c]) ? crates[r][c] : 0;
+            const v = grid[r][c];
+            const sp = specials[r][c];
+
+            let inner = v === 88 ? '<div class="juice-item">🍹</div>' : (sp > 0 ? getSpImg(sp, v) : (SVG_FRUITS[v] || ''));
+            if (hasJelly) inner += '<div class="jelly-bag"></div>';
+            if (crateVal === 1) inner += '<div class="wood-box"></div>';
+            else if (crateVal === 2) inner += '<div class="wood-box wood-double"></div>';
+
+            const delayMs = ((ROWS - 1 - r) * 26) + ((c % 3) * 16);
+            targetCell.firstChild.innerHTML = inner;
+            targetCell.firstChild.dataset.k = v + '_' + sp + '_' + (hasJelly ? 1 : 0) + '_' + crateVal;
+
+            const animEl = targetCell.firstChild.firstElementChild;
+            if (animEl) {
+              animEl.style.setProperty('--drop-y', `-${dropDistance * 100}%`);
+              animEl.style.animationDelay = delayMs + 'ms';
+              animEl.classList.add('gravity-slide');
+            }
+          }
         }
       }
     }
@@ -2903,7 +2952,6 @@ function collectDailyBox(boosterName) {
 }
 
 // ২. Fruits Day (Level 30) এবং Daily Quest (Level 50) খোলা
-// ২. Fruits Day (Level 30) এবং Daily Quest (Level 50) খোলা
 function openSpecialEvent(name, reqLvl) {
   const btns = document.querySelectorAll('.ev-card');
   const targetCard = reqLvl === 30 ? btns[1] : btns[2];
@@ -3242,7 +3290,6 @@ function claimDailyFreeCoinAd() {
   openFreeCoinsModal();
 }
 
-// ৩. Piggy Bank পপ-আপ (ছবি ৩-এর মতো)
 // ৩. Piggy Bank পপ-আপ (১৫০টি অ্যাড পূর্ণ হলে ভাঙানো যাবে)
 function openPiggyModal() {
   const modal = document.getElementById('ev-modal-content');
