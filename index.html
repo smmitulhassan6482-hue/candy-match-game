@@ -4348,54 +4348,53 @@ window.playSound = function(k) {
 
                     await new Promise(res => setTimeout(res, 180));
 
-                    // স্মুথ সাউন্ডসহ বুস্টার ব্লাস্ট
-                    for (let i = 0; i < landedBoosters.length; i++) {
-                        const { cell, booster } = landedBoosters[i];
-                        const r = parseInt(cell.dataset.r, 10);
-                        const c = parseInt(cell.dataset.c, 10);
-                        let blastMatches = [];
+                    // সুপার ফাস্ট ও স্মুথ সাউন্ডসহ বুস্টার ব্লাস্ট (বোর্ড খালি থাকবে না)
+for (let i = 0; i < landedBoosters.length; i++) {
+    const { cell, booster } = landedBoosters[i];
+    const r = parseInt(cell.dataset.r, 10);
+    const c = parseInt(cell.dataset.c, 10);
+    let blastMatches = [];
 
-                        if (booster.type === 'rocket') {
-                            const isHoriz = Math.random() > 0.5;
-                            if (typeof playSound === 'function') playSound('rocket');
-                            if (typeof triggerLaserBeam === 'function') triggerLaserBeam(cell, isHoriz);
-                            if (isHoriz && typeof COLS !== 'undefined') {
-                                for (let cc = 0; cc < COLS; cc++) if (grid[r][cc] !== -2) blastMatches.push({ r, c: cc });
-                            } else if (typeof ROWS !== 'undefined') {
-                                for (let rr = 0; rr < ROWS; rr++) if (grid[rr][c] !== -2) blastMatches.push({ r: rr, c });
-                            }
-                        } else {
-                            if (typeof playSound === 'function') playSound('bomb');
-                            for (let rr = Math.max(0, r - 1); rr <= Math.min((ROWS || 8) - 1, r + 1); rr++) {
-                                for (let cc = Math.max(0, c - 1); cc <= Math.min((COLS || 8) - 1, c + 1); cc++) {
-                                    if (grid[rr][cc] !== -2) blastMatches.push({ r: rr, c: cc });
-                                }
-                            }
-                        }
-
-                        setTimeout(() => {
-                            if (typeof playSound === 'function') playSound('coin');
-                        }, 120);
-
-                        if (blastMatches.length > 0 && typeof runM === 'function') {
-                            await runM({ matches: blastMatches, newSpecials: [] }, 1);
-                        }
-                        await new Promise(res => setTimeout(res, 130));
-                    }
-                }
-            } finally {
-                isBonusRunning = false;
-                if (typeof busy !== 'undefined') busy = false;
+    if (booster.type === 'rocket') {
+        const isHoriz = Math.random() > 0.5;
+        if (typeof playSound === 'function') playSound('rocket');
+        if (typeof triggerLaserBeam === 'function') triggerLaserBeam(cell, isHoriz);
+        if (isHoriz && typeof COLS !== 'undefined') {
+            for (let cc = 0; cc < COLS; cc++) if (grid[r][cc] !== -2) blastMatches.push({ r, c: cc });
+        } else if (typeof ROWS !== 'undefined') {
+            for (let rr = 0; rr < ROWS; rr++) if (grid[rr][c] !== -2) blastMatches.push({ r: rr, c });
+        }
+    } else {
+        if (typeof playSound === 'function') playSound('bomb');
+        for (let rr = Math.max(0, r - 1); rr <= Math.min((ROWS || 8) - 1, r + 1); rr++) {
+            for (let cc = Math.max(0, c - 1); cc <= Math.min((COLS || 8) - 1, c + 1); cc++) {
+                if (grid[rr][cc] !== -2) blastMatches.push({ r: rr, c: cc });
             }
         }
     }
 
-    const _origCheckEnd = window.checkEnd;
-    window.checkEnd = async function() {
-        await runRemainingMovesBonus();
-        if (_origCheckEnd) return _origCheckEnd.apply(this, arguments);
-    };
-})();
+    // ১. অপেক্ষা না করে সাথে সাথে ফল ফাটানো ও পয়েন্ট যোগ করা
+    blastMatches.forEach(m => {
+        const targetEl = boardEl.children[m.r * COLS + m.c];
+        if (targetEl && grid[m.r][m.c] >= 0) {
+            if (typeof blastFX === 'function') blastFX(targetEl, grid[m.r][m.c], 50);
+            score += 50;
+            grid[m.r][m.c] = Math.floor(Math.random() * activeTypes); // সাথে সাথে নতুন ফল বসিয়ে দেওয়া যাতে বোর্ড খালি না হয়
+            specials[m.r][m.c] = 0;
+        }
+    });
+
+    if (typeof drawBoard === 'function') drawBoard();
+    if (typeof updUI === 'function') updUI();
+
+    setTimeout(() => {
+        if (typeof playSound === 'function') playSound('coin');
+    }, 80);
+
+    // ২. মাত্র ৯০ মিলিসেকেন্ড পর পরের বুস্টারটি ফাটবে (আগের চেয়ে ৪ গুণ ফাস্ট)
+    await new Promise(res => setTimeout(res, 90));
+}
+
 
 </script>
 </body>
