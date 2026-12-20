@@ -1794,6 +1794,7 @@ SFX.bg.loop = true;
 Object.values(SFX).forEach(a => { a.preload = 'auto'; a.load(); });
  SFX.bg.volume = 0.32;
 
+const lastSndTime = {};
 function playSound(k) {
   const a = SFX[k];
   if (!a || (typeof muted !== 'undefined' && muted)) return;
@@ -1801,11 +1802,14 @@ function playSound(k) {
     if (!document.hidden && a.paused) a.play().catch(() => {});
     return;
   }
+  const now = performance.now();
+  if (lastSndTime[k] && now - lastSndTime[k] < 75) return;
+  lastSndTime[k] = now;
+
   a.pause();
   a.currentTime = 0;
-  // রকেট, লাইন ক্লিয়ার ও সুপার ব্লাস্টের সাউন্ড ফাস্ট করা যাতে অ্যানিমেশনের সাথে মিলে যায়
-  a.playbackRate = (k === 'rocket' || k === 'line' || k === 'superBlast') ? 1.35 : 1.0;
-  a.volume = 0.95;
+  a.playbackRate = (k === 'rocket' || k === 'line' || k === 'super') ? 1.25 : 1.0;
+  a.volume = 0.9;
   a.play().catch(() => {});
 }
 
@@ -2434,38 +2438,47 @@ async function checkEnd() {
         }
 
         // ৩. প্রতিটি বুস্টার ফাটার সাথে সাথে বোর্ড থেকে ভ্যানিশ হওয়া
-        if (!skip && landed.length) {
-          await wait(120);
+                if (!skip && landed.length) {
+          await wait(80);
           let blastSet = new Set();
+          let fxCount = 0;
+
           for (const b of landed) {
             if (skip) { score += 250; continue; }
-
-            // ফাটার সাথে সাথে ওই সেলের বুস্টার ছবি মুছে ফেলা
             if (b.cell.firstChild) {
               b.cell.firstChild.innerHTML = '';
               b.cell.firstChild.dataset.k = '';
             }
-            blastFX(b.cell, 0, 250);
             score += 250;
+
+            if (fxCount < 8) {
+              blastFX(b.cell, 0, 250);
+              if (b.isRkt) {
+                playSound('rocket');
+                triggerLaserBeam(b.cell, Math.random() > 0.5);
+              } else {
+                playSound('bomb');
+              }
+              fxCount++;
+            }
 
             if (b.isRkt) {
               const horiz = Math.random() > 0.5;
-              playSound('rocket'); triggerLaserBeam(b.cell, horiz);
               for (let i = 0; i < 8; i++) {
                 if (horiz && grid[b.r][i] !== -2) blastSet.add(b.r + ',' + i);
                 if (!horiz && grid[i][b.c] !== -2) blastSet.add(i + ',' + b.c);
               }
             } else {
-              playSound('bomb');
-              for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-                const nr = b.r + dr, nc = b.c + dc;
-                if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && grid[nr][nc] !== -2) blastSet.add(nr + ',' + nc);
+              for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                  const nr = b.r + dr, nc = b.c + dc;
+                  if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && grid[nr][nc] !== -2) blastSet.add(nr + ',' + nc);
+                }
               }
             }
-            await wait(65);
+            await wait(35);
           }
 
-          // সব ফাটা ঘরের ক্যাশ ক্লিয়ার করে নতুন ফল নামানো
           const matches = Array.from(blastSet).map(k => {
             const [r, c] = k.split(',').map(Number);
             const cEl = boardEl.children[r * 8 + c];
