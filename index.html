@@ -2503,12 +2503,9 @@ async function checkEnd() {
           await wait(140);
         }
 
-        // ৩. প্রতিটি বুস্টার ফাটার সাথে সাথে বোর্ড থেকে ভ্যানিশ হওয়া
-                if (!skip && landed.length) {
-          await wait(80);
-          let blastSet = new Set();
-          let fxCount = 0;
-
+                // ৩. প্রতিটি বুস্টার ফাটার সাথে সাথে বোর্ড থেকে ফল ফাটা ও উপর থেকে নতুন ফল নামা
+        if (!skip && landed.length) {
+          await wait(250);
           for (const b of landed) {
             if (skip) { score += 250; continue; }
             if (b.cell.firstChild) {
@@ -2517,45 +2514,50 @@ async function checkEnd() {
             }
             score += 250;
 
-            if (fxCount < 8) {
-              blastFX(b.cell, 0, 250);
-              if (b.isRkt) {
-                playSound('rocket');
-                triggerLaserBeam(b.cell, Math.random() > 0.5);
-              } else {
-                playSound('bomb');
-              }
-              fxCount++;
+            blastFX(b.cell, 0, 250);
+            if (b.isRkt) {
+              playSound('rocket');
+              triggerLaserBeam(b.cell, Math.random() > 0.5);
+            } else {
+              playSound('bomb');
             }
 
+            // ওই নির্দিষ্ট বুস্টারের আশেপাশের বা সারির ফলগুলো সাথে সাথে ফাটানো
+            let hitCells = [];
             if (b.isRkt) {
               const horiz = Math.random() > 0.5;
               for (let i = 0; i < 8; i++) {
-                if (horiz && grid[b.r][i] !== -2) blastSet.add(b.r + ',' + i);
-                if (!horiz && grid[i][b.c] !== -2) blastSet.add(i + ',' + b.c);
+                if (horiz && grid[b.r][i] !== -2) hitCells.push({ r: b.r, c: i });
+                if (!horiz && grid[i][b.c] !== -2) hitCells.push({ r: i, c: b.c });
               }
             } else {
               for (let dr = -1; dr <= 1; dr++) {
                 for (let dc = -1; dc <= 1; dc++) {
                   const nr = b.r + dr, nc = b.c + dc;
-                  if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && grid[nr][nc] !== -2) blastSet.add(nr + ',' + nc);
+                  if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && grid[nr][nc] !== -2) {
+                    hitCells.push({ r: nr, c: nc });
+                  }
                 }
               }
             }
-            await wait(220);
-          }
 
-                  blastSet.forEach(k => {
-            const [r, c] = k.split(',').map(Number);
-            if (grid[r] && grid[r][c] >= 0 && grid[r][c] !== 88) {
-              grid[r][c] = Math.floor(Math.random() * activeTypes);
-              specials[r][c] = 0;
-              score += 60;
-            }
-          });
-          drawBoard();
-          updUI();
-          await wait(450);
+            // ফাটা ফলগুলো সরিয়ে নতুন ফল দেওয়া এবং বোর্ড আপডেট করা
+            hitCells.forEach(pt => {
+              if (grid[pt.r] && grid[pt.r][pt.c] >= 0) {
+                const targetCell = boardEl.children[pt.r * COLS + pt.c];
+                if (targetCell) blastFX(targetCell, grid[pt.r][pt.c], 60);
+                grid[pt.r][pt.c] = Math.floor(Math.random() * activeTypes);
+                specials[pt.r][pt.c] = 0;
+                score += 60;
+              }
+            });
+
+            drawBoard();
+            updUI();
+            // প্রতিটি বুস্টার ফাটার পর ফল নিচে নামার ও দেখার বিরতি
+            await wait(340);
+          }
+          await wait(350);
         }
 
         // স্কিপ চাপলেও যেন কোনো বুস্টার বোর্ডে আটকে না থাকে
