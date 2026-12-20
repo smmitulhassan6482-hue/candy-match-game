@@ -4097,19 +4097,34 @@ window.flyRkt = function(c1, c2, fr) {
         return rect.width > 10 && rect.height > 10;
     }
 
-    window.zap = function(elA, elB, hold = false) {
-        // elA (সুপার ব্লাস্ট) এবং elB (টার্গেট ফল) দুটোই আসল ও দৃশ্যমান ঘর হতে হবে
-        if (!elA || !elA.closest('#board') || elA.classList.contains('void')) return null;
-        if (!isValidBoardCell(elB)) return null;
+        window.zap = function(elA, elB, hold = false) {
+        if (!elA || !elB) return null;
+        const boardEl = document.getElementById('board');
+        if (!boardEl || !boardEl.contains(elA) || !boardEl.contains(elB)) return null;
+        if (elA.classList.contains('void') || elB.classList.contains('void')) return null;
 
-        const p1 = elA.getBoundingClientRect(), p2 = elB.getBoundingClientRect();
+        const r = +elB.dataset.r, c = +elB.dataset.c;
+        if (typeof grid !== 'undefined' && grid[r] && (grid[r][c] < 0 || grid[r][c] === 88)) return null;
+
+        // সরাসরি ফলের ছবি (img)-এর কেন্দ্রবিন্দু নেওয়া, যাতে নিচের খাঁজকাটা বর্ডারের কারণে নিচে না নামে
+        const imgA = elA.querySelector('img') || elA;
+        const imgB = elB.querySelector('img');
+        if (!imgB) return null;
+
+        const bRect = boardEl.getBoundingClientRect();
+        const p1 = imgA.getBoundingClientRect(), p2 = imgB.getBoundingClientRect();
+
+        // টার্গেট ফলের কেন্দ্র বোর্ডের সীমানার বাইরে হলে বাতিল করা
+        const x2 = p2.left + p2.width / 2;
+        const y2 = p2.top + p2.height / 2;
+        if (x2 < bRect.left + 5 || x2 > bRect.right - 5 || y2 < bRect.top + 5 || y2 > bRect.bottom - 5) return null;
+
         getCtx();
-
         const colors = ['#38bdf8', '#fde047', '#f472b6', '#4ade80', '#c084fc'];
         const beam = {
             id: Math.random(),
             x1: p1.left + p1.width / 2, y1: p1.top + p1.height / 2,
-            x2: p2.left + p2.width / 2, y2: p2.top + p2.height / 2,
+            x2: x2, y2: y2,
             color: colors[activeBeams.length % colors.length],
             t0: performance.now()
         };
