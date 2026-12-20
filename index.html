@@ -1794,23 +1794,40 @@ SFX.bg.loop = true;
 Object.values(SFX).forEach(a => { a.preload = 'auto'; a.load(); });
  SFX.bg.volume = 0.32;
 
-const lastSndTime = {};
-function playSound(k) {
-  const a = SFX[k];
-  if (!a || (typeof muted !== 'undefined' && muted)) return;
-  if (k === 'bg') {
-    if (!document.hidden && a.paused) a.play().catch(() => {});
-    return;
-  }
-  const now = performance.now();
-  if (lastSndTime[k] && now - lastSndTime[k] < 75) return;
-  lastSndTime[k] = now;
+const lastSfxTime = {};
 
-  a.pause();
-  a.currentTime = 0;
-  a.playbackRate = (k === 'rocket' || k === 'line' || k === 'super') ? 1.25 : 1.0;
-  a.volume = 0.9;
-  a.play().catch(() => {});
+function playSound(k) {
+    const a = SFX[k];
+    if (!a || (typeof muted !== 'undefined' && muted) || window.sfxMuted) return;
+    if (k === 'bg') {
+        if (!document.hidden && a.paused) a.play().catch(() => {});
+        return;
+    }
+
+    // স্প্যাম প্রোটেকশন: একই সাউন্ড ৭৫ মিলিসেকেন্ডের মধ্যে বারবার বেজে বিকট শব্দ করবে না
+    const now = performance.now();
+    if (lastSfxTime[k] && now - lastSfxTime[k] < 75) return;
+    lastSfxTime[k] = now;
+
+    a.pause();
+    a.currentTime = 0;
+
+    // রকেট ও লাইন ক্লিয়ারের পিচ সামান্য ভিন্ন হবে যাতে একঘেয়ে না শোনায়
+    if (k === 'rocket' || k === 'line' || k === 'superBlast') {
+        a.playbackRate = 1.25 + (Math.random() * 0.15);
+        a.volume = 0.72;
+    } else if (k === 'bomb') {
+        a.playbackRate = 1.0;
+        a.volume = 0.85;
+    } else if (k === 'collectTop' || k === 'coin' || k === 'fruitBlast') {
+        a.playbackRate = 1.05 + (Math.random() * 0.1);
+        a.volume = 0.45; // পয়েন্ট ও ফল ফাটার শব্দ ব্যাকগ্রাউন্ডে মিষ্টি ও হালকা থাকবে
+    } else {
+        a.playbackRate = 1.0;
+        a.volume = 0.80;
+    }
+
+    a.play().catch(() => {});
 }
 
 const playSwipe = () => playSound('drop');
