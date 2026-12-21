@@ -2547,51 +2547,46 @@ async function checkEnd() {
           await wait(140);
         }
 
-                // ৩. প্রতিটি বুস্টার ফাটার পর স্পষ্টভাবে ফল ফাটা, সাদা আলো ও ফাঁকা বোর্ড দেখানো
+                // ৩. স্পষ্টভাবে ফল ফাটা, রঙিন আলো ও ফাঁকা বোর্ড দেখানোর ১০০% কার্যকরী কোড
         if (!skip && landed.length) {
           const gHand = document.getElementById('guide-hand');
-          if (gHand) gHand.style.display = 'none';
+          if (gHand) gHand.remove();
           await wait(300);
 
           for (const b of landed) {
             if (skip) { score += 250; continue; }
             score += 250;
 
-            // ভিডিওর মতো সাদা-গোলাপি আলো ও উজ্জ্বল সবুজ-সাদা ক্রস লেজার
-const bRect = b.cell.getBoundingClientRect();
-const cx = bRect.left + bRect.width / 2;
-const cy = bRect.top + bRect.height / 2;
+            const bRect = b.cell.getBoundingClientRect();
+            const cx = bRect.left + bRect.width / 2;
+            const cy = bRect.top + bRect.height / 2;
 
-const wGlow = document.createElement('div');
-wGlow.className = 'white-blast-glow';
-wGlow.style.left = cx + 'px';
-wGlow.style.top = cy + 'px';
-document.body.appendChild(wGlow);
-setTimeout(() => wGlow.remove(), 360);
+            // ক) সরাসরি উজ্জ্বল সাদা-গোলাপি আলো ও সবুজ ক্রস লেজার জ্বালানো (CSS ছাড়াই কাজ করবে)
+            const glow = document.createElement('div');
+            glow.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,#ffffff 0%,rgba(255,180,240,0.95) 35%,rgba(74,222,128,0.5) 65%,transparent 80%);transform:translate(-50%,-50%) scale(0.3);pointer-events:none;z-index:99999;transition:transform 0.35s ease-out,opacity 0.35s ease-out;`;
+            document.body.appendChild(glow);
 
-const lh = document.createElement('div');
-lh.className = 'cross-laser-h';
-lh.style.left = cx + 'px';
-lh.style.top = cy + 'px';
-document.body.appendChild(lh);
-setTimeout(() => lh.remove(), 330);
+            const laserH = document.createElement('div');
+            laserH.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:100vw;height:18px;background:linear-gradient(90deg,transparent,#4ade80,#ffffff,#4ade80,transparent);box-shadow:0 0 20px #ffffff,0 0 30px #4ade80;transform:translate(-50%,-50%) scaleX(0.2);pointer-events:none;z-index:99999;transition:transform 0.3s ease-out,opacity 0.3s ease-out;`;
+            document.body.appendChild(laserH);
 
-if (!b.isRkt || Math.random() > 0.4) {
-  const lv = document.createElement('div');
-  lv.className = 'cross-laser-v';
-  lv.style.left = cx + 'px';
-  lv.style.top = cy + 'px';
-  document.body.appendChild(lv);
-  setTimeout(() => lv.remove(), 330);
-}
-            if (b.isRkt) {
-              playSound('rocket');
-              triggerLaserBeam(b.cell, Math.random() > 0.5);
-            } else {
-              playSound('bomb');
-            }
+            const laserV = document.createElement('div');
+            laserV.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:18px;height:100vh;background:linear-gradient(180deg,transparent,#4ade80,#ffffff,#4ade80,transparent);box-shadow:0 0 20px #ffffff,0 0 30px #4ade80;transform:translate(-50%,-50%) scaleY(0.2);pointer-events:none;z-index:99999;transition:transform 0.3s ease-out,opacity 0.3s ease-out;`;
+            document.body.appendChild(laserV);
 
-            // খ) বুস্টারের আওতায় থাকা ফলগুলো চিহ্নিত করা
+            requestAnimationFrame(() => {
+              glow.style.transform = 'translate(-50%,-50%) scale(2.2)';
+              glow.style.opacity = '0';
+              laserH.style.transform = 'translate(-50%,-50%) scaleX(1)';
+              laserH.style.opacity = '0';
+              laserV.style.transform = 'translate(-50%,-50%) scaleY(1)';
+              laserV.style.opacity = '0';
+            });
+            setTimeout(() => { glow.remove(); laserH.remove(); laserV.remove(); }, 360);
+
+            if (b.isRkt) playSound('rocket'); else playSound('bomb');
+
+            // খ) কোন কোন ফল ফাটবে তা বের করা
             let hitCells = [{ r: b.r, c: b.c }];
             if (b.isRkt) {
               const horiz = Math.random() > 0.5;
@@ -2610,16 +2605,15 @@ if (!b.isRkt || Math.random() > 0.4) {
               }
             }
 
-            // গ) ফাটা ফলগুলো স্পষ্টভাবে ভেঙে ফেলা ও ঘর ফাঁকা করা
+            // গ) ফলগুলো ভেঙে টুকরো উড়িয়ে দেওয়া এবং ঘরগুলো স্পষ্টভাবে ফাঁকা দেখানো
             hitCells.forEach(pt => {
               const targetCell = boardEl.children[pt.r * COLS + pt.c];
               if (targetCell) {
                 const fVal = (grid[pt.r] && grid[pt.r][pt.c] >= 0) ? grid[pt.r][pt.c] : 0;
                 blastFX(targetCell, fVal, 60);
-                // সরাসরি ঘর ফাঁকা করা যাতে ফল ফাটা স্পষ্ট দেখা যায়
+                // ফলের ছবিটি অদৃশ্য করে ঘর ফাঁকা দেখানো
                 if (targetCell.firstChild) {
-                  targetCell.firstChild.innerHTML = '';
-                  targetCell.firstChild.dataset.k = '';
+                  targetCell.firstChild.style.opacity = '0';
                 }
               }
               if (grid[pt.r] && grid[pt.r][pt.c] !== -2) {
@@ -2629,10 +2623,10 @@ if (!b.isRkt || Math.random() > 0.4) {
               }
             });
 
-            // ঘ) চোখের পলকে না ভরে ২২০ মিলিসেকেন্ড ফাঁকা বোর্ড ও ব্লাস্টের আলো দেখতে দেওয়া
-            await wait(220);
+            // ঘ) পুরো ৩২০ মিলিসেকেন্ড বোর্ড ফাঁকা থাকবে (ফল ফাটা স্পষ্ট বোঝা যাবে)
+            await wait(320);
 
-            // ঙ) গ্র্যাভিটি: উপরের ফলগুলো নিচে নামবে ও উপর থেকে নতুন ফল পড়বে
+            // ঙ) গ্র্যাভিটি: উপরের ফল নিচে নামানো ও নতুন ফল বসানো
             for (let c = 0; c < COLS; c++) {
               let colItems = [];
               for (let r = ROWS - 1; r >= 0; r--) {
@@ -2655,18 +2649,25 @@ if (!b.isRkt || Math.random() > 0.4) {
               }
             }
 
+            // ফাঁকা করা ঘরগুলোর opacity আবার ১ করে নতুন ফল দেখানো
+            for (let i = 0; i < boardEl.children.length; i++) {
+              if (boardEl.children[i].firstChild) {
+                boardEl.children[i].firstChild.style.opacity = '1';
+              }
+            }
+
             playSound('drop');
             drawBoard();
             updUI();
 
-            // চ) যেসব বুস্টার এখনো ফাটেনি সেগুলো যেন বোর্ডে দেখা যায় তার জন্য পুনরায় আঁকা
+            // যেসব বোনাস বুস্টার এখনো ফাটেনি সেগুলো বোর্ডে দেখানো
             landed.forEach(rem => {
               if (rem !== b && grid[rem.r][rem.c] >= 0 && rem.cell.firstChild) {
                 rem.cell.firstChild.innerHTML = `<img src="${rem.isRkt ? SP_IMGS[4] : SP_IMGS[1]}" class="fruit-img">`;
               }
             });
 
-            await wait(260);
+            await wait(280);
           }
           await wait(300);
         }
