@@ -17,13 +17,6 @@
   body { height: 100vh; width: 100vw; overflow: hidden; background: #1b4332; display: flex; justify-content: center; }
   .app { width: 100%; max-width: 430px; height: 100vh; position: relative; overflow: hidden; box-shadow: 0 0 30px rgba(0,0,0,0.8); }
 
-  #my-custom-splash { position: fixed; inset: 0; background: #1b4332 url('IMG_8503.jpeg') center/cover no-repeat; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 55px; transition: opacity 0.5s ease; }
-  .loader-wrap { width: 82%; position: relative; }
-  .loader-bar { width: 100%; height: 34px; background: rgba(45, 22, 6, 0.85); border-radius: 20px; border: 4px solid #ffd166; box-shadow: 0 6px 12px rgba(0,0,0,0.6), inset 0 2px 5px rgba(0,0,0,0.8); overflow: visible; position: relative; display: flex; align-items: center; justify-content: center; }
-  .loader-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(90deg, #ff758f, #ffbe0b, #70e000); border-radius: 15px; transition: width 0.08s linear; }
-  .loader-banana { position: absolute; right: -16px; top: 50%; transform: translateY(-50%) rotate(-15deg); font-size: 30px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.6)); }
-  .loader-text { position: relative; z-index: 5; color: #fff; font-size: 16px; font-weight: 900; text-shadow: 0 2px 3px #000; }
-
   #level-tip-screen { position: fixed; inset: 0; background: linear-gradient(180deg, #aacc00 0%, #55a630 100%); z-index: 9800; display: none; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; }
   .tip-card { background: rgba(255,255,255,0.28); border: 4px solid #fff; border-radius: 24px; padding: 20px 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); display: flex; align-items: center; gap: 15px; font-size: 38px; margin-bottom: 24px; animation: pulseTip 0.9s infinite alternate; }
   @keyframes pulseTip { from { transform: scale(0.96); } to { transform: scale(1.04); } }
@@ -31,24 +24,12 @@
   .screen { position: absolute; inset: 0; display: none; flex-direction: column; }
   .screen.active { display: flex; }
 
-  .top-bar { position: relative; z-index: 20; background: linear-gradient(180deg, #ff758f, #ff0a54); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #ffd166; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-  .top-pill { background: #fff0f3; border: 2px solid #ffb3c1; border-radius: 20px; padding: 4px 12px; font-weight: 900; font-size: 14px; color: #590d22; display: flex; align-items: center; gap: 6px; }
-  .gear-btn { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #f4a261, #9c6644); border: 3px solid #fff; color: #fff; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.4); }
-
   #map-screen { background: linear-gradient(180deg, #48cae4 0%, #90e0ef 25%, #80ed99 60%, #38b000 100%); height: 100vh; overflow: hidden; }
   #map-container { flex: 1; height: calc(100vh - 115px); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 30px 0 140px; }
-  .lvl-btn { width: 58px; height: 58px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; cursor: pointer; box-shadow: 0 5px 10px rgba(0,0,0,0.45); position: relative; }
-  .lvl-btn.gold { background: radial-gradient(circle at 30% 30%, #ffe169, #f77f00); border: 3px solid #fff; color: #590d22; }
-  .lvl-btn.current { background: radial-gradient(circle at 30% 30%, #ff4d6d, #c9184a); border: 4px solid #ffd166; color: #fff; transform: scale(1.12); animation: bounceCur 1.2s infinite alternate; }
-  .lvl-btn.locked { background: #6c757d; border: 3px solid #adb5bd; color: #dee2e6; opacity: 0.92; }
   .crown-top { position: absolute; top: -14px; font-size: 16px; }
   .stars-bot { position: absolute; bottom: -10px; font-size: 10px; letter-spacing: -1px; }
   .avatar-box { position: absolute; top: -24px; font-size: 24px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6)); }
   @keyframes bounceCur { from { transform: scale(1.08); } to { transform: scale(1.18); } }
-
-  .bot-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; height: 58px; background: linear-gradient(180deg, #ff758f, #c9184a); border-top: 3px solid #ffd166; display: flex; justify-content: space-around; align-items: center; z-index: 30; }
-  .nav-btn { display: flex; flex-direction: column; align-items: center; color: #fff; font-size: 11px; font-weight: bold; cursor: pointer; }
-  .nav-box { font-size: 19px; background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 12px; margin-bottom: 2px; }
 
   #game-screen {
     background:
@@ -58,21 +39,6 @@
     justify-content: space-between;
     padding-bottom: 65px;
   }
-
-  .hud {
-    background: linear-gradient(180deg, #e09f5a 0%, #b06c2c 100%);
-    border-bottom: 4px solid #7f4f24;
-    border-radius: 0 0 22px 22px;
-    padding: 8px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    color: #fff;
-    box-shadow: 0 6px 14px rgba(0,0,0,0.35);
-    margin: 0 6px;
-  }
-  .moves-badge { background: radial-gradient(circle at 30% 30%, #f4a261, #9c6644); border: 3px solid #ffe8d6; border-radius: 50%; width: 56px; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 2px 4px rgba(0,0,0,0.4); }
-  .hud-center { flex: 1; margin: 0 10px; background: rgba(92, 51, 23, 0.55); border: 2px solid #7f4f24; border-radius: 16px; padding: 6px 12px; display: flex; flex-direction: column; align-items: center; }
 
   .board-wrap { 
     flex: 1; 
