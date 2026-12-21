@@ -2,8 +2,7 @@ const RAW_FRUITS = [
   'Board fruit 1.PNG',
   'Board fruit 2.PNG',
   'Board fruit 3.PNG',
-  'Board fruit 4.PNG',
-  'Board fruit 5.PNG'
+  'Board fruit 4.PNG'
 ];
 
 const SVG_FRUITS = RAW_FRUITS.map(src => `<div class="fruit-wrap"><img src="${src}" class="fruit-img"></div>`);
@@ -617,98 +616,179 @@ function findM() {
   });
   return { matches, newSpecials };
 }
+// --- নতুন সুপার-ফাস্ট প্রফেশনাল ব্লাস্ট ও গ্র্যাভিটি ইঞ্জিন ---
+function proBlastLight(cell, isCross = false) {
+  if (!cell) return;
+  const r = cell.getBoundingClientRect();
+  if (!r.width) return;
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+
+  const glow = document.createElement('div');
+  glow.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffffff 0%,rgba(255,180,240,0.95) 35%,rgba(74,222,128,0.5) 65%,transparent 80%);mix-blend-mode:screen;transform:translate(-50%,-50%) scale(0.3);pointer-events:none;z-index:99999;transition:transform 0.34s ease-out,opacity 0.34s ease-out;`;
+  document.body.appendChild(glow);
+
+  const lh = document.createElement('div');
+  lh.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:100vw;height:16px;background:linear-gradient(90deg,transparent,#4ade80,#ffffff,#4ade80,transparent);box-shadow:0 0 18px #ffffff,0 0 28px #4ade80;mix-blend-mode:screen;transform:translate(-50%,-50%) scaleX(0.2);pointer-events:none;z-index:99999;transition:transform 0.28s ease-out,opacity 0.28s ease-out;`;
+  document.body.appendChild(lh);
+
+  let lv = null;
+  if (isCross) {
+    lv = document.createElement('div');
+    lv.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:16px;height:100vh;background:linear-gradient(180deg,transparent,#4ade80,#ffffff,#4ade80,transparent);box-shadow:0 0 18px #ffffff,0 0 28px #4ade80;mix-blend-mode:screen;transform:translate(-50%,-50%) scaleY(0.2);pointer-events:none;z-index:99999;transition:transform 0.28s ease-out,opacity 0.28s ease-out;`;
+    document.body.appendChild(lv);
+  }
+
+  requestAnimationFrame(() => {
+    glow.style.transform = 'translate(-50%,-50%) scale(2.2)';
+    glow.style.opacity = '0';
+    lh.style.transform = 'translate(-50%,-50%) scaleX(1)';
+    lh.style.opacity = '0';
+    if (lv) {
+      lv.style.transform = 'translate(-50%,-50%) scaleY(1)';
+      lv.style.opacity = '0';
+    }
+  });
+
+  setTimeout(() => {
+    glow.remove();
+    lh.remove();
+    if (lv) lv.remove();
+  }, 350);
+}
 
 async function runM(res, combo = 1) {
   const cells = boardEl.children;
-  let toClear = new Set(res.matches.map(m => m.r + ',' + m.c));
+  let toClear = new Set(res.matches.map(m => `${m.r},${m.c}`));
   let hasSpecialBlast = false;
   let rkts = [];
 
-    let doneSp = new Set(), added = true, loopGuard = 0;
+  let doneSp = new Set(), added = true, loopGuard = 0;
   while (added && loopGuard < 25) {
     loopGuard++;
     added = false;
     Array.from(toClear).forEach(key => {
       if (doneSp.has(key)) return;
       doneSp.add(key);
-      const [r, c] = key.split(',').map(Number), sp = specials[r][c], srcCell = cells[r * COLS + c];
+      const [r, c] = key.split(',').map(Number);
+      const sp = specials[r][c];
       if (!sp) return;
-      hasSpecialBlast = true; added = true;
-            if (sp === 1) {
-        // চিপসের প্যাকেট: লম্বালম্বি ও আড়াআড়ি পুরো লাইন ফাটবে
-        triggerLaserBeam(srcCell, true);
-        triggerLaserBeam(srcCell, false);
-        for (let i = 0; i < COLS; i++) if (grid[r][i] !== -2) toClear.add(r + ',' + i);
-        for (let i = 0; i < ROWS; i++) if (grid[i][c] !== -2) toClear.add(i + ',' + c);
+      hasSpecialBlast = true;
+      added = true;
+      const srcCell = cells[r * COLS + c];
+
+      if (sp === 1) {
+        // চিপসের প্যাকেট: প্লাস (+) ক্রস লেজার ও সারি-কলাম ব্লাস্ট
+        proBlastLight(srcCell, true);
+        for (let i = 0; i < COLS; i++) if (grid[r][i] !== -2) toClear.add(`${r},${i}`);
+        for (let i = 0; i < ROWS; i++) if (grid[i][c] !== -2) toClear.add(`${i},${c}`);
       } else if (sp === 2) {
-        // বোম্ব: আশপাশের ৩x৩ ঘর ফাটবে
-        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-          const nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] !== -2) toClear.add(nr + ',' + nc);
+        // বম্ব: ৩x৩ এরিয়া ব্লাস্ট ও উজ্জ্বল আলো
+        proBlastLight(srcCell, true);
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] !== -2) {
+              toClear.add(`${nr},${nc}`);
+            }
+          }
         }
       } else if (sp === 3) {
-        // ৫ কালার সুপার বোম্ব: বোর্ডের ওই কালারের সব ফল ফাটবে
+        // ৫-কালার সুপার বম্ব: একই রঙের সব ফল ফাটবে
+        proBlastLight(srcCell, true);
         const tf = (grid[r][c] >= 0 && grid[r][c] < activeTypes) ? grid[r][c] : Math.floor(Math.random() * activeTypes);
-        for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++)
-          if (grid[rr][cc] === tf) { toClear.add(rr + ',' + cc); zap(srcCell, cells[rr * COLS + cc]); }
+        for (let rr = 0; rr < ROWS; rr++) {
+          for (let cc = 0; cc < COLS; cc++) {
+            if (grid[rr][cc] === tf) {
+              toClear.add(`${rr},${cc}`);
+              if (typeof zap === 'function') zap(srcCell, cells[rr * COLS + cc]);
+            }
+          }
+        }
       } else if (sp === 4) {
-        // রকেট: একটি টার্গেট বা জেলিতে উড়ে গিয়ে ফাটাবে
+        // রকেট: আলোর ঝলকানি সহ টার্গেটে উড়ে গিয়ে আঘাত করবে
+        proBlastLight(srcCell, false);
         let tg = [];
-        for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++)
-          if (jelly[rr][cc] === 1 && !toClear.has(rr + ',' + cc)) tg.push({r: rr, c: cc});
-        if (!tg.length) for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++)
-          if (grid[rr][cc] >= 0 && !toClear.has(rr + ',' + cc)) tg.push({r: rr, c: cc});
+        for (let rr = 0; rr < ROWS; rr++) {
+          for (let cc = 0; cc < COLS; cc++) {
+            if (jelly[rr][cc] === 1 && !toClear.has(`${rr},${cc}`)) tg.push({ r: rr, c: cc });
+          }
+        }
+        if (!tg.length) {
+          for (let rr = 0; rr < ROWS; rr++) {
+            for (let cc = 0; cc < COLS; cc++) {
+              if (grid[rr][cc] >= 0 && !toClear.has(`${rr},${cc}`)) tg.push({ r: rr, c: cc });
+            }
+          }
+        }
         if (tg.length) {
-          const t = tg[Math.floor(Math.random() * tg.length)];
-          toClear.add(t.r + ',' + t.c);
-          rkts.push(flyRkt(srcCell, cells[t.r * COLS + t.c], grid[r][c]));
+          const p = tg[Math.floor(Math.random() * tg.length)];
+          toClear.add(`${p.r},${p.c}`);
+          rkts.push({ from: srcCell, to: cells[p.r * COLS + p.c], fruit: grid[r][c] });
         }
       }
     });
   }
-  if (rkts.length) await Promise.all(rkts);
-  playBlast(combo, hasSpecialBlast);
 
-      toClear.forEach(key => {
+  if (hasSpecialBlast) playSound('bomb');
+  else playSound('pop', combo);
+
+  // রকেটগুলো বাঁকা হয়ে উড়ে টার্গেটে আঘাত করবে
+  if (rkts.length && typeof flyRkt === 'function') {
+    await Promise.all(rkts.map(x => flyRkt(x.from, x.to, x.fruit)));
+  }
+
+  // সব ফাটা ফলের ওপর ব্লাস্ট ইফেক্ট, স্কোর ও ঘর ফাঁকা করা
+  toClear.forEach(key => {
     const [r, c] = key.split(',').map(Number);
-    const cell = cells[r * COLS + c], fIdx = grid[r][c];
-    if (fIdx === 88) return; // জুসের গ্লাস সাধারণ বিস্ফোরণে ফাটবে না, নিচে নামতে হবে
-    const pts = (specials[r][c] > 0 ? 150 : 10) * combo;
+    const cell = cells[r * COLS + c];
+    const fVal = grid[r][c];
+    const pts = (specials[r][c] > 0 ? 150 : 50) * combo;
     score += pts;
-    if (cell && cell.firstChild) cell.firstChild.classList.add('pop-bounce');
-    if (cell && fIdx >= 0 && fIdx < 5) blastFX(cell, fIdx, pts);
 
-    // মিশন চেক: বরফ ভাঙা অথবা নির্দিষ্ট ফল সংগ্রহ
-    if (missionType === 'jelly' && jelly[r][c] === 1) { flyToTarget(cell, fIdx); jelly[r][c] = 0; frostLeft--; }
-    else if (missionType === 'fruit' && fIdx === targetFruitId) { flyToTarget(cell, fIdx); frostLeft--; }
+    if (typeof blastFX === 'function') blastFX(cell, fVal, pts);
 
-    // আশপাশের কাঠের বক্স ও ডাবল বক্স ভাঙা
-    [[0,1],[0,-1],[1,0],[-1,0]].forEach(([dr, dc]) => {
-      const nr = r + dr, nc = c + dc;
-      if (crates[nr] && crates[nr][nc] > 0) {
-        crates[nr][nc]--;
+    if (missionType === 'fruit' && fVal === targetFruitId) {
+      frostLeft--;
+      if (typeof flyToTarget === 'function') flyToTarget(cell, fVal);
+    }
+    if (jelly[r][c] === 1) {
+      jelly[r][c] = 0;
+      if (missionType === 'ice') {
         frostLeft--;
-        flyToTarget(cells[nr * COLS + nc], 0);
+        if (typeof flyToTarget === 'function') flyToTarget(cell, 'ice');
       }
-    });
+    }
+    if (crates[r] && crates[r][c] > 0) {
+      crates[r][c]--;
+      if (crates[r][c] === 0 && missionType === 'box') {
+        frostLeft--;
+        if (typeof flyToTarget === 'function') flyToTarget(cell, 'box');
+      }
+    }
 
-        grid[r][c] = -1;
+    grid[r][c] = -1;
     specials[r][c] = 0;
+    if (cell && cell.firstChild) {
+      cell.firstChild.innerHTML = '';
+      cell.firstChild.dataset.k = '';
+    }
   });
-  await wait(45);
-  drawBoard();
 
+  // নতুন স্পেশাল বুস্টার তৈরি হলে বসানো
   res.newSpecials.forEach(ns => {
     const spType = ns.type || ns.sp;
-    const fId = (typeof ns.fruit === 'number' && ns.fruit >= 0) ? ns.fruit : 0;
+    const fId = (typeof ns.fruit === 'number') ? ns.fruit : Math.floor(Math.random() * activeTypes);
     grid[ns.r][ns.c] = (spType === 3) ? 99 : fId;
     specials[ns.r][ns.c] = spType;
   });
 
   updUI();
-  await wait(35);
+  // ফল ফাটার পর বোর্ডে ফাঁকা জায়গা স্পষ্ট দেখার জন্য সংক্ষিপ্ত বিরতি
+  await wait(115);
 
-    for (let c = 0; c < COLS; c++) {
+  // মসৃণ স্লাইড গ্র্যাভিটি: উপর থেকে একটার পর একটা ফল নিচে নামবে
+  for (let c = 0; c < COLS; c++) {
     let colItems = [];
     for (let r = ROWS - 1; r >= 0; r--) {
       if (grid[r][c] !== -2 && grid[r][c] !== -1) {
@@ -740,7 +820,6 @@ async function runM(res, combo = 1) {
           specials[r][c] = 0;
         }
 
-        // ভিডিওর মতো উপর থেকে নিচে স্লাইড করে নামার ইফেক্ট
         if (dropDistance > 0) {
           const targetCell = boardEl.children[r * COLS + c];
           if (targetCell && targetCell.firstChild) {
@@ -754,7 +833,7 @@ async function runM(res, combo = 1) {
             if (crateVal === 1) inner += '<div class="wood-box"></div>';
             else if (crateVal === 2) inner += '<div class="wood-box wood-double"></div>';
 
-            const delayMs = ((ROWS - 1 - r) * 26) + ((c % 3) * 16);
+            const delayMs = ((ROWS - 1 - r) * 24) + ((c % 3) * 14);
             targetCell.firstChild.innerHTML = inner;
             targetCell.firstChild.dataset.k = v + '_' + sp + '_' + (hasJelly ? 1 : 0) + '_' + crateVal;
 
@@ -772,8 +851,9 @@ async function runM(res, combo = 1) {
 
   playSound('drop');
   drawBoard();
-  await wait(80);
+  await wait(140);
 
+  // জুস গ্লাস একদম নিচে নামলে সংগ্রহ হবে
   if (missionType === 'juice') {
     let collected = false;
     for (let c = 0; c < COLS; c++) {
@@ -781,7 +861,7 @@ async function runM(res, combo = 1) {
         if (grid[r][c] === -2) continue;
         if (grid[r][c] === 88) {
           const cell = boardEl.children[r * COLS + c];
-          flyToTarget(cell, 88);
+          if (typeof flyToTarget === 'function') flyToTarget(cell, 88);
           grid[r][c] = Math.floor(Math.random() * activeTypes);
           frostLeft--;
           score += 200;
