@@ -484,65 +484,6 @@
   .side-hud-left { left: 12px; }
   .side-hud-right { right: 12px; }
 
-  .float-badge-btn {
-    pointer-events: auto;
-    position: relative;
-    width: 68px;
-    height: 68px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffe680, #d97706);
-    border: 3.5px solid #fff3b0;
-    box-shadow: 0 4px 0 #78350f, 0 6px 12px rgba(0,0,0,0.5);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    user-select: none;
-    transition: transform 0.12s;
-  }
-  .float-badge-btn:active {
-    transform: scale(0.92);
-  }
-  .float-badge-btn.blue-cloud {
-    background: radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8);
-    border-color: #dbeafe;
-    box-shadow: 0 4px 0 #1e3a8a, 0 6px 12px rgba(0,0,0,0.5);
-  }
-  .float-badge-btn svg {
-    width: 44px;
-    height: 44px;
-    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45));
-  }
-  .side-hud-right .float-badge-btn:nth-child(2),
-  .side-hud-right .float-badge-btn:nth-child(3) {
-    animation: goldShimmer 2.4s infinite ease-in-out;
-  }
-  .float-badge-label {
-    position: absolute;
-    bottom: -9px;
-    background: #1e293b;
-    color: #ffffff;
-    font-size: 11px;
-    font-weight: 800;
-    padding: 2px 9px;
-    border-radius: 10px;
-    border: 1.5px solid #ffd584;
-    white-space: nowrap;
-  }
-  .float-badge-tag {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    background: #dc2626;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 900;
-    padding: 2px 7px;
-    border-radius: 10px;
-    border: 1.5px solid #fff;
-  }
-
   /* নিচের বড় কাঠের মেনু বার (Shop, Home, Events) */
   .bot-nav {
     position: fixed !important;
