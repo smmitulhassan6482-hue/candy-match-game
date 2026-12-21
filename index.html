@@ -1373,6 +1373,33 @@ window._cachedImgs = [];
   will-change: transform;
 }
 body.hide-guide #guide-hand { display: none !important; opacity: 0 !important; pointer-events: none !important; }
+// ভিডিওর মতো সাদা-গোলাপি আলো ও উজ্জ্বল সবুজ-সাদা ক্রস লেজার
+const bRect = b.cell.getBoundingClientRect();
+const cx = bRect.left + bRect.width / 2;
+const cy = bRect.top + bRect.height / 2;
+
+const wGlow = document.createElement('div');
+wGlow.className = 'white-blast-glow';
+wGlow.style.left = cx + 'px';
+wGlow.style.top = cy + 'px';
+document.body.appendChild(wGlow);
+setTimeout(() => wGlow.remove(), 360);
+
+const lh = document.createElement('div');
+lh.className = 'cross-laser-h';
+lh.style.left = cx + 'px';
+lh.style.top = cy + 'px';
+document.body.appendChild(lh);
+setTimeout(() => lh.remove(), 330);
+
+if (!b.isRkt || Math.random() > 0.4) {
+  const lv = document.createElement('div');
+  lv.className = 'cross-laser-v';
+  lv.style.left = cx + 'px';
+  lv.style.top = cy + 'px';
+  document.body.appendChild(lv);
+  setTimeout(() => lv.remove(), 330);
+}
    
 </style>
 </head>
@@ -2530,15 +2557,33 @@ async function checkEnd() {
             if (skip) { score += 250; continue; }
             score += 250;
 
-            // ক) বুস্টারের জায়গায় উজ্জ্বল সাদা আলো ছড়িয়ে পড়া
-            const bRect = b.cell.getBoundingClientRect();
-            const wGlow = document.createElement('div');
-            wGlow.className = 'white-blast-glow';
-            wGlow.style.left = (bRect.left + bRect.width / 2) + 'px';
-            wGlow.style.top = (bRect.top + bRect.height / 2) + 'px';
-            document.body.appendChild(wGlow);
-            setTimeout(() => wGlow.remove(), 360);
+            // ভিডিওর মতো সাদা-গোলাপি আলো ও উজ্জ্বল সবুজ-সাদা ক্রস লেজার
+const bRect = b.cell.getBoundingClientRect();
+const cx = bRect.left + bRect.width / 2;
+const cy = bRect.top + bRect.height / 2;
 
+const wGlow = document.createElement('div');
+wGlow.className = 'white-blast-glow';
+wGlow.style.left = cx + 'px';
+wGlow.style.top = cy + 'px';
+document.body.appendChild(wGlow);
+setTimeout(() => wGlow.remove(), 360);
+
+const lh = document.createElement('div');
+lh.className = 'cross-laser-h';
+lh.style.left = cx + 'px';
+lh.style.top = cy + 'px';
+document.body.appendChild(lh);
+setTimeout(() => lh.remove(), 330);
+
+if (!b.isRkt || Math.random() > 0.4) {
+  const lv = document.createElement('div');
+  lv.className = 'cross-laser-v';
+  lv.style.left = cx + 'px';
+  lv.style.top = cy + 'px';
+  document.body.appendChild(lv);
+  setTimeout(() => lv.remove(), 330);
+}
             if (b.isRkt) {
               playSound('rocket');
               triggerLaserBeam(b.cell, Math.random() > 0.5);
