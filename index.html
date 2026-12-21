@@ -2485,7 +2485,7 @@ async function checkEnd() {
       ban.innerHTML = '<div style="font-size:64px;">⭐</div><div style="font-size:38px;font-weight:900;color:#fde047;text-align:center;text-shadow:0 4px 0 #92400e;">Level<br>Complete!</div>';
       document.body.appendChild(ban);
       playSound('star');
-      await wait(1000);
+      await wait(1500);
       ban.remove();
 
       // ২. অবশিষ্ট Moves থাকলে বুস্টার বোর্ডে বসা
@@ -2544,14 +2544,14 @@ async function checkEnd() {
           }
           landed.push({ r: +cell.dataset.r, c: +cell.dataset.c, cell, isRkt });
           playSound('click');
-          await wait(140);
+          await wait(500);
         }
 
                 // ৩. স্পষ্টভাবে ফল ফাটা, রঙিন আলো ও ফাঁকা বোর্ড দেখানোর ১০০% কার্যকরী কোড
         if (!skip && landed.length) {
           const gHand = document.getElementById('guide-hand');
           if (gHand) gHand.remove();
-          await wait(300);
+          await wait(700);
 
           for (const b of landed) {
             if (skip) { score += 250; continue; }
@@ -2624,7 +2624,7 @@ async function checkEnd() {
             });
 
             // ঘ) পুরো ৩২০ মিলিসেকেন্ড বোর্ড ফাঁকা থাকবে (ফল ফাটা স্পষ্ট বোঝা যাবে)
-            await wait(320);
+            await wait(500);
 
             // ঙ) গ্র্যাভিটি: উপরের ফল নিচে নামানো ও নতুন ফল বসানো
             for (let c = 0; c < COLS; c++) {
@@ -2667,9 +2667,9 @@ async function checkEnd() {
               }
             });
 
-            await wait(280);
+            await wait(500);
           }
-          await wait(300);
+          await wait(700);
         }
 
         // স্কিপ চাপলেও যেন কোনো বুস্টার বোর্ডে আটকে না থাকে
