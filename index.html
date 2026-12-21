@@ -2520,21 +2520,25 @@ async function checkEnd() {
           await wait(140);
         }
 
-                // ৩. প্রতিটি বুস্টার ফাটার সাথে সাথে ফল ফাটা ও উপর থেকে নতুন ফল নিচে নামা
+                // ৩. প্রতিটি বুস্টার ফাটার পর স্পষ্টভাবে ফল ফাটা, সাদা আলো ও ফাঁকা বোর্ড দেখানো
         if (!skip && landed.length) {
           const gHand = document.getElementById('guide-hand');
-          if (gHand) gHand.remove(); // মাঝখানের টিউটোরিয়াল আঙুল স্থায়ীভাবে সরাবে
-          await wait(250);
+          if (gHand) gHand.style.display = 'none';
+          await wait(300);
 
           for (const b of landed) {
             if (skip) { score += 250; continue; }
-            if (b.cell.firstChild) {
-              b.cell.firstChild.innerHTML = '';
-              b.cell.firstChild.dataset.k = '';
-            }
             score += 250;
 
-            blastFX(b.cell, 0, 250);
+            // ক) বুস্টারের জায়গায় উজ্জ্বল সাদা আলো ছড়িয়ে পড়া
+            const bRect = b.cell.getBoundingClientRect();
+            const wGlow = document.createElement('div');
+            wGlow.className = 'white-blast-glow';
+            wGlow.style.left = (bRect.left + bRect.width / 2) + 'px';
+            wGlow.style.top = (bRect.top + bRect.height / 2) + 'px';
+            document.body.appendChild(wGlow);
+            setTimeout(() => wGlow.remove(), 360);
+
             if (b.isRkt) {
               playSound('rocket');
               triggerLaserBeam(b.cell, Math.random() > 0.5);
@@ -2542,7 +2546,7 @@ async function checkEnd() {
               playSound('bomb');
             }
 
-            // ক) বুস্টারের আওতায় থাকা ফলগুলো চিহ্নিত করা
+            // খ) বুস্টারের আওতায় থাকা ফলগুলো চিহ্নিত করা
             let hitCells = [{ r: b.r, c: b.c }];
             if (b.isRkt) {
               const horiz = Math.random() > 0.5;
@@ -2561,21 +2565,29 @@ async function checkEnd() {
               }
             }
 
-            // খ) ফাটা ঘরগুলো ফাঁকা (-1) করা
+            // গ) ফাটা ফলগুলো স্পষ্টভাবে ভেঙে ফেলা ও ঘর ফাঁকা করা
             hitCells.forEach(pt => {
-              if (grid[pt.r] && grid[pt.r][pt.c] >= 0) {
-                const targetCell = boardEl.children[pt.r * COLS + pt.c];
-                if (targetCell) blastFX(targetCell, grid[pt.r][pt.c], 60);
+              const targetCell = boardEl.children[pt.r * COLS + pt.c];
+              if (targetCell) {
+                const fVal = (grid[pt.r] && grid[pt.r][pt.c] >= 0) ? grid[pt.r][pt.c] : 0;
+                blastFX(targetCell, fVal, 60);
+                // সরাসরি ঘর ফাঁকা করা যাতে ফল ফাটা স্পষ্ট দেখা যায়
+                if (targetCell.firstChild) {
+                  targetCell.firstChild.innerHTML = '';
+                  targetCell.firstChild.dataset.k = '';
+                }
+              }
+              if (grid[pt.r] && grid[pt.r][pt.c] !== -2) {
                 grid[pt.r][pt.c] = -1;
                 specials[pt.r][pt.c] = 0;
                 score += 60;
               }
             });
 
-            drawBoard();
-            await wait(140);
+            // ঘ) চোখের পলকে না ভরে ২২০ মিলিসেকেন্ড ফাঁকা বোর্ড ও ব্লাস্টের আলো দেখতে দেওয়া
+            await wait(220);
 
-            // গ) গ্র্যাভিটি: উপরের ফলগুলো নিচে নামবে ও উপর থেকে নতুন ফল পড়বে
+            // ঙ) গ্র্যাভিটি: উপরের ফলগুলো নিচে নামবে ও উপর থেকে নতুন ফল পড়বে
             for (let c = 0; c < COLS; c++) {
               let colItems = [];
               for (let r = ROWS - 1; r >= 0; r--) {
@@ -2601,7 +2613,15 @@ async function checkEnd() {
             playSound('drop');
             drawBoard();
             updUI();
-            await wait(280);
+
+            // চ) যেসব বুস্টার এখনো ফাটেনি সেগুলো যেন বোর্ডে দেখা যায় তার জন্য পুনরায় আঁকা
+            landed.forEach(rem => {
+              if (rem !== b && grid[rem.r][rem.c] >= 0 && rem.cell.firstChild) {
+                rem.cell.firstChild.innerHTML = `<img src="${rem.isRkt ? SP_IMGS[4] : SP_IMGS[1]}" class="fruit-img">`;
+              }
+            });
+
+            await wait(260);
           }
           await wait(300);
         }
