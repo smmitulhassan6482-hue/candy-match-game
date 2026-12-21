@@ -1372,7 +1372,7 @@ window._cachedImgs = [];
   animation: realGravityDrop 0.34s cubic-bezier(0.25, 0.9, 0.35, 1) backwards;
   will-change: transform;
 }
-
+body.hide-guide #guide-hand { display: none !important; opacity: 0 !important; pointer-events: none !important; }
    
 </style>
 </head>
@@ -2448,6 +2448,7 @@ async function checkEnd() {
   if (frostLeft <= 0) {
     if (isBonusRunning) return;
     isBonusRunning = true; busy = true;
+     document.body.classList.add('hide-guide');
     let skip = false, skipUi = null;
 
     try {
@@ -2472,6 +2473,22 @@ async function checkEnd() {
         const sx = sRect.left + 28, sy = sRect.top + 28;
         const cells = Array.from(document.querySelectorAll('#board .cell:not(.void)'));
         const landed = [];
+                for (let rr = 0; rr < ROWS; rr++) {
+          for (let cc = 0; cc < COLS; cc++) {
+            if (specials[rr] && specials[rr][cc] > 0) {
+              const existingCell = boardEl.children[rr * COLS + cc];
+              if (existingCell) {
+                landed.push({
+                  r: rr,
+                  c: cc,
+                  cell: existingCell,
+                  isRkt: specials[rr][cc] === 4
+                });
+                specials[rr][cc] = 0;
+              }
+            }
+          }
+        }
         const used = new Set();
 
         while (moves > 0 && cells.length) {
@@ -2605,6 +2622,7 @@ async function checkEnd() {
     } finally {
       if (skipUi) skipUi.remove();
       isBonusRunning = false; busy = false;
+    document.body.classList.remove('hide-guide');
     }
   } else if (moves <= 0) {
     askLevel(selLvl);
