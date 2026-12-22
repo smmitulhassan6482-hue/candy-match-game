@@ -1342,8 +1342,8 @@ if (!b.isRkt || Math.random() > 0.4) {
 }
 
 .fruit-img {
-  width: 118% !important;
-  height: 118% !important;
+  width: 132% !important;
+  height: 132% !important;
   max-width: none !important;
   max-height: none !important;
   object-fit: contain !important;
