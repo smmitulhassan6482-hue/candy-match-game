@@ -280,10 +280,13 @@ const SHAPES = [
   [[-2,1,1,1,1,1,-2],[1,1,2,1,2,1,1],[1,2,1,2,1,2,1],[1,1,2,2,2,1,1],[1,2,1,2,1,2,1],[1,1,2,1,2,1,1],[-2,1,1,1,1,1,-2]],
   [[1,1,1,-2,1,1,1],[1,2,1,1,1,2,1],[1,1,2,2,2,1,1],[-2,1,2,-2,2,1,-2],[1,1,2,2,2,1,1],[1,2,1,1,1,2,1],[1,1,1,-2,1,1,1]]
 ];
-let activeTypes = 4, grid = [], specials = [], jelly = [], crates = [];
+const TOY_ICONS = ['🦄', '🦆', '⚽️', '🎾', '💎'];
+let activeTypes = 4, grid = [], specials = [], jelly = [], crates = [], cement = [], hiddenToys = [];
 let score = 0, moves = 25, frostLeft = 15, selLvl = 1, busy = false;
-let missionType = 'box', targetFruitId = 0, dragStart = null, activeTool = null, isBonusRunning = false;
+let missionType = 'box', targetFruitId = 0, targetFruits = [], currentToy = '🦄';
+let dragStart = null, activeTool = null, isBonusRunning = false;
 const boardEl = document.getElementById('board');
+
 function hasValidMove() {
   const canSwap = (r1, c1, r2, c2) => {
     if (r2 >= 7 || c2 >= 7 || grid[r1][c1] < 0 || grid[r2][c2] < 0 || crates[r1][c1] > 0 || crates[r2][c2] > 0) return false;
@@ -318,16 +321,25 @@ function ensureValidMove() {
   }
 }
 
-
 function initBoardData(lvl) {
   selLvl = lvl; activeTypes = 4;
   crates = Array.from({length: 7}, () => Array(7).fill(0));
   grid = Array.from({length: 7}, () => Array(7).fill(0));
   specials = Array.from({length: 7}, () => Array(7).fill(0));
   jelly = Array.from({length: 7}, () => Array(7).fill(0));
-  moves = Math.max(18, 28 - Math.floor(lvl / 15));
-  score = 0; frostLeft = 0; missionType = 'box';
+  cement = Array.from({length: 7}, () => Array(7).fill(0));
+  hiddenToys = Array.from({length: 7}, () => Array(7).fill(''));
+  moves = Math.max(20, 30 - Math.floor(lvl / 15));
+  score = 0; frostLeft = 0;
+
+  const modes = ['box', 'ice', 'fruit', 'juice', 'cement', 'toy'];
+  missionType = modes[(lvl - 1) % modes.length];
+  targetFruitId = lvl % 4;
+  targetFruits = (lvl % 2 === 0) ? [targetFruitId, (targetFruitId + 1) % 4] : [targetFruitId];
+  currentToy = TOY_ICONS[Math.floor((lvl - 1) / modes.length) % TOY_ICONS.length];
+
   const map = SHAPES[(lvl - 1) % SHAPES.length];
+  let boxCells = [];
   for (let r = 0; r < 7; r++) {
     for (let c = 0; c < 7; c++) {
       if (map[r][c] === -2) { grid[r][c] = -2; continue; }
@@ -335,8 +347,27 @@ function initBoardData(lvl) {
       do { f = Math.floor(Math.random() * 4); }
       while ((c >= 2 && grid[r][c-1] === f && grid[r][c-2] === f) || (r >= 2 && grid[r-1][c] === f && grid[r-2][c] === f));
       grid[r][c] = f;
-      if (map[r][c] === 2) { crates[r][c] = (lvl > 10 && r === 3) ? 2 : 1; frostLeft++; }
+      if (map[r][c] === 2) {
+        if (missionType === 'box' || missionType === 'toy') {
+          crates[r][c] = 1; boxCells.push([r, c]);
+          if (missionType === 'box') frostLeft++;
+        } else if (missionType === 'ice') {
+          jelly[r][c] = 1; frostLeft++;
+        } else if (missionType === 'cement') {
+          cement[r][c] = (r % 2 === 0) ? 3 : 2; frostLeft++;
+        }
+      }
     }
+  }
+  ensureValidMove();
+  if (missionType === 'fruit') frostLeft = targetFruits.length === 2 ? 24 : 15;
+  if (missionType === 'juice') {
+    [1, 3, 5].forEach(c => { if (grid[0][c] >= 0) { grid[0][c] = 88; frostLeft++; } });
+  }
+  if (missionType === 'toy') {
+    boxCells.sort(() => Math.random() - 0.5).slice(0, Math.min(5, boxCells.length)).forEach(([r, c]) => {
+      hiddenToys[r][c] = currentToy; frostLeft++;
+    });
   }
   buildBoardDOM(); drawBoard(); updUI();
 }
@@ -348,34 +379,30 @@ function buildBoardDOM() {
     for (let c = 0; c < 7; c++) {
       const cell = document.createElement('div');
       cell.className = 'cell' + (grid[r][c] === -2 ? ' hole' : '');
-      cell.dataset.r = r; cell.dataset.c = c;
-      const inner = document.createElement('div');
-      inner.className = 'cell-inner';
-      cell.appendChild(inner);
       cell.onpointerdown = e => onCellDown(r, c, e);
       cell.onpointerenter = () => onCellEnter(r, c);
-      boardEl.appendChild(cell);
+      boardEl.appendChild(cell).appendChild(Object.assign(document.createElement('div'), {className: 'cell-inner'}));
     }
   }
 }
 
 function drawBoard() {
   if (!boardEl) return;
-  const cells = boardEl.children;
   for (let r = 0; r < 7; r++) {
     for (let c = 0; c < 7; c++) {
-      const cell = cells[r * 7 + c];
+      const cell = boardEl.children[r * 7 + c];
       if (!cell) continue;
       if (grid[r][c] === -2) { cell.className = 'cell hole'; cell.firstChild.innerHTML = ''; continue; }
-      const isEdge = (r + 1 < 7 && grid[r + 1][c] === -2);
-      cell.className = 'cell' + (isEdge ? ' glow-edge' : '');
-      const v = grid[r][c], sp = specials[r][c], cr = crates[r][c] || 0;
-      const key = `${v}_${sp}_${cr}`;
+      cell.className = 'cell' + ((r + 1 < 7 && grid[r + 1][c] === -2) ? ' glow-edge' : '');
+      const v = grid[r][c], sp = specials[r][c], cr = crates[r][c], cm = cement[r][c], jl = jelly[r][c], ty = hiddenToys[r][c];
+      const key = `${v}_${sp}_${cr}_${cm}_${jl}_${ty}`;
       if (cell.firstChild.dataset.k !== key) {
         cell.firstChild.dataset.k = key;
-        let html = sp > 0 ? getSpImg(sp) : (v >= 0 && SVG_FRUITS[v] ? SVG_FRUITS[v] : '');
-        if (cr === 1) html += '<div class="wood-box"></div>';
-        else if (cr === 2) html += '<div class="wood-box wood-double"></div>';
+        let html = v === 88 ? '<div class="glass-item">🍹</div>' : (sp > 0 ? getSpImg(sp) : (SVG_FRUITS[v] || ''));
+        if (jl === 1) html += '<div class="ice-tile"></div>';
+        if (ty) html += `<div class="hidden-toy">${ty}</div>`;
+        if (cr > 0) html += '<div class="wood-box"></div>';
+        if (cm > 0) html += `<div class="cement-layer cement-${cm}">${cm}</div>`;
         cell.firstChild.innerHTML = html;
       }
     }
@@ -764,40 +791,46 @@ async function runM(res, combo = 1) {
       }
     });
   });
+    [...toClear].forEach(key => {
+    const [r, c] = key.split(',').map(Number);
+    [[-1,0],[1,0],[0,-1],[0,1]].forEach(([dr, dc]) => {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && (crates[nr]?.[nc] > 0 || cement[nr]?.[nc] > 0)) {
+        toClear.add(`${nr},${nc}`);
+      }
+    });
+  });
+
   toClear.forEach(key => {
     const [r, c] = key.split(',').map(Number);
     const cell = cells[r * COLS + c];
     const fVal = grid[r][c];
-    const pts = (specials[r][c] > 0 ? 150 : 50) * combo;
-    score += pts;
-
-    blastFX(cell, fVal, pts);
-
-    if (missionType === 'fruit' && fVal === targetFruitId) {
-      frostLeft--;
-      flyToTarget(cell, fVal);
+    if (fVal === 88) return;
+    if (cement[r]?.[c] > 0) {
+      cement[r][c]--;
+      if (cement[r][c] === 0 && missionType === 'cement') { frostLeft--; flyToTarget(cell, 'cement'); }
+      return;
     }
+    const pts = (specials[r][c] > 0 ? 150 : 50);
+    score += pts; blastFX(cell, fVal, pts);
+    if (missionType === 'fruit' && targetFruits.includes(fVal)) { frostLeft--; flyToTarget(cell, fVal); }
     if (jelly[r][c] === 1) {
       jelly[r][c] = 0;
-      if (missionType === 'ice') {
-        frostLeft--;
-        flyToTarget(cell, 'ice');
-      }
+      if (missionType === 'ice') { frostLeft--; flyToTarget(cell, 'ice'); }
     }
-    if (crates[r] && crates[r][c] > 0) {
+    if (crates[r]?.[c] > 0) {
       crates[r][c]--;
-      if (crates[r][c] === 0 && missionType === 'box') {
-        frostLeft--;
-        flyToTarget(cell, 'box');
+      if (crates[r][c] === 0) {
+        if (missionType === 'box') { frostLeft--; flyToTarget(cell, 'box'); }
+        if (hiddenToys[r]?.[c]) {
+          if (missionType === 'toy') frostLeft--;
+          flyToTarget(cell, hiddenToys[r][c]);
+          hiddenToys[r][c] = '';
+        }
       }
     }
-
-    grid[r][c] = -1;
-    specials[r][c] = 0;
-    if (cell && cell.firstChild) {
-      cell.firstChild.innerHTML = '';
-      cell.firstChild.dataset.k = '';
-    }
+    grid[r][c] = -1; specials[r][c] = 0;
+    if (cell && cell.firstChild) { cell.firstChild.innerHTML = ''; cell.firstChild.dataset.k = ''; }
   });
 
   res.newSpecials.forEach(ns => {
