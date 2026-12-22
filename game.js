@@ -1,3 +1,22 @@
+// গেমের সেভ ডেটা, লেভেল প্রোগ্রেস ও সাউন্ড ভেরিয়েবল
+let unlockedLvl = parseInt(localStorage.getItem('fc_lvl')) || 1;
+let coins = parseInt(localStorage.getItem('fc_coins')) || 500;
+let lives = parseInt(localStorage.getItem('fc_lives')) || 5;
+let soundOn = localStorage.getItem('fc_snd') !== 'false';
+let vibOn = localStorage.getItem('fc_vib') !== 'false';
+let tools = JSON.parse(localStorage.getItem('fc_tools')) || { spoon: 3, rocket: 3, bomb: 3, shuffle: 3 };
+let levelStars = JSON.parse(localStorage.getItem('fc_stars')) || {};
+
+function saveGame() {
+  localStorage.setItem('fc_lvl', unlockedLvl);
+  localStorage.setItem('fc_coins', coins);
+  localStorage.setItem('fc_lives', lives);
+  localStorage.setItem('fc_snd', soundOn);
+  localStorage.setItem('fc_vib', vibOn);
+  localStorage.setItem('fc_tools', JSON.stringify(tools));
+  localStorage.setItem('fc_stars', JSON.stringify(levelStars));
+}
+
 // =========================================================
 // নতুন ৬০ FPS প্রফেশনাল বোর্ড, ৪ ফল ও ৪ বুস্টার ইঞ্জিন
 // =========================================================
