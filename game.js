@@ -29,7 +29,15 @@ function askLevel(lvl) {
 function startGame() { startLevel(selLvl || 1); }
 function playSelectedLevel() { startLevel(selLvl || 1); }
 
+// ম্যাপের যেকোনো লেভেল বাটন বা Play বাটনে ক্লিক করলে সরাসরি গেম চালু করা
 document.addEventListener('click', function(e) {
+  const node = e.target.closest('.orchard-node, .lvl-node, [data-lvl]');
+  if (node) {
+    if (node.classList.contains('locked')) return;
+    const lvlNum = parseInt(node.dataset.lvl || node.innerText.replace(/[^0-9]/g, '')) || 1;
+    startLevel(lvlNum);
+    return;
+  }
   const btn = e.target.closest('#ask-pop button, #ask-pop .play-btn, #ask-play-btn');
   if (btn && !btn.classList.contains('close-x') && !btn.innerText.includes('✕')) {
     startLevel(selLvl || 1);
