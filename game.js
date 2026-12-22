@@ -16,6 +16,33 @@ function saveGame() {
   localStorage.setItem('fc_tools', JSON.stringify(tools));
   localStorage.setItem('fc_stars', JSON.stringify(levelStars));
 }
+// লেভেল পপ-আপ ওপেন করা এবং লেভেল শুরু করার ফাংশন
+function askLevel(lvl) {
+  selLvl = lvl;
+  const titleEl = document.getElementById('ask-title');
+  if (titleEl) titleEl.innerText = 'Level ' + lvl;
+  const playBtn = document.getElementById('ask-play-btn');
+  if (playBtn) playBtn.onclick = () => startLevel(lvl);
+  if (typeof openPop === 'function') openPop('ask-pop');
+  else startLevel(lvl);
+}
+
+function startLevel(lvl) {
+  if (typeof closeAllPops === 'function') closeAllPops();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const gs = document.getElementById('game-screen');
+  if (gs) gs.classList.add('active');
+  initBoardData(lvl);
+}
+
+function goHome() {
+  if (isBonusRunning) return;
+  if (typeof closeAllPops === 'function') closeAllPops();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const ms = document.getElementById('map-screen');
+  if (ms) ms.classList.add('active');
+  if (typeof buildSnakeMap === 'function') buildSnakeMap();
+}
 
 // =========================================================
 // নতুন ৬০ FPS প্রফেশনাল বোর্ড, ৪ ফল ও ৪ বুস্টার ইঞ্জিন
