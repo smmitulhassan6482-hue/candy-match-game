@@ -237,35 +237,41 @@ function flyToTarget(cell, fIdx) {
   setTimeout(() => fly.remove(), 460);
 }
 
-// ৪. স্বয়ংসম্পূর্ণ রঙিন ফল ফাটার ইফেক্ট (CSS ছাড়াই সরাসরি কাজ করবে)
-function blastFX(cell, fIdx, pts) {
+function blastFX(cell, fIdx, pts = 10) {
   if (!cell) return;
-  const rect = cell.getBoundingClientRect();
-  if (!rect.width) return;
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
+  const r = cell.getBoundingClientRect();
+  if (!r.width) return;
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const cols = ['#ff2a4b', '#ffa500', '#1e90ff', '#7cfc00'];
+  const col = cols[fIdx] || '#d99b66';
 
-  // স্ট্রবেরি(লাল), কমলা, ব্লুবেরি(নীল), সবুজ আপেল
-  const fruitColors = ['#ff2a4b', '#ffa500', '#1e90ff', '#7cfc00'];
-  const col = fruitColors[fIdx] || '#fde047';
+  // ১. সাদা আলোর ঝলক (Splash Flash)
+  const fl = document.createElement('div');
+  fl.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:36px;height:36px;border-radius:50%;background:radial-gradient(#fff,${col},transparent);transform:translate(-50%,-50%);pointer-events:none;z-index:9998;`;
+  document.body.appendChild(fl);
+  fl.animate([{ transform: 'translate(-50%,-50%) scale(0.4)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.6)', opacity: 0 }], { duration: 240 }).onfinish = () => fl.remove();
 
-  // ৫টি উজ্জ্বল রঙিন রসের ফোঁটা চারদিকে ছিটকে পড়বে
-  for (let i = 0; i < 5; i++) {
-    const drop = document.createElement('div');
-    const ang = (Math.PI * 2 * i) / 5 + (Math.random() * 0.4);
-    const dist = 34 + Math.random() * 18;
-    const tx = Math.cos(ang) * dist;
-    const ty = Math.sin(ang) * dist;
-
-    drop.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:10px;height:10px;border-radius:50%;background:${col};box-shadow:0 0 8px #fff;pointer-events:none;z-index:99999;transform:translate(-50%,-50%) scale(1);transition:transform 0.36s cubic-bezier(0.16,1,0.3,1),opacity 0.36s ease-out;`;
-    document.body.appendChild(drop);
-
-    requestAnimationFrame(() => {
-      drop.style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0.2)`;
-      drop.style.opacity = '0';
-    });
-    setTimeout(() => drop.remove(), 370);
+  // ২. ফলের রসের ফোঁটা বা কাঠের টুকরো ছিটকে পড়া
+  for (let i = 0; i < 7; i++) {
+    const p = document.createElement('div');
+    const a = (Math.PI * 2 * i) / 7 + Math.random() * 0.5, d = 24 + Math.random() * 20;
+    p.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:7px;height:7px;border-radius:${fIdx >= 0 ? '50%' : '2px'};background:${col};pointer-events:none;z-index:9999;`;
+    document.body.appendChild(p);
+    p.animate([
+      { transform: 'translate(-50%,-50%) scale(1.1)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${Math.cos(a)*d}px), calc(-50% + ${Math.sin(a)*d + 14}px)) scale(0.2)`, opacity: 0 }
+    ], { duration: 340, easing: 'ease-out' }).onfinish = () => p.remove();
   }
+
+  // ৩. ভিডিওর মতো ভেসে ওঠা সাদা-লাল স্কোর (10, 50)
+  const tx = document.createElement('div');
+  tx.textContent = pts;
+  tx.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;color:#fff;font-weight:900;font-size:15px;-webkit-text-stroke:1px #b91c1c;text-shadow:0 2px 3px rgba(0,0,0,0.6);pointer-events:none;z-index:10000;`;
+  document.body.appendChild(tx);
+  tx.animate([
+    { transform: 'translate(-50%,-50%) scale(0.7)', opacity: 1 },
+    { transform: 'translate(-50%,-160%) scale(1.15)', opacity: 0 }
+  ], { duration: 520, easing: 'ease-out' }).onfinish = () => tx.remove();
 }
 
 const ROWS = 9, COLS = 9;
