@@ -1294,3 +1294,41 @@ if (!b.isRkt || Math.random() > 0.4) {
     background: transparent !important;
     border: none !important;
 }
+/* ৯x৯ গ্রিড এবং কাঠের বাক্সের ফাইনাল ফিক্স */
+#board {
+  grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(9, minmax(0, 1fr)) !important;
+  gap: 0px !important;
+  padding: 4px !important;
+}
+
+.cell {
+  background: rgba(14, 102, 122, 0.85) !important;
+  border: 0.5px solid rgba(90, 200, 220, 0.25) !important;
+  border-radius: 0px !important;
+}
+
+.cell.hole, .cell.void {
+  background: transparent !important;
+  border: none !important;
+  pointer-events: none !important;
+}
+
+.wood-box {
+  position: absolute !important;
+  inset: 3% !important;
+  background: repeating-linear-gradient(0deg, #c88a55 0px, #b5743f 10px, #5c3317 11px) !important;
+  border: 2px solid #4a250c !important;
+  border-radius: 5px !important;
+  z-index: 6 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.wood-box::after {
+  content: '' !important;
+  width: 18% !important;
+  height: 100% !important;
+  background: #7a4218 !important;
+}
