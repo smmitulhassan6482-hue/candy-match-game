@@ -1270,3 +1270,4 @@ if (!b.isRkt || Math.random() > 0.4) {
   document.body.appendChild(lv);
   setTimeout(() => lv.remove(), 330);
 }
+  .jelly-bag { display: none !important; }
