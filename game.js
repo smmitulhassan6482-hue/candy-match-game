@@ -642,13 +642,15 @@ async function runM(res, combo = 1) {
       const srcCell = cells[r * COLS + c];
 
       if (sp === 1) {
-        // চিপসের প্যাকেট: প্লাস (+) ক্রস লেজার ও সারি-কলাম ব্লাস্ট
-        proBlastLight(srcCell, true);
+        // চিপস: প্লাস (+) লেজার ও সারি-কলাম ব্লাস্ট
+        if (typeof triggerLaserBeam === 'function') {
+          triggerLaserBeam(srcCell, true);
+          triggerLaserBeam(srcCell, false);
+        }
         for (let i = 0; i < COLS; i++) if (grid[r][i] !== -2) toClear.add(`${r},${i}`);
         for (let i = 0; i < ROWS; i++) if (grid[i][c] !== -2) toClear.add(`${i},${c}`);
       } else if (sp === 2) {
-        // বম্ব: ৩x৩ এরিয়া ব্লাস্ট ও উজ্জ্বল আলো
-        proBlastLight(srcCell, true);
+        // বম্ব: ৩x৩ এরিয়া ব্লাস্ট
         for (let dr = -1; dr <= 1; dr++) {
           for (let dc = -1; dc <= 1; dc++) {
             const nr = r + dr, nc = c + dc;
@@ -658,8 +660,7 @@ async function runM(res, combo = 1) {
           }
         }
       } else if (sp === 3) {
-        // ৫-কালার সুপার বম্ব: একই রঙের সব ফল ফাটবে
-        proBlastLight(srcCell, true);
+        // ৫-কালার সুপার ব্লাস্ট: লেজার রশ্মি দিয়ে ওই রঙের সব ফল ফাটানো
         const tf = (grid[r][c] >= 0 && grid[r][c] < activeTypes) ? grid[r][c] : Math.floor(Math.random() * activeTypes);
         for (let rr = 0; rr < ROWS; rr++) {
           for (let cc = 0; cc < COLS; cc++) {
@@ -670,12 +671,13 @@ async function runM(res, combo = 1) {
           }
         }
       } else if (sp === 4) {
-        // রকেট: আলোর ঝলকানি সহ টার্গেটে উড়ে গিয়ে আঘাত করবে
-        proBlastLight(srcCell, false);
+        // রকেট: ঘুরে গিয়ে কাঠের বক্স, বরফ বা টার্গেট ফলে আঘাত করবে
         let tg = [];
         for (let rr = 0; rr < ROWS; rr++) {
           for (let cc = 0; cc < COLS; cc++) {
-            if (jelly[rr][cc] === 1 && !toClear.has(`${rr},${cc}`)) tg.push({ r: rr, c: cc });
+            if (((crates[rr] && crates[rr][cc] > 0) || jelly[rr][cc] === 1) && !toClear.has(`${rr},${cc}`)) {
+              tg.push({ r: rr, c: cc });
+            }
           }
         }
         if (!tg.length) {
@@ -697,12 +699,12 @@ async function runM(res, combo = 1) {
   if (hasSpecialBlast) playSound('bomb');
   else playSound('pop', combo);
 
-  // রকেটগুলো বাঁকা হয়ে উড়ে টার্গেটে আঘাত করবে
+  // রকেটগুলো ঘুরে উড়ে টার্গেটে আঘাত করবে
   if (rkts.length && typeof flyRkt === 'function') {
     await Promise.all(rkts.map(x => flyRkt(x.from, x.to, x.fruit)));
   }
 
-  // সব ফাটা ফলের ওপর ব্লাস্ট ইফেক্ট, স্কোর ও ঘর ফাঁকা করা
+  // সব ফাটা ফলের ওপর ব্লাস্ট ইফেক্ট ও ঘর ফাঁকা করা
   toClear.forEach(key => {
     const [r, c] = key.split(',').map(Number);
     const cell = cells[r * COLS + c];
@@ -739,7 +741,7 @@ async function runM(res, combo = 1) {
     }
   });
 
-  // নতুন স্পেশাল বুস্টার তৈরি হলে বসানো
+  // নতুন তৈরি হওয়া বুস্টার বোর্ডে বসানো
   res.newSpecials.forEach(ns => {
     const spType = ns.type || ns.sp;
     const fId = (typeof ns.fruit === 'number') ? ns.fruit : Math.floor(Math.random() * activeTypes);
@@ -748,10 +750,9 @@ async function runM(res, combo = 1) {
   });
 
   updUI();
-  // ফল ফাটার পর বোর্ডে ফাঁকা জায়গা স্পষ্ট দেখার জন্য সংক্ষিপ্ত বিরতি
-  await wait(115);
+  await wait(110);
 
-  // মসৃণ স্লাইড গ্র্যাভিটি: উপর থেকে একটার পর একটা ফল নিচে নামবে
+  // গ্র্যাভিটি: উপর থেকে ফলগুলো স্লাইড করে নিচে নামবে
   for (let c = 0; c < COLS; c++) {
     let colItems = [];
     for (let r = ROWS - 1; r >= 0; r--) {
@@ -759,11 +760,7 @@ async function runM(res, combo = 1) {
         colItems.push({ f: grid[r][c], sp: specials[r][c], oldR: r });
       }
     }
-    let idx = 0;
-    let newSpawnCount = 0;
-    let glassOnBoard = 0;
-    for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++) if (grid[rr][cc] === 88) glassOnBoard++;
-
+    let idx = 0, newSpawnCount = 0;
     for (let r = ROWS - 1; r >= 0; r--) {
       if (grid[r][c] !== -2) {
         let dropDistance = 0;
@@ -775,38 +772,16 @@ async function runM(res, combo = 1) {
         } else {
           newSpawnCount++;
           dropDistance = r + newSpawnCount;
-          if (missionType === 'juice' && glassOnBoard < 2 && Math.random() < 0.08) {
-            grid[r][c] = 88;
-            glassOnBoard++;
-          } else {
-            grid[r][c] = Math.floor(Math.random() * activeTypes);
-          }
+          grid[r][c] = Math.floor(Math.random() * activeTypes);
           specials[r][c] = 0;
         }
-
         if (dropDistance > 0) {
           const targetCell = boardEl.children[r * COLS + c];
           if (targetCell && targetCell.firstChild) {
-            const hasJelly = jelly[r][c] === 1;
-            const crateVal = (crates[r] && crates[r][c]) ? crates[r][c] : 0;
-            const v = grid[r][c];
-            const sp = specials[r][c];
-
-            let inner = v === 88 ? '<div class="juice-item">🍹</div>' : (sp > 0 ? getSpImg(sp, v) : (SVG_FRUITS[v] || ''));
-            if (hasJelly) inner += '<div class="jelly-bag"></div>';
-            if (crateVal === 1) inner += '<div class="wood-box"></div>';
-            else if (crateVal === 2) inner += '<div class="wood-box wood-double"></div>';
-
             const delayMs = ((ROWS - 1 - r) * 24) + ((c % 3) * 14);
-            targetCell.firstChild.innerHTML = inner;
-            targetCell.firstChild.dataset.k = v + '_' + sp + '_' + (hasJelly ? 1 : 0) + '_' + crateVal;
-
-            const animEl = targetCell.firstChild.firstElementChild;
-            if (animEl) {
-              animEl.style.setProperty('--drop-y', `-${dropDistance * 100}%`);
-              animEl.style.animationDelay = delayMs + 'ms';
-              animEl.classList.add('gravity-slide');
-            }
+            targetCell.firstChild.style.setProperty('--drop-y', `-${dropDistance * 100}%`);
+            targetCell.firstChild.style.animationDelay = delayMs + 'ms';
+            targetCell.firstChild.classList.add('gravity-slide');
           }
         }
       }
@@ -816,30 +791,6 @@ async function runM(res, combo = 1) {
   playSound('drop');
   drawBoard();
   await wait(140);
-
-  // জুস গ্লাস একদম নিচে নামলে সংগ্রহ হবে
-  if (missionType === 'juice') {
-    let collected = false;
-    for (let c = 0; c < COLS; c++) {
-      for (let r = ROWS - 1; r >= 0; r--) {
-        if (grid[r][c] === -2) continue;
-        if (grid[r][c] === 88) {
-          const cell = boardEl.children[r * COLS + c];
-          if (typeof flyToTarget === 'function') flyToTarget(cell, 88);
-          grid[r][c] = Math.floor(Math.random() * activeTypes);
-          frostLeft--;
-          score += 200;
-          collected = true;
-        }
-        break;
-      }
-    }
-    if (collected) {
-      drawBoard();
-      updUI();
-      await wait(100);
-    }
-  }
 
   const nxt = findM();
   if (nxt.matches.length) await runM(nxt, combo + 1);
