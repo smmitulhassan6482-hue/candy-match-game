@@ -754,7 +754,16 @@ async function runM(res, combo = 1) {
   if (rkts.length) {
     await Promise.all(rkts.map(x => flyRkt(x.from, x.to)));
   }
-
+  const baseMatches = [...toClear];
+  baseMatches.forEach(key => {
+    const [r, c] = key.split(',').map(Number);
+    [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dr, dc]) => {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && crates[nr]?.[nc] > 0) {
+        toClear.add(`${nr},${nc}`);
+      }
+    });
+  });
   toClear.forEach(key => {
     const [r, c] = key.split(',').map(Number);
     const cell = cells[r * COLS + c];
