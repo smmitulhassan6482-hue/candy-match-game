@@ -1,3 +1,5 @@
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
 // গেমের সেভ ডেটা, লেভেল প্রোগ্রেস ও সাউন্ড ভেরিয়েবল
 let unlockedLvl = parseInt(localStorage.getItem('fc_lvl')) || 1;
 let coins = parseInt(localStorage.getItem('fc_coins')) || 500;
