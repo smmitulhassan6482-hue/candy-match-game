@@ -1452,7 +1452,7 @@ if (!b.isRkt || Math.random() > 0.4) {
   mix-blend-mode: screen;
   z-index: 60;
   pointer-events: none;
-  animation: tornadoSwirl 0.45s linear infinite;
+  animation: tornadoSwirl 1.8s linear infinite;
 }
 
 .vortex-smoke::after {
@@ -1461,5 +1461,5 @@ if (!b.isRkt || Math.random() > 0.4) {
   inset: 12%;
   border-radius: 50%;
   border: 4px dashed rgba(255, 240, 120, 0.85);
- animation: tornadoSwirl 1.8s linear infinite;
+ animation: tornadoSwirl 2.4s linear infinite reverse;
 }
