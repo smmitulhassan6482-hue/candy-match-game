@@ -448,57 +448,60 @@ async function triggerSingleBooster(r, c) {
   checkEnd();
   busy = false;
 }
-
 async function swapTry(r1, c1, r2, c2) {
-  if (busy || crates[r1][c1] > 0 || crates[r2][c2] > 0) return;
+  if (busy) return;
+  if (crates[r1] && crates[r1][c1] > 0) return;
+  if (crates[r2] && crates[r2][c2] > 0) return;
+  
   busy = true;
-
-  // সোয়াইপ অদলবদল
-  [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
-  [specials[r1][c1], specials[r2][c2]] = [specials[r2][c2], specials[r1][c1]];
-  drawBoard();
-  await wait(140);
-
-  // রেইনবো সুপার ব্লাস্ট (type 3) যেকোনো ফলের সাথে সোয়াইপ করলে
-  if (specials[r1][c1] === 3 || specials[r2][c2] === 3) {
-    const sbR = specials[r1][c1] === 3 ? r1 : r2;
-    const sbC = specials[r1][c1] === 3 ? c1 : c2;
-    const otherF = specials[r1][c1] === 3 ? grid[r2][c2] : grid[r1][c1];
-    grid[sbR][sbC] = (otherF >= 0 && otherF < activeTypes) ? otherF : 0;
-    moves--;
-    updUI();
-    await runM({ matches: [{ r: r1, c: c1 }, { r: r2, c: c2 }], newSpecials: [] }, 1);
-    checkEnd();
-    busy = false;
-    return;
-  }
-
-  // যেকোনো দুটি স্পেশাল বুস্টার একসাথে সোয়াইপ করলে
-  if (specials[r1][c1] > 0 || specials[r2][c2] > 0) {
-    const res = findM();
-    const mList = [{ r: r1, c: c1 }, { r: r2, c: c2 }, ...res.matches];
-    moves--;
-    updUI();
-    await runM({ matches: mList, newSpecials: res.newSpecials }, 1);
-    checkEnd();
-    busy = false;
-    return;
-  }
-
-  const res = findM();
-  if (res.matches.length > 0) {
-    moves--;
-    updUI();
-    await runM(res, 1);
-    checkEnd();
-  } else {
-    // ম্যাচ না হলে আবার আগের জায়গায় ফিরে যাবে
-    playSound('invalid');
+  try {
+    // সোয়াইপ অদলবদল
     [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
     [specials[r1][c1], specials[r2][c2]] = [specials[r2][c2], specials[r1][c1]];
     drawBoard();
+    await wait(140);
+
+    // রেইনবো সুপার ব্লাস্ট (type 3) সোয়াইপ করলে
+    if (specials[r1][c1] === 3 || specials[r2][c2] === 3) {
+      const sbR = specials[r1][c1] === 3 ? r1 : r2;
+      const sbC = specials[r1][c1] === 3 ? c1 : c2;
+      const otherF = specials[r1][c1] === 3 ? grid[r2][c2] : grid[r1][c1];
+      grid[sbR][sbC] = (otherF >= 0 && otherF < activeTypes) ? otherF : 0;
+      moves--;
+      updUI();
+      await runM({ matches: [{ r: r1, c: c1 }, { r: r2, c: c2 }], newSpecials: [] }, 1);
+      if (typeof checkEnd === 'function') checkEnd();
+      return;
+    }
+
+    // দুটি স্পেশাল বুস্টার সোয়াইপ করলে
+    if (specials[r1][c1] > 0 || specials[r2][c2] > 0) {
+      const res = findM();
+      const mList = [{ r: r1, c: c1 }, { r: r2, c: c2 }, ...res.matches];
+      moves--;
+      updUI();
+      await runM({ matches: mList, newSpecials: res.newSpecials }, 1);
+      if (typeof checkEnd === 'function') checkEnd();
+      return;
+    }
+
+    const res = findM();
+    if (res.matches.length > 0) {
+      moves--;
+      updUI();
+      await runM(res, 1);
+      if (typeof checkEnd === 'function') checkEnd();
+    } else {
+      playSound('invalid');
+      [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
+      [specials[r1][c1], specials[r2][c2]] = [specials[r2][c2], specials[r1][c1]];
+      drawBoard();
+    }
+  } catch (err) {
+    alert('Error in swap: ' + err.message);
+  } finally {
+    busy = false;
   }
-  busy = false;
 }
 
 // ৭. ম্যাচ ও ৪টি বুস্টার তৈরির লজিক
