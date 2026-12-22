@@ -530,31 +530,72 @@ async function checkEnd() {
     try {
       await wait(300);
 
-      // অবশিষ্ট মুভগুলো বোনাস বুস্টার হয়ে ফাটবে
+            // অবশিষ্ট মুভগুলো স্কোরে যোগ হয়ে মাঝখানে একটি ৫ রঙের ঘূর্ণিঝড় বুস্টার তৈরি করবে
+      const remMoves = moves;
       while (moves > 0) {
         moves--;
         score += 250;
         updUI();
+        await wait(55);
+      }
 
-        let valid = [];
+      if (remMoves > 0 && boardEl) {
+        const bRect = boardEl.getBoundingClientRect();
+        const cx = bRect.left + bRect.width / 2;
+        const cy = bRect.top + bRect.height / 2;
+
+        // সাদা ধোঁয়ার ঘূর্ণি ও ৫ রঙের সুপার বুস্টার বোর্ডের ওপর ভেসে ঘুরবে
+        const smoke = document.createElement('div');
+        smoke.className = 'vortex-smoke';
+        smoke.style.left = cx + 'px'; smoke.style.top = cy + 'px';
+
+        const core = document.createElement('div');
+        core.className = 'vortex-core';
+        core.style.left = cx + 'px'; core.style.top = cy + 'px';
+        core.innerHTML = `<img src="${SP_IMGS[3]}">`;
+
+        document.body.append(smoke, core);
+        playSound('bomb');
+        await wait(350);
+
+        // কাছের ফল আগে ও দূরের ফল পরে—দূরত্ব অনুযায়ী সাজানো
+        let targets = [];
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
-            if (grid[r][c] >= 0 && grid[r][c] < activeTypes && specials[r][c] === 0) {
-              valid.push({ r, c });
+            if (grid[r][c] >= 0) {
+              const dist = Math.hypot(r - Math.floor(ROWS / 2), c - Math.floor(COLS / 2));
+              targets.push({ r, c, dist });
             }
           }
         }
+        targets.sort((a, b) => a.dist - b.dist);
 
-        if (valid.length > 0) {
-          const pick = valid[Math.floor(Math.random() * valid.length)];
-          specials[pick.r][pick.c] = Math.random() > 0.5 ? 4 : 1;
-          drawBoard();
-          await wait(180);
-          await runM({ matches: [{ r: pick.r, c: pick.c }], newSpecials: [] }, 2);
-          await wait(220);
-        } else {
-          await wait(120);
+        // একটি একটি করে ফল ঘূর্ণিঝড়ের মতো পাক খেয়ে বোর্ডের বাইরে উড়ে যাবে
+        for (const t of targets) {
+          const cell = boardEl.children[t.r * COLS + t.c];
+          const item = cell?.firstChild?.firstElementChild;
+          if (item) {
+            const ir = item.getBoundingClientRect();
+            const clone = item.cloneNode(true);
+            clone.style.cssText = `position:fixed;left:${ir.left}px;top:${ir.top}px;width:${ir.width}px;height:${ir.height}px;z-index:10000;pointer-events:none;`;
+            document.body.appendChild(clone);
+            const ang = Math.atan2(ir.top + ir.height / 2 - cy, ir.left + ir.width / 2 - cx) + 1.2;
+            const flyX = Math.cos(ang) * 420, flyY = Math.sin(ang) * 420;
+            clone.animate([
+              { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
+              { transform: `translate(${flyX * 0.35}px, ${flyY * 0.35}px) rotate(360deg) scale(1.25)`, opacity: 1, offset: 0.4 },
+              { transform: `translate(${flyX}px, ${flyY}px) rotate(900deg) scale(0.2)`, opacity: 0 }
+            ], { duration: 650, easing: 'ease-in' }).onfinish = () => clone.remove();
+          }
+          grid[t.r][t.c] = -1; specials[t.r][t.c] = 0;
+          if (cell?.firstChild) { cell.firstChild.innerHTML = ''; cell.firstChild.dataset.k = ''; }
+          score += 50; updUI();
+          playSound('pop', 2);
+          await wait(35);
         }
+
+        await wait(450);
+        smoke.remove(); core.remove();
       }
 
       // পরের লেভেল আনলক ও সেভ করা
