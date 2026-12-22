@@ -2785,7 +2785,6 @@ drawBoard = function() {
   for (let i = 0; i < cells.length; i++) {
     prevKeys[i] = cells[i].firstChild ? cells[i].firstChild.dataset.k : '';
   }
-
   _origDrawBoard();
 
   for (let r = 0; r < ROWS; r++) {
