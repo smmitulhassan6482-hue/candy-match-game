@@ -570,28 +570,26 @@ async function checkEnd() {
         }
         targets.sort((a, b) => a.dist - b.dist);
 
-        // একটি একটি করে ফল ঘূর্ণিঝড়ের মতো পাক খেয়ে বোর্ডের বাইরে উড়ে যাবে
+                // একটি একটি করে ফল ঘূর্ণিঝড়ের মতো পাক খেয়ে বোর্ডের বাইরে উড়ে যাবে
         for (const t of targets) {
           const cell = boardEl.children[t.r * COLS + t.c];
           const item = cell?.firstChild?.firstElementChild;
           if (item) {
             const ir = item.getBoundingClientRect();
-            const clone = item.cloneNode(true);
-            clone.style.cssText = `position:fixed;left:${ir.left}px;top:${ir.top}px;width:${ir.width}px;height:${ir.height}px;z-index:10000;pointer-events:none;`;
-            document.body.appendChild(clone);
             const ang = Math.atan2(ir.top + ir.height / 2 - cy, ir.left + ir.width / 2 - cx) + 1.2;
-            const flyX = Math.cos(ang) * 420, flyY = Math.sin(ang) * 420;
-            clone.animate([
+            const flyX = Math.cos(ang) * 380, flyY = Math.sin(ang) * 380;
+            item.style.zIndex = '55';
+            item.animate([
               { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
               { transform: `translate(${flyX * 0.35}px, ${flyY * 0.35}px) rotate(360deg) scale(1.25)`, opacity: 1, offset: 0.4 },
               { transform: `translate(${flyX}px, ${flyY}px) rotate(900deg) scale(0.2)`, opacity: 0 }
-            ], { duration: 650, easing: 'ease-in' }).onfinish = () => clone.remove();
+            ], { duration: 480, easing: 'ease-in' });
           }
+          await wait(35);
           grid[t.r][t.c] = -1; specials[t.r][t.c] = 0;
           if (cell?.firstChild) { cell.firstChild.innerHTML = ''; cell.firstChild.dataset.k = ''; }
           score += 50; updUI();
           playSound('pop', 2);
-          await wait(35);
         }
 
         await wait(450);
