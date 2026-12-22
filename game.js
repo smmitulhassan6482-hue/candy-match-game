@@ -402,7 +402,7 @@ function drawBoard() {
         if (jl === 1) html += '<div class="ice-tile"></div>';
         if (ty) html += `<div class="hidden-toy">${ty}</div>`;
         if (cr > 0) html += '<div class="wood-box"></div>';
-        if (cm > 0) html += `<div class="cement-layer cement-${cm}"</div>`;
+        if (cm > 0) html += `<div class="cement-layer cement-${cm}"></div>`;
         cell.firstChild.innerHTML = html;
       }
     }
@@ -2809,4 +2809,5 @@ drawBoard = function() {
     }
   }
 };
-}
+window.addEventListener('error', e => alert('JS Error: ' + e.message + ' at line ' + e.lineno));
+
