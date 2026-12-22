@@ -354,7 +354,7 @@ function initBoardData(lvl) {
         } else if (missionType === 'ice') {
           jelly[r][c] = 1; frostLeft++;
         } else if (missionType === 'cement') {
-          cement[r][c] = (r % 2 === 0) ? 3 : 2; frostLeft++;
+          cement[r][c] = 3; frostLeft++;
         }
       }
     }
@@ -402,7 +402,7 @@ function drawBoard() {
         if (jl === 1) html += '<div class="ice-tile"></div>';
         if (ty) html += `<div class="hidden-toy">${ty}</div>`;
         if (cr > 0) html += '<div class="wood-box"></div>';
-        if (cm > 0) html += `<div class="cement-layer cement-${cm}">${cm}</div>`;
+        if (cm > 0) html += `<div class="cement-layer cement-${cm}"</div>`;
         cell.firstChild.innerHTML = html;
       }
     }
