@@ -1,4 +1,3 @@
-* { -webkit-tap-highlight-color: transparent; user-select: none; }
 #board, .cell, .fruit-wrap, .fruit-img, .booster-img {
   will-change: transform;
   transform: translateZ(0);
