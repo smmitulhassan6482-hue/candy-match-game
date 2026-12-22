@@ -382,34 +382,56 @@ function drawBoard() {
   }
 }
 
-// ৬. সোয়াইপ এবং বুস্টার ট্যাপ লজিক
+// ৬. মোবাইল টাচ এবং মাউস—উভয় ডিভাইসে সুপার ফাস্ট সোয়াইপ লজিক
 function onCellDown(r, c, e) {
   if (busy || grid[r][c] === -2) return;
-  if (activeTool) {
+  if (activeTool && typeof useToolAt === 'function') {
     useToolAt(r, c);
     return;
   }
-  // সরাসরি স্পেশাল বুস্টারে ডাবল ট্যাপ করলে ফেটে যাবে
+  // স্পেশাল বুস্টারে ডাবল ট্যাপ করলে ফেটে যাবে
   if (specials[r][c] > 0 && dragStart && dragStart.r === r && dragStart.c === c) {
     dragStart = null;
     triggerSingleBooster(r, c);
     return;
   }
-  dragStart = { r, c, x: e.clientX, y: e.clientY };
+  const pt = e.touches ? e.touches[0] : e;
+  dragStart = { r, c, x: pt.clientX, y: pt.clientY };
 }
 
 function onCellEnter(r, c) {
-  if (!dragStart || busy || grid[r][c] === -2) return;
-  const dr = Math.abs(r - dragStart.r);
-  const dc = Math.abs(c - dragStart.c);
-  if (dr + dc === 1) {
+  // মোবাইল টাচের জন্য নিচে pointermove ব্যবহার করা হয়েছে
+}
+
+function handleSwipeMove(clientX, clientY) {
+  if (!dragStart || busy) return;
+  const dx = clientX - dragStart.x;
+  const dy = clientY - dragStart.y;
+
+  // আঙুল কমপক্ষে ২২ পিক্সেল সরালেই পাশের ফলের সাথে সোয়াইপ হবে
+  if (Math.abs(dx) > 22 || Math.abs(dy) > 22) {
     const s = dragStart;
     dragStart = null;
-    swapTry(s.r, s.c, r, c);
+    let nr = s.r, nc = s.c;
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+      nc += dx > 0 ? 1 : -1;
+    } else {
+      nr += dy > 0 ? 1 : -1;
+    }
+
+    if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] !== -2) {
+      swapTry(s.r, s.c, nr, nc);
+    }
   }
 }
 
+window.addEventListener('pointermove', e => handleSwipeMove(e.clientX, e.clientY), { passive: true });
+window.addEventListener('touchmove', e => {
+  if (e.touches && e.touches[0]) handleSwipeMove(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: true });
 window.addEventListener('pointerup', () => { dragStart = null; });
+window.addEventListener('touchend', () => { dragStart = null; });
 
 async function triggerSingleBooster(r, c) {
   busy = true;
