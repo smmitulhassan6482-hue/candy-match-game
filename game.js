@@ -284,6 +284,40 @@ let activeTypes = 4, grid = [], specials = [], jelly = [], crates = [];
 let score = 0, moves = 25, frostLeft = 15, selLvl = 1, busy = false;
 let missionType = 'box', targetFruitId = 0, dragStart = null, activeTool = null, isBonusRunning = false;
 const boardEl = document.getElementById('board');
+function hasValidMove() {
+  const canSwap = (r1, c1, r2, c2) => {
+    if (r2 >= 7 || c2 >= 7 || grid[r1][c1] < 0 || grid[r2][c2] < 0 || crates[r1][c1] > 0 || crates[r2][c2] > 0) return false;
+    if (specials[r1][c1] > 0 || specials[r2][c2] > 0) return true;
+    [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
+    let ok = false;
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+        let v = grid[r][c];
+        if (v >= 0 && ((c < 5 && v === grid[r][c+1] && v === grid[r][c+2]) || (r < 5 && v === grid[r+1][c] && v === grid[r+2][c]))) ok = true;
+      }
+    }
+    [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
+    return ok;
+  };
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 7; c++) {
+      if (canSwap(r, c, r, c + 1) || canSwap(r, c, r + 1, c)) return true;
+    }
+  }
+  return false;
+}
+
+function ensureValidMove() {
+  let tries = 0;
+  while (!hasValidMove() && tries++ < 50) {
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+        if (grid[r][c] >= 0 && !crates[r][c]) grid[r][c] = Math.floor(Math.random() * activeTypes);
+      }
+    }
+  }
+}
+
 
 function initBoardData(lvl) {
   selLvl = lvl; activeTypes = 4;
@@ -831,7 +865,12 @@ async function runM(res, combo = 1) {
   }
 
   const nxt = findM();
-  if (nxt.matches.length) await runM(nxt, combo + 1);
+    if (nxt.matches.length) {
+    await runM(nxt);
+  } else if (!hasValidMove()) {
+    ensureValidMove();
+    drawBoard();
+  }
 }
 
 function buildSnakeMap() {
