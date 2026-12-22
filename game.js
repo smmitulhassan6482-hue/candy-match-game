@@ -43,6 +43,85 @@ function goHome() {
   if (ms) ms.classList.add('active');
   if (typeof buildSnakeMap === 'function') buildSnakeMap();
 }
+// স্কোর, মুভ, টার্গেট আপডেট ও সাউন্ড/পপ-আপ হেল্পার ফাংশন
+function updUI() {
+  const mEl = document.getElementById('moves');
+  if (mEl) mEl.innerText = Math.max(0, moves);
+
+  const sEl = document.getElementById('score');
+  if (sEl) sEl.innerText = score.toLocaleString();
+
+  const lvlEl = document.getElementById('lvl-badge');
+  if (lvlEl) lvlEl.innerText = 'LEVEL ' + selLvl;
+
+  const tEl = document.getElementById('target');
+  if (tEl) {
+    const rem = Math.max(0, frostLeft);
+    if (missionType === 'fruit' && RAW_FRUITS[targetFruitId]) {
+      tEl.innerHTML = `<img src="${RAW_FRUITS[targetFruitId]}" style="width:40px;height:40px;object-fit:contain;"> <span>${rem}</span>`;
+    } else if (missionType === 'box') {
+      tEl.innerHTML = `<span style="font-size:26px;">📦</span> <span>${rem}</span>`;
+    } else if (missionType === 'juice') {
+      tEl.innerHTML = `<span style="font-size:28px;">🍹</span> <span>${rem}</span>`;
+    } else {
+      tEl.innerHTML = `<span style="font-size:26px;">❄️</span> <span>${rem}</span>`;
+    }
+  }
+}
+
+function openPop(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+
+function closeAllPops() {
+  document.querySelectorAll('.overlay').forEach(o => o.classList.remove('active'));
+}
+
+function triggerLaserBeam(cell, horiz) {
+  if (!cell) return;
+  const r = cell.getBoundingClientRect();
+  const beam = document.createElement('div');
+  beam.className = horiz ? 'laser-beam-h' : 'laser-beam-v';
+  if (horiz) beam.style.top = (r.top + r.height / 2) + 'px';
+  else beam.style.left = (r.left + r.width / 2) + 'px';
+  document.body.appendChild(beam);
+  setTimeout(() => beam.remove(), 320);
+}
+
+// নিরাপদ সাউন্ড ফাংশন (যাতে সাউন্ড নিয়ে কোনো এরর না আসে)
+const _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(type, combo = 1) {
+  if (!soundOn) return;
+  try {
+    if (_audioCtx.state === 'suspended') _audioCtx.resume();
+    const osc = _audioCtx.createOscillator();
+    const gain = _audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(_audioCtx.destination);
+    const now = _audioCtx.currentTime;
+
+    if (type === 'pop') {
+      osc.frequency.setValueAtTime(320 + combo * 65, now);
+      osc.frequency.exponentialRampToValueAtTime(620 + combo * 70, now + 0.11);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+      osc.start(now); osc.stop(now + 0.12);
+    } else if (type === 'bomb' || type === 'rocket') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(type === 'rocket' ? 480 : 160, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.25);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.26);
+      osc.start(now); osc.stop(now + 0.26);
+    } else {
+      osc.frequency.setValueAtTime(440, now);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+      osc.start(now); osc.stop(now + 0.08);
+    }
+  } catch (e) {}
+}
 
 // =========================================================
 // নতুন ৬০ FPS প্রফেশনাল বোর্ড, ৪ ফল ও ৪ বুস্টার ইঞ্জিন
