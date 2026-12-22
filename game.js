@@ -644,7 +644,6 @@ function findM() {
         }
       }
     }
-  }
 
   // পাশাপাশি (Horizontal) ৩, ৪ বা ৫টি ফল
   for (let r = 0; r < ROWS; r++) {
@@ -702,6 +701,75 @@ function findM() {
   });
   return { matches, newSpecials };
 }
+
+  // ৮. ব্লাস্ট ও স্মুথ স্লাইড গ্র্যাভিটি ইঞ্জিন
+async function runM(res, combo = 1) {
+  const cells = boardEl.children;
+  let toClear = new Set(res.matches.map(m => `${m.r},${m.c}`));
+  let hasSpecialBlast = false;
+  let rkts = [];
+
+  let doneSp = new Set(), added = true, loopGuard = 0;
+  while (added && loopGuard < 25) {
+    loopGuard++;
+    added = false;
+    Array.from(toClear).forEach(key => {
+      if (doneSp.has(key)) return;
+      doneSp.add(key);
+      const [r, c] = key.split(',').map(Number);
+      const sp = specials[r][c];
+      if (!sp) return;
+      hasSpecialBlast = true;
+      added = true;
+      const srcCell = cells[r * COLS + c];
+
+      if (sp === 1) {
+        if (typeof triggerLaserBeam === 'function') {
+          triggerLaserBeam(srcCell, true);
+          triggerLaserBeam(srcCell, false);
+        }
+        for (let i = 0; i < COLS; i++) if (grid[r][i] !== -2) toClear.add(`${r},${i}`);
+        for (let i = 0; i < ROWS; i++) if (grid[i][c] !== -2) toClear.add(`${i},${c}`);
+      } else if (sp === 2) {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] !== -2) toClear.add(`${nr},${nc}`);
+          }
+        }
+      } else if (sp === 3) {
+        const tf = (grid[r][c] >= 0 && grid[r][c] < activeTypes) ? grid[r][c] : Math.floor(Math.random() * activeTypes);
+        for (let rr = 0; rr < ROWS; rr++) {
+          for (let cc = 0; cc < COLS; cc++) {
+            if (grid[rr][cc] === tf) { toClear.add(`${rr},${cc}`); zap(srcCell, cells[rr * COLS + cc]); }
+          }
+        }
+      } else if (sp === 4) {
+        let tg = [];
+        for (let rr = 0; rr < ROWS; rr++) {
+          for (let cc = 0; cc < COLS; cc++) {
+            if (((crates[rr]?.[cc] > 0) || jelly[rr]?.[cc] === 1 || cement[rr]?.[cc] > 0) && !toClear.has(`${rr},${cc}`)) tg.push({ r: rr, c: cc });
+          }
+        }
+        if (!tg.length) {
+          for (let rr = 0; rr < ROWS; rr++) {
+            for (let cc = 0; cc < COLS; cc++) {
+              if (grid[rr][cc] >= 0 && !toClear.has(`${rr},${cc}`)) tg.push({ r: rr, c: cc });
+            }
+          }
+        }
+        if (tg.length) {
+          const p = tg[Math.floor(Math.random() * tg.length)];
+          toClear.add(`${p.r},${p.c}`);
+          rkts.push({ from: srcCell, to: cells[p.r * COLS + p.c] });
+        }
+      }
+    });
+  }
+
+  if (hasSpecialBlast) playSound('bomb');
+  else playSound('pop', combo);
+  if (rkts.length) await Promise.all(rkts.map(x => flyRkt(x.from, x.to)));
 
   const baseMatches = [...toClear];
   baseMatches.forEach(key => {
