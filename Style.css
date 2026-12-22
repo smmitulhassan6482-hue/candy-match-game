@@ -1401,9 +1401,9 @@ if (!b.isRkt || Math.random() > 0.4) {
 /* বাস্তব ঘূর্ণিঝড়ের কুণ্ডলী পাকানো সাদা ধোঁয়া ও বুস্টার */
 @keyframes tornadoCoreSpin {
   0% { transform: scale(0.2) rotate(0deg); opacity: 0; }
-  12% { transform: scale(1.2) rotate(180deg); opacity: 1; }
-  82% { transform: scale(1.28) rotate(1440deg); opacity: 1; }
-  100% { transform: scale(0) rotate(1900deg); opacity: 0; }
+  12% { transform: scale(1.2) rotate(60deg); opacity: 1; }
+  85% { transform: scale(1.25) rotate(540deg); opacity: 1; }
+  100% { transform: scale(0) rotate(720deg); opacity: 0; }
 }
 
 @keyframes tornadoSwirl {
@@ -1429,26 +1429,37 @@ if (!b.isRkt || Math.random() > 0.4) {
   object-fit: contain;
 }
 
+/* ভিডিওর মতো উজ্জ্বল রঙিন ও আগুনের ঘূর্ণি বলয় */
 .vortex-smoke {
   position: absolute;
   inset: 0;
   margin: auto;
-  width: 240px;
-  height: 240px;
+  width: 230px;
+  height: 230px;
   border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    rgba(255,255,255,0.65) 0deg,
-    transparent 55deg,
-    rgba(255,255,255,0.45) 110deg,
-    transparent 175deg,
-    rgba(255,255,255,0.6) 235deg,
-    transparent 300deg,
-    rgba(255,255,255,0.65) 360deg
-  );
-  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 22%, rgba(0,0,0,0.45) 55%, transparent 72%);
-  mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 22%, rgba(0,0,0,0.45) 55%, transparent 72%);
+  background:
+    radial-gradient(circle, rgba(255, 250, 180, 0.9) 18%, rgba(255, 140, 0, 0.65) 42%, rgba(255, 30, 80, 0.35) 62%, transparent 74%),
+    repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 230, 50, 0.85) 0deg 18deg,
+      rgba(255, 80, 0, 0.75) 18deg 36deg,
+      rgba(255, 0, 128, 0.65) 36deg 54deg,
+      rgba(0, 220, 255, 0.65) 54deg 72deg,
+      rgba(120, 255, 50, 0.75) 72deg 90deg
+    );
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 25%, rgba(0,0,0,0.75) 52%, transparent 72%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,1) 25%, rgba(0,0,0,0.75) 52%, transparent 72%);
+  mix-blend-mode: screen;
   z-index: 60;
   pointer-events: none;
-  animation: tornadoSwirl 0.55s linear infinite;
+  animation: tornadoSwirl 0.45s linear infinite;
+}
+
+.vortex-smoke::after {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  border: 4px dashed rgba(255, 240, 120, 0.85);
+ animation: tornadoSwirl 1.8s linear infinite;
 }
