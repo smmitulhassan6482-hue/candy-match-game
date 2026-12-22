@@ -570,7 +570,7 @@ async function checkEnd() {
         }
         targets.sort((a, b) => a.dist - b.dist);
 
-                // ফলগুলো ঘূর্ণিঝড়ের সাদা ধোঁয়ার সাথে পাক খেতে খেতে মাঝখানের বুস্টারে মিশে যাবে
+                // ফলগুলো বুস্টারের চারপাশে পুরো ১ চক্কর ঘুরে ভেতরে মিশে যাবে
         for (const t of targets) {
           const cell = boardEl.children[t.r * COLS + t.c];
           const item = cell?.firstChild?.firstElementChild;
@@ -578,17 +578,17 @@ async function checkEnd() {
             const ir = item.getBoundingClientRect();
             const dx = cx - (ir.left + ir.width / 2);
             const dy = cy - (ir.top + ir.height / 2);
-            // ঘূর্ণিঝড়ের বাঁকানো পথ (Spiral Curve) তৈরি
-            const perpX = -dy * 0.55;
-            const perpY = dx * 0.55;
+            // ১ চক্কর ঘোরার জন্য ৪টি বৃত্তাকার ধাপ (Orbit Keyframes)
             item.style.zIndex = '61';
             item.animate([
-              { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1 },
-              { transform: `translate(${dx * 0.45 + perpX}px, ${dy * 0.45 + perpY}px) rotate(360deg) scale(0.85)`, opacity: 0.95, offset: 0.5 },
-              { transform: `translate(${dx}px, ${dy}px) rotate(720deg) scale(0.1)`, opacity: 0 }
-            ], { duration: 480, easing: 'cubic-bezier(0.4, 0, 0.8, 1)' });
+              { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 0 },
+              { transform: `translate(${dx - dy * 0.85}px, ${dy + dx * 0.85}px) rotate(120deg) scale(0.95)`, opacity: 1, offset: 0.28 },
+              { transform: `translate(${dx * 1.65}px, ${dy * 1.65}px) rotate(240deg) scale(0.8)`, opacity: 0.95, offset: 0.55 },
+              { transform: `translate(${dx + dy * 0.55}px, ${dy - dx * 0.55}px) rotate(360deg) scale(0.55)`, opacity: 0.85, offset: 0.8 },
+              { transform: `translate(${dx}px, ${dy}px) rotate(480deg) scale(0.1)`, opacity: 0, offset: 1 }
+            ], { duration: 780, easing: 'ease-in-out' });
           }
-          await wait(32);
+          await wait(38);
           grid[t.r][t.c] = -1; specials[t.r][t.c] = 0;
           if (cell?.firstChild) { cell.firstChild.innerHTML = ''; cell.firstChild.dataset.k = ''; }
           score += 50; updUI();
