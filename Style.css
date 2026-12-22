@@ -1332,3 +1332,31 @@ if (!b.isRkt || Math.random() > 0.4) {
   height: 100% !important;
   background: #7a4218 !important;
 }
+/* বোর্ড কিছুটা ছোট এবং ফলগুলো ভিডিওর মতো বড় করার CSS */
+#board {
+  width: min(84vw, 370px) !important;
+  height: min(84vw, 370px) !important;
+  margin: 0 auto !important;
+}
+
+.cell-inner {
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.fruit-wrap {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.fruit-img {
+  width: 152% !important;
+  height: 152% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.4)) saturate(1.2) contrast(1.08) !important;
+}
