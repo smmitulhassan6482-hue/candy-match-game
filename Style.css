@@ -1358,16 +1358,40 @@ if (!b.isRkt || Math.random() > 0.4) {
 }
 
 /* ২. সিমেন্ট লেয়ার (২ ও ৩ লেয়ার) */
+/* ৩ ধাপে ফাটল ধরে ভেঙে যাওয়া সিমেন্ট বক্স */
 .cement-layer {
-  position: absolute; inset: 2%; z-index: 7; pointer-events: none;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: 8px; font-weight: 900; color: #fff; font-size: 13px;
-  text-shadow: 0 1px 3px #000;
+  position: absolute; inset: 3%; z-index: 7; pointer-events: none;
+  border-radius: 6px;
+  background: linear-gradient(145deg, #cbd5e1 0%, #94a3b8 55%, #64748b 100%);
+  border: 2.5px solid #334155;
+  box-shadow: inset 3px 3px 4px rgba(255,255,255,0.6), inset -3px -3px 5px rgba(15,23,42,0.5), 0 2px 4px rgba(0,0,0,0.4);
+  overflow: hidden;
 }
-.cement-3 { background: rgba(71, 85, 105, 0.88); border: 2.5px solid #1e293b; }
-.cement-2 { background: rgba(100, 116, 139, 0.72); border: 2px dashed #cbd5e1; }
-.cement-1 { background: rgba(148, 163, 184, 0.48); border: 1.5px dotted #f8fafc; }
 
+/* ২য় ধাপ: একপাশে ফাটল ও কোণা ভেঙে যাওয়া */
+.cement-2 {
+  background: linear-gradient(145deg, #b0bec5 0%, #78909c 60%, #546e7a 100%);
+  clip-path: polygon(0% 0%, 84% 0%, 100% 18%, 100% 100%, 0% 100%);
+}
+.cement-2::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(135deg, transparent 46%, #1e293b 48%, #1e293b 51%, transparent 53%) 68% 0% / 32% 35% no-repeat,
+    linear-gradient(45deg, transparent 46%, #1e293b 48%, #1e293b 51%, transparent 53%) 0% 72% / 28% 28% no-repeat;
+}
+
+/* ১ম ধাপ (শেষ আঘাত): আরও বেশি ফাটল ও দুই কোণা ভাঙা */
+.cement-1 {
+  background: linear-gradient(145deg, #90a4ae 0%, #607d8b 65%, #455a64 100%);
+  clip-path: polygon(16% 0%, 82% 0%, 100% 20%, 100% 85%, 85% 100%, 0% 100%, 0% 18%);
+}
+.cement-1::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(135deg, transparent 45%, #0f172a 47%, #0f172a 52%, transparent 54%) 55% 0% / 45% 48% no-repeat,
+    linear-gradient(45deg, transparent 45%, #0f172a 47%, #0f172a 52%, transparent 54%) 0% 50% / 48% 50% no-repeat,
+    linear-gradient(115deg, transparent 46%, #0f172a 48%, #0f172a 51%, transparent 53%) 25% 25% / 55% 55% no-repeat;
+}
 /* ৩. জুস গ্লাস ও বাক্সের ভেতরের টার্গেট আইকন */
 .glass-item { font-size: 28px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5)); z-index: 5; }
 .hidden-toy {
