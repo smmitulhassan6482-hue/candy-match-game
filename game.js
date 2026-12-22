@@ -235,7 +235,7 @@ function flyToTarget(cell, fIdx) {
   setTimeout(() => fly.remove(), 460);
 }
 
-// ৪. হালকা ও ফাস্ট ফলের রস ছিটকে পড়া (Zero Lag)
+// ৪. স্বয়ংসম্পূর্ণ রঙিন ফল ফাটার ইফেক্ট (CSS ছাড়াই সরাসরি কাজ করবে)
 function blastFX(cell, fIdx, pts) {
   if (!cell) return;
   const rect = cell.getBoundingClientRect();
@@ -247,15 +247,22 @@ function blastFX(cell, fIdx, pts) {
   const fruitColors = ['#ff2a4b', '#ffa500', '#1e90ff', '#7cfc00'];
   const col = fruitColors[fIdx] || '#fde047';
 
-  for (let i = 0; i < 4; i++) {
+  // ৫টি উজ্জ্বল রঙিন রসের ফোঁটা চারদিকে ছিটকে পড়বে
+  for (let i = 0; i < 5; i++) {
     const drop = document.createElement('div');
-    drop.className = 'fruit-splatter';
-    drop.style.cssText = `width:8px;height:8px;left:${cx}px;top:${cy}px;background:${col};box-shadow:none;`;
-    const ang = (Math.PI * 2 * i) / 4;
-    drop.style.setProperty('--sx', (Math.cos(ang) * 40) + 'px');
-    drop.style.setProperty('--sy', (Math.sin(ang) * 40) + 'px');
+    const ang = (Math.PI * 2 * i) / 5 + (Math.random() * 0.4);
+    const dist = 34 + Math.random() * 18;
+    const tx = Math.cos(ang) * dist;
+    const ty = Math.sin(ang) * dist;
+
+    drop.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:10px;height:10px;border-radius:50%;background:${col};box-shadow:0 0 8px #fff;pointer-events:none;z-index:99999;transform:translate(-50%,-50%) scale(1);transition:transform 0.36s cubic-bezier(0.16,1,0.3,1),opacity 0.36s ease-out;`;
     document.body.appendChild(drop);
-    setTimeout(() => drop.remove(), 450);
+
+    requestAnimationFrame(() => {
+      drop.style.transform = `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0.2)`;
+      drop.style.opacity = '0';
+    });
+    setTimeout(() => drop.remove(), 370);
   }
 }
 
