@@ -26,6 +26,15 @@ function askLevel(lvl) {
   if (typeof openPop === 'function') openPop('ask-pop');
   else startLevel(lvl);
 }
+function startGame() { startLevel(selLvl || 1); }
+function playSelectedLevel() { startLevel(selLvl || 1); }
+
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('#ask-pop button, #ask-pop .play-btn, #ask-play-btn');
+  if (btn && !btn.classList.contains('close-x') && !btn.innerText.includes('✕')) {
+    startLevel(selLvl || 1);
+  }
+});
 
 function startLevel(lvl) {
   if (typeof closeAllPops === 'function') closeAllPops();
