@@ -1349,3 +1349,28 @@ if (!b.isRkt || Math.random() > 0.4) {
   object-fit: contain !important;
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.4)) saturate(1.2) contrast(1.08) !important;
 }
+/* ১. আইস বার (Ice Tile) */
+.ice-tile {
+  position: absolute; inset: 1px; z-index: 2; pointer-events: none;
+  background: rgba(145, 235, 255, 0.45);
+  border: 2px solid #a5f3fc; border-radius: 6px;
+  box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.8);
+}
+
+/* ২. সিমেন্ট লেয়ার (২ ও ৩ লেয়ার) */
+.cement-layer {
+  position: absolute; inset: 2%; z-index: 7; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; font-weight: 900; color: #fff; font-size: 13px;
+  text-shadow: 0 1px 3px #000;
+}
+.cement-3 { background: rgba(71, 85, 105, 0.88); border: 2.5px solid #1e293b; }
+.cement-2 { background: rgba(100, 116, 139, 0.72); border: 2px dashed #cbd5e1; }
+.cement-1 { background: rgba(148, 163, 184, 0.48); border: 1.5px dotted #f8fafc; }
+
+/* ৩. জুস গ্লাস ও বাক্সের ভেতরের টার্গেট আইকন */
+.glass-item { font-size: 28px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5)); z-index: 5; }
+.hidden-toy {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 24px; z-index: 4; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4));
+}
