@@ -1270,3 +1270,20 @@ if (!b.isRkt || Math.random() > 0.4) {
   setTimeout(() => lv.remove(), 330);
 }
   .jelly-bag { display: none !important; }
+/* বোর্ড ও সেলের একক মসৃণ ব্যাকগ্রাউন্ড */
+#board {
+    gap: 0px !important;
+    padding: 4px !important;
+    filter: drop-shadow(0 6px 14px rgba(0, 40, 55, 0.55)) !important;
+}
+
+.cell {
+    background: rgba(14, 102, 122, 0.84) !important;
+    border: 0.5px solid rgba(90, 200, 220, 0.22) !important;
+    border-radius: 0px !important;
+}
+
+.cell.void {
+    background: transparent !important;
+    border: none !important;
+}
