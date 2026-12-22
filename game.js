@@ -543,26 +543,26 @@ async function swapTry(r1, c1, r2, c2) {
   moves--; updUI(); await runM(res, 1); checkEnd(); busy = false;
 }
       
-
+// ১. নতুন ও পরিষ্কার ম্যাচ ও বুস্টার তৈরির লজিক (রকেট, চিপস, বম্ব ও সুপার ব্লাস্ট)
 function findM() {
   let hSet = new Set(), vSet = new Set(), sqSet = new Set();
   let newSpecials = [];
 
-  // ১. ২x২ বর্গাকারে ৪টি একই ফল মিললে -> বোম্ব (type: 2)
+  // ক) ২x২ বর্গাকারে ৪টি ফল মিললে -> চিপস প্যাকেট (type: 1)
   for (let r = 0; r < ROWS - 1; r++) {
     for (let c = 0; c < COLS - 1; c++) {
       let t = grid[r][c];
-      if (t >= 0 && t < activeTypes && grid[r][c+1] === t && grid[r+1][c] === t && grid[r+1][c+1] === t) {
-        const keys = [r+','+c, r+','+(c+1), (r+1)+','+c, (r+1)+','+(c+1)];
+      if (t >= 0 && t < activeTypes && grid[r][c + 1] === t && grid[r + 1][c] === t && grid[r + 1][c + 1] === t) {
+        const keys = [`${r},${c}`, `${r},${c + 1}`, `${r + 1},${c}`, `${r + 1},${c + 1}`];
         if (!keys.some(k => sqSet.has(k))) {
           keys.forEach(k => sqSet.add(k));
-          newSpecials.push({ r: r, c: c, type: 2, fruit: t });
+          newSpecials.push({ r, c, type: 1, fruit: t });
         }
       }
     }
   }
 
-  // ২. পাশাপাশি (Horizontal) ৩, ৪ বা ৫টি একই ফল মিললে
+  // খ) পাশাপাশি (Horizontal) ৩, ৪ বা ৫টি ফল মিললে
   for (let r = 0; r < ROWS; r++) {
     let c = 0;
     while (c < COLS) {
@@ -571,16 +571,17 @@ function findM() {
         let len = 1;
         while (c + len < COLS && grid[r][c + len] === t) len++;
         if (len >= 3) {
-          for (let i = 0; i < len; i++) hSet.add(r + ',' + (c + i));
-          if (len === 4) newSpecials.push({ r: r, c: c + 1, type: 4, fruit: t });
-          else if (len >= 5) newSpecials.push({ r: r, c: c + 2, type: 3, fruit: t });
+          for (let i = 0; i < len; i++) hSet.add(`${r},${c + i}`);
+          // ৪টি সোজা মিললে -> রকেট (type: 4), ৫টি সোজা মিললে -> সুপার ব্লাস্ট (type: 3)
+          if (len === 4) newSpecials.push({ r, c: c + 1, type: 4, fruit: t });
+          else if (len >= 5) newSpecials.push({ r, c: c + 2, type: 3, fruit: t });
         }
         c += len;
       } else c++;
     }
   }
 
-  // ৩. উপর-নিচ (Vertical) এবং L বা T শেপে মিললে -> চিপসের প্যাকেট (type: 1)
+  // গ) উপর-নিচ (Vertical) এবং L বা T শেপে মিললে -> বম্ব (type: 2)
   for (let c = 0; c < COLS; c++) {
     let r = 0;
     while (r < ROWS) {
@@ -591,17 +592,17 @@ function findM() {
         if (len >= 3) {
           let isLT = false;
           for (let i = 0; i < len; i++) {
-            const key = (r + i) + ',' + c;
+            const key = `${r + i},${c}`;
             if (hSet.has(key) && !isLT) {
               isLT = true;
-              newSpecials = newSpecials.filter(sp => !(sp.r === r + i && sp.c === c));
-              newSpecials.push({ r: r + i, c: c, type: 1, fruit: t });
+              newSpecials = newSpecials.filter(s => s.r !== r + i && s.c !== c);
+              newSpecials.push({ r: r + i, c, type: 2, fruit: t });
             }
             vSet.add(key);
           }
           if (!isLT) {
-            if (len === 4) newSpecials.push({ r: r + 1, c: c, type: 4, fruit: t });
-            else if (len >= 5) newSpecials.push({ r: r + 2, c: c, type: 3, fruit: t });
+            if (len === 4) newSpecials.push({ r: r + 1, c, type: 4, fruit: t });
+            else if (len >= 5) newSpecials.push({ r: r + 2, c, type: 3, fruit: t });
           }
         }
         r += len;
@@ -616,46 +617,9 @@ function findM() {
   });
   return { matches, newSpecials };
 }
-// --- নতুন সুপার-ফাস্ট প্রফেশনাল ব্লাস্ট ও গ্র্যাভিটি ইঞ্জিন ---
-function proBlastLight(cell, isCross = false) {
-  if (!cell) return;
-  const r = cell.getBoundingClientRect();
-  if (!r.width) return;
-  const cx = r.left + r.width / 2;
-  const cy = r.top + r.height / 2;
 
-  const glow = document.createElement('div');
-  glow.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffffff 0%,rgba(255,180,240,0.95) 35%,rgba(74,222,128,0.5) 65%,transparent 80%);mix-blend-mode:screen;transform:translate(-50%,-50%) scale(0.3);pointer-events:none;z-index:99999;transition:transform 0.34s ease-out,opacity 0.34s ease-out;`;
-  document.body.appendChild(glow);
-
-  const lh = document.createElement('div');
-  lh.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:100vw;height:16px;background:linear-gradient(90deg,transparent,#4ade80,#ffffff,#4ade80,transparent);box-shadow:0 0 18px #ffffff,0 0 28px #4ade80;mix-blend-mode:screen;transform:translate(-50%,-50%) scaleX(0.2);pointer-events:none;z-index:99999;transition:transform 0.28s ease-out,opacity 0.28s ease-out;`;
-  document.body.appendChild(lh);
-
-  let lv = null;
-  if (isCross) {
-    lv = document.createElement('div');
-    lv.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:16px;height:100vh;background:linear-gradient(180deg,transparent,#4ade80,#ffffff,#4ade80,transparent);box-shadow:0 0 18px #ffffff,0 0 28px #4ade80;mix-blend-mode:screen;transform:translate(-50%,-50%) scaleY(0.2);pointer-events:none;z-index:99999;transition:transform 0.28s ease-out,opacity 0.28s ease-out;`;
-    document.body.appendChild(lv);
-  }
-
-  requestAnimationFrame(() => {
-    glow.style.transform = 'translate(-50%,-50%) scale(2.2)';
-    glow.style.opacity = '0';
-    lh.style.transform = 'translate(-50%,-50%) scaleX(1)';
-    lh.style.opacity = '0';
-    if (lv) {
-      lv.style.transform = 'translate(-50%,-50%) scaleY(1)';
-      lv.style.opacity = '0';
-    }
-  });
-
-  setTimeout(() => {
-    glow.remove();
-    lh.remove();
-    if (lv) lv.remove();
-  }, 350);
-}
+// খালি ফাংশন যাতে কোথাও এরর না আসে
+function proBlastLight() {}
 
 async function runM(res, combo = 1) {
   const cells = boardEl.children;
