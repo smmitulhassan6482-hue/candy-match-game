@@ -268,87 +268,48 @@ function blastFX(cell, fIdx, pts) {
   }
 }
 
-// ৫. গেম ভেরিয়েবল ও বোর্ড সেটআপ (৪টি ফল ফিক্সড)
-const ROWS = 8, COLS = 8;
-let activeTypes = 4; // সবসময় ৪টি ফল চলবে
-let grid = [], specials = [], jelly = [], crates = [];
+const ROWS = 9, COLS = 9;
+const SHAPES = [
+  [[1,1,2,2,1,2,2,1,1],[1,1,2,2,1,2,2,1,1],[1,1,2,2,1,2,2,1,1],[-2,1,2,2,1,2,2,1,-2],[-2,-2,2,2,-2,2,2,-2,-2],[-2,1,2,2,1,2,2,1,-2],[1,1,2,2,1,2,2,1,1],[1,1,2,2,1,2,2,1,1],[1,1,2,2,1,2,2,1,1]],
+  [[-2,-2,1,1,1,1,1,-2,-2],[-2,1,1,2,1,2,1,1,-2],[1,1,2,1,1,1,2,1,1],[1,2,1,1,2,1,1,2,1],[1,1,1,2,2,2,1,1,1],[1,2,1,1,2,1,1,2,1],[1,1,2,1,1,1,2,1,1],[-2,1,1,2,1,2,1,1,-2],[-2,-2,1,1,1,1,1,-2,-2]],
+  [[1,1,1,1,-2,1,1,1,1],[1,2,2,1,1,1,2,2,1],[1,2,1,1,2,1,1,2,1],[1,1,1,2,2,2,1,1,1],[-2,1,2,2,-2,2,2,1,-2],[1,1,1,2,2,2,1,1,1],[1,2,1,1,2,1,1,2,1],[1,2,2,1,1,1,2,2,1],[1,1,1,1,-2,1,1,1,1]]
+];
+let activeTypes = 4, grid = [], specials = [], jelly = [], crates = [];
 let score = 0, moves = 25, frostLeft = 20, selLvl = 1, busy = false;
-let missionType = 'jelly', targetFruitId = 0;
-let dragStart = null, activeTool = null, isBonusRunning = false;
+let missionType = 'box', targetFruitId = 0, dragStart = null, activeTool = null, isBonusRunning = false;
 const boardEl = document.getElementById('board');
-
-function setupLevelMission(lvl) {
-  crates = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
-  const modes = ['fruit', 'box', 'fruit', 'juice'];
-  missionType = modes[(lvl - 1) % modes.length];
-  targetFruitId = (lvl - 1) % activeTypes;
-}
-
 function initBoardData(lvl) {
-  selLvl = lvl;
-  activeTypes = 4;
-  setupLevelMission(lvl);
+  selLvl = lvl; activeTypes = 4;
+  crates = Array.from({length: 9}, () => Array(9).fill(0));
+  grid = Array.from({length: 9}, () => Array(9).fill(0));
+  specials = Array.from({length: 9}, () => Array(9).fill(0));
+  jelly = Array.from({length: 9}, () => Array(9).fill(0));
   moves = Math.max(18, 30 - Math.floor(lvl / 15));
-  score = 0;
-  frostLeft = 0;
-
-  grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
-  specials = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
-  jelly = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
-
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      // লেভেল অনুযায়ী সুন্দর বোর্ড শেপ (কোণা কাটা বা মাঝখানে ফাঁকা)
-      if ((lvl % 4 === 2 && (r === 0 || r === 7) && (c === 0 || c === 7)) ||
-          (lvl % 4 === 3 && (r === 3 || r === 4) && (c === 3 || c === 4))) {
-        grid[r][c] = -2;
-        continue;
-      }
-
+  score = 0; frostLeft = 0; missionType = 'box';
+  const map = SHAPES[(lvl - 1) % SHAPES.length];
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (map[r][c] === -2) { grid[r][c] = -2; continue; }
       let f;
-      do {
-        f = Math.floor(Math.random() * activeTypes);
-      } while (
-        (c >= 2 && grid[r][c - 1] === f && grid[r][c - 2] === f) ||
-        (r >= 2 && grid[r - 1][c] === f && grid[r - 2][c] === f)
-      );
+      do { f = Math.floor(Math.random() * 4); }
+      while ((c >= 2 && grid[r][c-1] === f && grid[r][c-2] === f) || (r >= 2 && grid[r-1][c] === f && grid[r-2][c] === f));
       grid[r][c] = f;
-
-      if (missionType === 'jelly' && r >= 2 && r <= 5 && c >= 2 && c <= 5) {
-        jelly[r][c] = 1;
-        frostLeft++;
-      } else if (missionType === 'box' && r >= 3 && r <= 6 && c >= 1 && c <= 6) {
-        crates[r][c] = (r === 4 || r === 5) ? 2 : 1;
-        frostLeft++;
-      }
+      if (map[r][c] === 2) { crates[r][c] = (lvl > 10 && r === 4) ? 2 : 1; frostLeft++; }
     }
   }
-
-  if (missionType === 'fruit') frostLeft = 24 + Math.min(20, lvl);
-  if (missionType === 'juice') {
-    frostLeft = 3;
-    grid[0][2] = 88;
-    grid[0][5] = 88;
-  }
-
-  buildBoardDOM();
-  drawBoard();
-  updUI();
+  buildBoardDOM(); drawBoard(); updUI();
 }
-
 function buildBoardDOM() {
   if (!boardEl) return;
   boardEl.innerHTML = '';
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
       const cell = document.createElement('div');
       cell.className = 'cell' + (grid[r][c] === -2 ? ' hole' : '');
-      cell.dataset.r = r;
-      cell.dataset.c = c;
+      cell.dataset.r = r; cell.dataset.c = c;
       const inner = document.createElement('div');
       inner.className = 'cell-inner';
       cell.appendChild(inner);
-
       cell.onpointerdown = e => onCellDown(r, c, e);
       cell.onpointerenter = () => onCellEnter(r, c);
       boardEl.appendChild(cell);
@@ -359,32 +320,20 @@ function buildBoardDOM() {
 function drawBoard() {
   if (!boardEl) return;
   const cells = boardEl.children;
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      const cell = cells[r * COLS + c];
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      const cell = cells[r * 9 + c];
       if (!cell) continue;
-      if (grid[r][c] === -2) {
-        cell.className = 'cell hole';
-        cell.firstChild.innerHTML = '';
-        continue;
-      }
-      cell.className = 'cell';
-      const v = grid[r][c];
-      const sp = specials[r][c];
-      const hasJelly = jelly[r][c] === 1;
-      const crateVal = crates[r][c] || 0;
-      const key = `${v}_${sp}_${hasJelly ? 1 : 0}_${crateVal}`;
-
+      if (grid[r][c] === -2) { cell.className = 'cell hole'; cell.firstChild.innerHTML = ''; continue; }
+      const isEdge = (r + 1 < 9 && grid[r + 1][c] === -2);
+      cell.className = 'cell' + (isEdge ? ' glow-edge' : '');
+      const v = grid[r][c], sp = specials[r][c], cr = crates[r][c] || 0;
+      const key = `${v}_${sp}_${cr}`;
       if (cell.firstChild.dataset.k !== key) {
         cell.firstChild.dataset.k = key;
-        let html = '';
-        if (v === 88) html = '<div class="juice-item">🍹</div>';
-        else if (sp > 0) html = getSpImg(sp);
-        else if (v >= 0 && SVG_FRUITS[v]) html = SVG_FRUITS[v];
-
-        if (hasJelly) html += '<div class="jelly-bag"></div>';
-        if (crateVal === 1) html += '<div class="wood-box"></div>';
-        else if (crateVal === 2) html += '<div class="wood-box wood-double"></div>';
+        let html = sp > 0 ? getSpImg(sp) : (v >= 0 && SVG_FRUITS[v] ? SVG_FRUITS[v] : '');
+        if (cr === 1) html += '<div class="wood-box"></div>';
+        else if (cr === 2) html += '<div class="wood-box wood-double"></div>';
         cell.firstChild.innerHTML = html;
       }
     }
