@@ -885,86 +885,91 @@ async function checkEnd() {
           await wait(500);
         }
 
-                // ৩. স্পষ্টভাবে ফল ফাটা, রঙিন আলো ও ফাঁকা বোর্ড দেখানোর ১০০% কার্যকরী কোড
+                // ৩. চেইন রিঅ্যাকশন সহ বোনাস বুস্টার ফাটা (একটির ধাক্কায় পাশের বুস্টারও ফাটবে)
         if (!skip && landed.length) {
           const gHand = document.getElementById('guide-hand');
           if (gHand) gHand.remove();
-          await wait(700);
+          await wait(250);
+
+          const poppedSet = new Set();
 
           for (const b of landed) {
+            const bKey = `${b.r},${b.c}`;
+            if (poppedSet.has(bKey)) continue; // আগেই চেইন রিঅ্যাকশনে ফেটে গেলে বাদ দেবে
             if (skip) { score += 250; continue; }
-            score += 250;
 
-            const bRect = b.cell.getBoundingClientRect();
-            const cx = bRect.left + bRect.width / 2;
-            const cy = bRect.top + bRect.height / 2;
+            // এই বুস্টারের ধাক্কায় আরও কোন কোন বুস্টার ফাটবে তা বের করা
+            let chainQueue = [b];
+            let allHitKeys = new Set();
 
-            // ক) সরাসরি উজ্জ্বল সাদা-গোলাপি আলো ও সবুজ ক্রস লেজার জ্বালানো (CSS ছাড়াই কাজ করবে)
-            const glow = document.createElement('div');
-            glow.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,#ffffff 0%,rgba(255,180,240,0.95) 35%,rgba(74,222,128,0.5) 65%,transparent 80%);transform:translate(-50%,-50%) scale(0.3);pointer-events:none;z-index:99999;transition:transform 0.35s ease-out,opacity 0.35s ease-out;`;
-            document.body.appendChild(glow);
+            while (chainQueue.length > 0) {
+              const cur = chainQueue.shift();
+              const curKey = `${cur.r},${cur.c}`;
+              if (poppedSet.has(curKey)) continue;
+              poppedSet.add(curKey);
+              score += 250;
 
-            const laserH = document.createElement('div');
-            laserH.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:100vw;height:18px;background:linear-gradient(90deg,transparent,#4ade80,#ffffff,#4ade80,transparent);box-shadow:0 0 20px #ffffff,0 0 30px #4ade80;transform:translate(-50%,-50%) scaleX(0.2);pointer-events:none;z-index:99999;transition:transform 0.3s ease-out,opacity 0.3s ease-out;`;
-            document.body.appendChild(laserH);
-
-            const laserV = document.createElement('div');
-            laserV.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:18px;height:100vh;background:linear-gradient(180deg,transparent,#4ade80,#ffffff,#4ade80,transparent);box-shadow:0 0 20px #ffffff,0 0 30px #4ade80;transform:translate(-50%,-50%) scaleY(0.2);pointer-events:none;z-index:99999;transition:transform 0.3s ease-out,opacity 0.3s ease-out;`;
-            document.body.appendChild(laserV);
-
-            requestAnimationFrame(() => {
-              glow.style.transform = 'translate(-50%,-50%) scale(2.2)';
-              glow.style.opacity = '0';
-              laserH.style.transform = 'translate(-50%,-50%) scaleX(1)';
-              laserH.style.opacity = '0';
-              laserV.style.transform = 'translate(-50%,-50%) scaleY(1)';
-              laserV.style.opacity = '0';
-            });
-            setTimeout(() => { glow.remove(); laserH.remove(); laserV.remove(); }, 360);
-
-            if (b.isRkt) playSound('rocket'); else playSound('bomb');
-
-            // খ) কোন কোন ফল ফাটবে তা বের করা
-            let hitCells = [{ r: b.r, c: b.c }];
-            if (b.isRkt) {
-              const horiz = Math.random() > 0.5;
-              for (let i = 0; i < 8; i++) {
-                if (horiz && grid[b.r][i] !== -2) hitCells.push({ r: b.r, c: i });
-                if (!horiz && grid[i][b.c] !== -2) hitCells.push({ r: i, c: b.c });
+              if (cur.isRkt) playSound('rocket'); else playSound('bomb');
+              if (cur.isRkt && typeof triggerLaserBeam === 'function') {
+                triggerLaserBeam(cur.cell, Math.random() > 0.5);
+              } else if (!cur.isRkt && typeof triggerLaserBeam === 'function') {
+                triggerLaserBeam(cur.cell, true);
+                triggerLaserBeam(cur.cell, false);
               }
-            } else {
-              for (let dr = -1; dr <= 1; dr++) {
-                for (let dc = -1; dc <= 1; dc++) {
-                  const nr = b.r + dr, nc = b.c + dc;
-                  if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && grid[nr][nc] !== -2) {
-                    hitCells.push({ r: nr, c: nc });
+
+              // বর্তমান বুস্টারের এরিয়া বের করা (রকেট হলে সারি/কলাম, বম্ব হলে ৩x৩ ঘর)
+              let area = [{ r: cur.r, c: cur.c }];
+              if (cur.isRkt) {
+                const horiz = Math.random() > 0.5;
+                for (let i = 0; i < COLS; i++) {
+                  if (horiz && grid[cur.r][i] !== -2) area.push({ r: cur.r, c: i });
+                  if (!horiz && grid[i] && grid[i][cur.c] !== -2) area.push({ r: i, c: cur.c });
+                }
+              } else {
+                for (let dr = -1; dr <= 1; dr++) {
+                  for (let dc = -1; dc <= 1; dc++) {
+                    const nr = cur.r + dr, nc = cur.c + dc;
+                    if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] !== -2) {
+                      area.push({ r: nr, c: nc });
+                    }
                   }
                 }
               }
+
+              // ওই এরিয়ার ভেতর অন্য কোনো বোনাস বুস্টার থাকলে সেটিকেও চেইনে যুক্ত করা
+              area.forEach(pt => {
+                const ptKey = `${pt.r},${pt.c}`;
+                allHitKeys.add(ptKey);
+
+                const otherBooster = landed.find(item => item.r === pt.r && item.c === pt.c);
+                if (otherBooster && !poppedSet.has(ptKey)) {
+                  chainQueue.push(otherBooster);
+                }
+              });
             }
 
-            // গ) ফলগুলো ভেঙে টুকরো উড়িয়ে দেওয়া এবং ঘরগুলো স্পষ্টভাবে ফাঁকা দেখানো
-            hitCells.forEach(pt => {
-              const targetCell = boardEl.children[pt.r * COLS + pt.c];
+            // চেইনে ধরা পড়া সব ঘর একসাথে ফাটিয়ে ফাঁকা দেখানো
+            allHitKeys.forEach(ptKey => {
+              const [pr, pc] = ptKey.split(',').map(Number);
+              const targetCell = boardEl.children[pr * COLS + pc];
               if (targetCell) {
-                const fVal = (grid[pt.r] && grid[pt.r][pt.c] >= 0) ? grid[pt.r][pt.c] : 0;
-                blastFX(targetCell, fVal, 60);
-                // ফলের ছবিটি অদৃশ্য করে ঘর ফাঁকা দেখানো
+                const fVal = (grid[pr] && grid[pr][pc] >= 0) ? grid[pr][pc] : 0;
+                if (typeof blastFX === 'function') blastFX(targetCell, fVal, 80);
                 if (targetCell.firstChild) {
                   targetCell.firstChild.style.opacity = '0';
                 }
               }
-              if (grid[pt.r] && grid[pt.r][pt.c] !== -2) {
-                grid[pt.r][pt.c] = -1;
-                specials[pt.r][pt.c] = 0;
+              if (grid[pr] && grid[pr][pc] !== -2) {
+                grid[pr][pc] = -1;
+                specials[pr][pc] = 0;
                 score += 60;
               }
             });
 
-            // ঘ) পুরো ৩২০ মিলিসেকেন্ড বোর্ড ফাঁকা থাকবে (ফল ফাটা স্পষ্ট বোঝা যাবে)
-            await wait(500);
+            // ফাটা ঘরগুলো স্পষ্টভাবে ফাঁকা দেখার বিরতি
+            await wait(240);
 
-            // ঙ) গ্র্যাভিটি: উপরের ফল নিচে নামানো ও নতুন ফল বসানো
+            // গ্র্যাভিটি: উপরের ফল নিচে নামবে ও নতুন ফল পড়বে
             for (let c = 0; c < COLS; c++) {
               let colItems = [];
               for (let r = ROWS - 1; r >= 0; r--) {
@@ -987,7 +992,6 @@ async function checkEnd() {
               }
             }
 
-            // ফাঁকা করা ঘরগুলোর opacity আবার ১ করে নতুন ফল দেখানো
             for (let i = 0; i < boardEl.children.length; i++) {
               if (boardEl.children[i].firstChild) {
                 boardEl.children[i].firstChild.style.opacity = '1';
@@ -998,16 +1002,17 @@ async function checkEnd() {
             drawBoard();
             updUI();
 
-            // যেসব বোনাস বুস্টার এখনো ফাটেনি সেগুলো বোর্ডে দেখানো
+            // যেসব বুস্টার এখনো ফাটেনি সেগুলো বোর্ডে দেখানো
             landed.forEach(rem => {
-              if (rem !== b && grid[rem.r][rem.c] >= 0 && rem.cell.firstChild) {
+              const remKey = `${rem.r},${rem.c}`;
+              if (!poppedSet.has(remKey) && grid[rem.r][rem.c] >= 0 && rem.cell.firstChild) {
                 rem.cell.firstChild.innerHTML = `<img src="${rem.isRkt ? SP_IMGS[4] : SP_IMGS[1]}" class="fruit-img">`;
               }
             });
 
-            await wait(500);
+            await wait(260);
           }
-          await wait(700);
+          await wait(300);
         }
 
         // স্কিপ চাপলেও যেন কোনো বুস্টার বোর্ডে আটকে না থাকে
