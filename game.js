@@ -505,7 +505,6 @@ async function swapTry(r1, c1, r2, c2) {
     busy = false;
   }
 }
-// লেভেল শেষ চেক করা, বোনাস ব্লাস্ট চালানো ও পরের লেভেল আনলক করা
 async function checkEnd() {
   if (frostLeft <= 0) {
     isBonusRunning = true;
@@ -513,7 +512,7 @@ async function checkEnd() {
     try {
       await wait(300);
 
-      // অবশিষ্ট মুভ থাকলে সেগুলো রকেট/বম্ব হয়ে একে একে ফাটবে
+      // অবশিষ্ট মুভগুলো বোনাস বুস্টার হয়ে ফাটবে
       while (moves > 0) {
         moves--;
         score += 250;
@@ -540,39 +539,72 @@ async function checkEnd() {
         }
       }
 
-      // পরের লেভেল আনলক করা ও সেভ করা
+      // পরের লেভেল আনলক ও সেভ করা
       if (selLvl >= unlockedLvl) {
         unlockedLvl = selLvl + 1;
       }
       levelStars[selLvl] = 3;
       coins += 25;
       saveGame();
-
-      // উইন পপ-আপ দেখানো এবং Next বাটন চালু করা
-      const winScore = document.getElementById('win-score');
-      if (winScore) winScore.innerText = score.toLocaleString();
-      const winHead = document.getElementById('win-head');
-      if (winHead) winHead.innerHTML = 'Level ' + selLvl + ' Complete!<div class="win-stars">⭐⭐⭐</div>';
-
-      openPop('win-pop');
       playSound('star');
 
-      const nextBtn = document.querySelector('#win-pop button, #win-next-btn, .next-lvl-btn');
-      if (nextBtn) {
-        nextBtn.onclick = () => startLevel(selLvl + 1);
+      // সরাসরি স্ক্রিনে সুন্দর Level Complete কার্ড দেখানো (যাতে কখনোই আটকে না থাকে)
+      let winBox = document.getElementById('custom-win-card');
+      if (!winBox) {
+        winBox = document.createElement('div');
+        winBox.id = 'custom-win-card';
+        winBox.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;z-index:99999;';
+        document.body.appendChild(winBox);
       }
+      winBox.style.display = 'flex';
+      winBox.innerHTML = `
+        <div style="background:linear-gradient(180deg,#fff8e7,#f3d9a4);border:5px solid #8b5a2b;border-radius:24px;padding:26px 22px;width:82%;max-width:320px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.5);">
+          <h2 style="margin:0 0 8px;color:#5c3310;font-size:26px;">Level ${selLvl} Complete!</h2>
+          <div style="font-size:34px;margin:8px 0;">⭐⭐⭐</div>
+          <div style="font-size:18px;font-weight:bold;color:#7c4a1e;margin-bottom:18px;">Score: ${score.toLocaleString()}</div>
+          <div style="display:flex;gap:10px;justify-content:center;">
+            <button id="btn-go-map" style="flex:1;padding:12px;border:none;border-radius:14px;background:#e67e22;color:#fff;font-size:16px;font-weight:bold;box-shadow:0 4px 0 #a05212;">Map</button>
+            <button id="btn-next-lvl" style="flex:1.4;padding:12px;border:none;border-radius:14px;background:#2ecc71;color:#fff;font-size:16px;font-weight:bold;box-shadow:0 4px 0 #1e8449;">Next Level ▶</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-go-map').onclick = () => {
+        winBox.style.display = 'none';
+        goHome();
+      };
+      document.getElementById('btn-next-lvl').onclick = () => {
+        winBox.style.display = 'none';
+        startLevel(selLvl + 1);
+      };
+
     } finally {
       isBonusRunning = false;
       busy = false;
     }
   } else if (moves <= 0) {
-    // মুভ শেষ হয়ে গেলে আবার খেলার অপশন
-    askLevel(selLvl);
+    // মুভ শেষ হয়ে গেলে Retry কার্ড দেখানো
+    let loseBox = document.getElementById('custom-win-card');
+    if (!loseBox) {
+      loseBox = document.createElement('div');
+      loseBox.id = 'custom-win-card';
+      loseBox.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;z-index:99999;';
+      document.body.appendChild(loseBox);
+    }
+    loseBox.style.display = 'flex';
+    loseBox.innerHTML = `
+      <div style="background:linear-gradient(180deg,#fff8e7,#f3d9a4);border:5px solid #8b5a2b;border-radius:24px;padding:26px 22px;width:82%;max-width:320px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.5);">
+        <h2 style="margin:0 0 8px;color:#c0392b;font-size:24px;">Out of Moves!</h2>
+        <p style="color:#5c3310;margin:8px 0 18px;">আবার চেষ্টা করবেন?</p>
+        <div style="display:flex;gap:10px;justify-content:center;">
+          <button id="btn-lose-map" style="flex:1;padding:12px;border:none;border-radius:14px;background:#e67e22;color:#fff;font-size:16px;font-weight:bold;">Map</button>
+          <button id="btn-retry-lvl" style="flex:1.4;padding:12px;border:none;border-radius:14px;background:#3498db;color:#fff;font-size:16px;font-weight:bold;">Retry ↻</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('btn-lose-map').onclick = () => { loseBox.style.display = 'none'; goHome(); };
+    document.getElementById('btn-retry-lvl').onclick = () => { loseBox.style.display = 'none'; startLevel(selLvl); };
   }
-}
-
-function nextLevel() {
-  startLevel(selLvl + 1);
 }
 
 // ৭. ম্যাচ ও ৪টি বুস্টার তৈরির লজিক
