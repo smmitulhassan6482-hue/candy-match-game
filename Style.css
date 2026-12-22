@@ -1398,29 +1398,29 @@ if (!b.isRkt || Math.random() > 0.4) {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-size: 24px; z-index: 4; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4));
 }
-/* বোর্ডের ভেতরে ক্রিস্টাল ক্লিয়ার ঘূর্ণিঝড় অ্যানিমেশন (কোনো কালো/সবুজ পর্দা ছাড়া) */
-@keyframes vortexSpinClean {
-  0% { transform: scale(0.3) rotate(0deg); opacity: 0; }
-  15% { transform: scale(1.15) rotate(120deg); opacity: 1; }
-  85% { transform: scale(1.25) rotate(1100deg); opacity: 1; }
-  100% { transform: scale(0.1) rotate(1440deg); opacity: 0; }
+/* বাস্তব ঘূর্ণিঝড়ের কুণ্ডলী পাকানো সাদা ধোঁয়া ও বুস্টার */
+@keyframes tornadoCoreSpin {
+  0% { transform: scale(0.2) rotate(0deg); opacity: 0; }
+  12% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+  82% { transform: scale(1.28) rotate(1440deg); opacity: 1; }
+  100% { transform: scale(0) rotate(1900deg); opacity: 0; }
 }
 
-@keyframes smokeRingClean {
-  0% { transform: rotate(0deg) scale(0.88); }
-  50% { transform: rotate(180deg) scale(1.1); }
-  100% { transform: rotate(360deg) scale(0.88); }
+@keyframes tornadoSwirl {
+  0% { transform: rotate(0deg) scale(0.95); }
+  50% { transform: rotate(180deg) scale(1.06); }
+  100% { transform: rotate(360deg) scale(0.95); }
 }
 
 .vortex-core {
   position: absolute;
   inset: 0;
   margin: auto;
-  width: 110px;
-  height: 110px;
-  z-index: 60;
+  width: 112px;
+  height: 112px;
+  z-index: 62;
   pointer-events: none;
-  animation: vortexSpinClean 2.6s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+  animation: tornadoCoreSpin 2.8s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
 }
 
 .vortex-core img {
@@ -1433,12 +1433,22 @@ if (!b.isRkt || Math.random() > 0.4) {
   position: absolute;
   inset: 0;
   margin: auto;
-  width: 165px;
-  height: 165px;
+  width: 240px;
+  height: 240px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,255,255,0.45) 28%, rgba(255,255,255,0.14) 58%, transparent 72%);
-  border: 2.5px solid rgba(255, 255, 255, 0.55);
-  z-index: 59;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255,255,255,0.65) 0deg,
+    transparent 55deg,
+    rgba(255,255,255,0.45) 110deg,
+    transparent 175deg,
+    rgba(255,255,255,0.6) 235deg,
+    transparent 300deg,
+    rgba(255,255,255,0.65) 360deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 22%, rgba(0,0,0,0.45) 55%, transparent 72%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 22%, rgba(0,0,0,0.45) 55%, transparent 72%);
+  z-index: 60;
   pointer-events: none;
-  animation: smokeRingClean 0.85s linear infinite;
+  animation: tornadoSwirl 0.55s linear infinite;
 }
