@@ -545,16 +545,16 @@ async function checkEnd() {
         const cy = bRect.top + bRect.height / 2;
 
         // সাদা ধোঁয়ার ঘূর্ণি ও ৫ রঙের সুপার বুস্টার বোর্ডের ওপর ভেসে ঘুরবে
-        const smoke = document.createElement('div');
+                const smoke = document.createElement('div');
         smoke.className = 'vortex-smoke';
-        smoke.style.left = cx + 'px'; smoke.style.top = cy + 'px';
 
         const core = document.createElement('div');
         core.className = 'vortex-core';
-        core.style.left = cx + 'px'; core.style.top = cy + 'px';
         core.innerHTML = `<img src="${SP_IMGS[3]}">`;
 
-        document.body.append(smoke, core);
+        boardEl.style.position = 'relative';
+        boardEl.append(smoke, core);
+
         playSound('bomb');
         await wait(350);
 
