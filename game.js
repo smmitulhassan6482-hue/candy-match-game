@@ -274,42 +274,44 @@ function blastFX(cell, fIdx, pts = 10) {
   ], { duration: 520, easing: 'ease-out' }).onfinish = () => tx.remove();
 }
 
-const ROWS = 9, COLS = 9;
+const ROWS = 7, COLS = 7;
 const SHAPES = [
-  [[1,1,2,2,1,2,2,1,1],[1,1,2,2,1,2,2,1,1],[1,1,2,2,1,2,2,1,1],[-2,1,2,2,1,2,2,1,-2],[-2,-2,2,2,-2,2,2,-2,-2],[-2,1,2,2,1,2,2,1,-2],[1,1,2,2,1,2,2,1,1],[1,1,2,2,1,2,2,1,1],[1,1,2,2,1,2,2,1,1]],
-  [[-2,-2,1,1,1,1,1,-2,-2],[-2,1,1,2,1,2,1,1,-2],[1,1,2,1,1,1,2,1,1],[1,2,1,1,2,1,1,2,1],[1,1,1,2,2,2,1,1,1],[1,2,1,1,2,1,1,2,1],[1,1,2,1,1,1,2,1,1],[-2,1,1,2,1,2,1,1,-2],[-2,-2,1,1,1,1,1,-2,-2]],
-  [[1,1,1,1,-2,1,1,1,1],[1,2,2,1,1,1,2,2,1],[1,2,1,1,2,1,1,2,1],[1,1,1,2,2,2,1,1,1],[-2,1,2,2,-2,2,2,1,-2],[1,1,1,2,2,2,1,1,1],[1,2,1,1,2,1,1,2,1],[1,2,2,1,1,1,2,2,1],[1,1,1,1,-2,1,1,1,1]]
+  [[1,2,2,1,2,2,1],[1,2,2,1,2,2,1],[-2,2,2,1,2,2,-2],[-2,-2,2,-2,2,-2,-2],[-2,2,2,1,2,2,-2],[1,2,2,1,2,2,1],[1,2,2,1,2,2,1]],
+  [[-2,1,1,1,1,1,-2],[1,1,2,1,2,1,1],[1,2,1,2,1,2,1],[1,1,2,2,2,1,1],[1,2,1,2,1,2,1],[1,1,2,1,2,1,1],[-2,1,1,1,1,1,-2]],
+  [[1,1,1,-2,1,1,1],[1,2,1,1,1,2,1],[1,1,2,2,2,1,1],[-2,1,2,-2,2,1,-2],[1,1,2,2,2,1,1],[1,2,1,1,1,2,1],[1,1,1,-2,1,1,1]]
 ];
 let activeTypes = 4, grid = [], specials = [], jelly = [], crates = [];
-let score = 0, moves = 25, frostLeft = 20, selLvl = 1, busy = false;
+let score = 0, moves = 25, frostLeft = 15, selLvl = 1, busy = false;
 let missionType = 'box', targetFruitId = 0, dragStart = null, activeTool = null, isBonusRunning = false;
 const boardEl = document.getElementById('board');
+
 function initBoardData(lvl) {
   selLvl = lvl; activeTypes = 4;
-  crates = Array.from({length: 9}, () => Array(9).fill(0));
-  grid = Array.from({length: 9}, () => Array(9).fill(0));
-  specials = Array.from({length: 9}, () => Array(9).fill(0));
-  jelly = Array.from({length: 9}, () => Array(9).fill(0));
-  moves = Math.max(18, 30 - Math.floor(lvl / 15));
+  crates = Array.from({length: 7}, () => Array(7).fill(0));
+  grid = Array.from({length: 7}, () => Array(7).fill(0));
+  specials = Array.from({length: 7}, () => Array(7).fill(0));
+  jelly = Array.from({length: 7}, () => Array(7).fill(0));
+  moves = Math.max(18, 28 - Math.floor(lvl / 15));
   score = 0; frostLeft = 0; missionType = 'box';
   const map = SHAPES[(lvl - 1) % SHAPES.length];
-  for (let r = 0; r < 9; r++) {
-    for (let c = 0; c < 9; c++) {
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 7; c++) {
       if (map[r][c] === -2) { grid[r][c] = -2; continue; }
       let f;
       do { f = Math.floor(Math.random() * 4); }
       while ((c >= 2 && grid[r][c-1] === f && grid[r][c-2] === f) || (r >= 2 && grid[r-1][c] === f && grid[r-2][c] === f));
       grid[r][c] = f;
-      if (map[r][c] === 2) { crates[r][c] = (lvl > 10 && r === 4) ? 2 : 1; frostLeft++; }
+      if (map[r][c] === 2) { crates[r][c] = (lvl > 10 && r === 3) ? 2 : 1; frostLeft++; }
     }
   }
   buildBoardDOM(); drawBoard(); updUI();
 }
+
 function buildBoardDOM() {
   if (!boardEl) return;
   boardEl.innerHTML = '';
-  for (let r = 0; r < 9; r++) {
-    for (let c = 0; c < 9; c++) {
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 7; c++) {
       const cell = document.createElement('div');
       cell.className = 'cell' + (grid[r][c] === -2 ? ' hole' : '');
       cell.dataset.r = r; cell.dataset.c = c;
@@ -326,12 +328,12 @@ function buildBoardDOM() {
 function drawBoard() {
   if (!boardEl) return;
   const cells = boardEl.children;
-  for (let r = 0; r < 9; r++) {
-    for (let c = 0; c < 9; c++) {
-      const cell = cells[r * 9 + c];
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 7; c++) {
+      const cell = cells[r * 7 + c];
       if (!cell) continue;
       if (grid[r][c] === -2) { cell.className = 'cell hole'; cell.firstChild.innerHTML = ''; continue; }
-      const isEdge = (r + 1 < 9 && grid[r + 1][c] === -2);
+      const isEdge = (r + 1 < 7 && grid[r + 1][c] === -2);
       cell.className = 'cell' + (isEdge ? ' glow-edge' : '');
       const v = grid[r][c], sp = specials[r][c], cr = crates[r][c] || 0;
       const key = `${v}_${sp}_${cr}`;
