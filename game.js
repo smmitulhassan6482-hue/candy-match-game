@@ -644,7 +644,7 @@ function findM() {
         }
       }
     }
-
+  }
   // পাশাপাশি (Horizontal) ৩, ৪ বা ৫টি ফল
   for (let r = 0; r < ROWS; r++) {
     let c = 0;
