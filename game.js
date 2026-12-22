@@ -279,8 +279,8 @@ const boardEl = document.getElementById('board');
 
 function setupLevelMission(lvl) {
   crates = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
-  const modes = ['jelly', 'fruit', 'box', 'juice'];
-  missionType = lvl === 1 ? 'jelly' : modes[(lvl - 1) % modes.length];
+  const modes = ['fruit', 'box', 'fruit', 'juice'];
+  missionType = modes[(lvl - 1) % modes.length];
   targetFruitId = (lvl - 1) % activeTypes;
 }
 
