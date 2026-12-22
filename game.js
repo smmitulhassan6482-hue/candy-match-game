@@ -470,8 +470,8 @@ async function triggerSingleBooster(r, c) {
 }
 async function swapTry(r1, c1, r2, c2) {
   if (busy) return;
-  if (crates[r1] && crates[r1][c1] > 0) return;
-  if (crates[r2] && crates[r2][c2] > 0) return;
+    const isLocked = (r, c) => (crates[r]?.[c] > 0 || jelly[r]?.[c] > 0 || cement[r]?.[c] > 0);
+  if (isLocked(r1, c1) || isLocked(r2, c2)) return;
   
   busy = true;
   try {
@@ -629,10 +629,12 @@ async function checkEnd() {
 function findM() {
   let hSet = new Set(), vSet = new Set(), sqSet = new Set();
   let newSpecials = [];
+  const locked = (r, c) => (crates[r]?.[c] > 0 || jelly[r]?.[c] > 0 || cement[r]?.[c] > 0);
 
   // ২x২ বর্গাকারে ৪টি ফল -> চিপস প্যাকেট (1)
   for (let r = 0; r < ROWS - 1; r++) {
     for (let c = 0; c < COLS - 1; c++) {
+      if (locked(r, c) || locked(r, c + 1) || locked(r + 1, c) || locked(r + 1, c + 1)) continue;
       let t = grid[r][c];
       if (t >= 0 && t < activeTypes && grid[r][c + 1] === t && grid[r + 1][c] === t && grid[r + 1][c + 1] === t) {
         const keys = [`${r},${c}`, `${r},${c + 1}`, `${r + 1},${c}`, `${r + 1},${c + 1}`];
@@ -648,14 +650,15 @@ function findM() {
   for (let r = 0; r < ROWS; r++) {
     let c = 0;
     while (c < COLS) {
+      if (locked(r, c)) { c++; continue; }
       let t = grid[r][c];
       if (t >= 0 && t < activeTypes) {
         let len = 1;
-        while (c + len < COLS && grid[r][c + len] === t) len++;
+        while (c + len < COLS && grid[r][c + len] === t && !locked(r, c + len)) len++;
         if (len >= 3) {
           for (let i = 0; i < len; i++) hSet.add(`${r},${c + i}`);
-          if (len === 4) newSpecials.push({ r, c: c + 1, type: 4, fruit: t }); // রকেট
-          else if (len >= 5) newSpecials.push({ r, c: c + 2, type: 3, fruit: t }); // সুপার ব্লাস্ট
+          if (len === 4) newSpecials.push({ r, c: c + 1, type: 4, fruit: t });
+          else if (len >= 5) newSpecials.push({ r, c: c + 2, type: 3, fruit: t });
         }
         c += len;
       } else c++;
@@ -666,10 +669,11 @@ function findM() {
   for (let c = 0; c < COLS; c++) {
     let r = 0;
     while (r < ROWS) {
+      if (locked(r, c)) { r++; continue; }
       let t = grid[r][c];
       if (t >= 0 && t < activeTypes) {
         let len = 1;
-        while (r + len < ROWS && grid[r + len][c] === t) len++;
+        while (r + len < ROWS && grid[r + len][c] === t && !locked(r + len, c)) len++;
         if (len >= 3) {
           let isLT = false;
           for (let i = 0; i < len; i++) {
@@ -677,7 +681,7 @@ function findM() {
             if (hSet.has(key) && !isLT) {
               isLT = true;
               newSpecials = newSpecials.filter(s => s.r !== r + i && s.c !== c);
-              newSpecials.push({ r: r + i, c, type: 2, fruit: t }); // বম্ব
+              newSpecials.push({ r: r + i, c, type: 2, fruit: t });
             }
             vSet.add(key);
           }
@@ -699,103 +703,12 @@ function findM() {
   return { matches, newSpecials };
 }
 
-// ৮. ব্লাস্ট ও স্মুথ স্লাইড গ্র্যাভিটি ইঞ্জিন
-async function runM(res, combo = 1) {
-  const cells = boardEl.children;
-  let toClear = new Set(res.matches.map(m => `${m.r},${m.c}`));
-  let hasSpecialBlast = false;
-  let rkts = [];
-
-  let doneSp = new Set(), added = true, loopGuard = 0;
-  while (added && loopGuard < 25) {
-    loopGuard++;
-    added = false;
-    Array.from(toClear).forEach(key => {
-      if (doneSp.has(key)) return;
-      doneSp.add(key);
-      const [r, c] = key.split(',').map(Number);
-      const sp = specials[r][c];
-      if (!sp) return;
-      hasSpecialBlast = true;
-      added = true;
-      const srcCell = cells[r * COLS + c];
-
-      if (sp === 1) {
-        // চিপস: প্লাস (+) লেজার ও সারি-কলাম ব্লাস্ট
-        if (typeof triggerLaserBeam === 'function') {
-          triggerLaserBeam(srcCell, true);
-          triggerLaserBeam(srcCell, false);
-        }
-        for (let i = 0; i < COLS; i++) if (grid[r][i] !== -2) toClear.add(`${r},${i}`);
-        for (let i = 0; i < ROWS; i++) if (grid[i][c] !== -2) toClear.add(`${i},${c}`);
-      } else if (sp === 2) {
-        // বম্ব: ৩x৩ এরিয়া ব্লাস্ট
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            const nr = r + dr, nc = c + dc;
-            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] !== -2) {
-              toClear.add(`${nr},${nc}`);
-            }
-          }
-        }
-      } else if (sp === 3) {
-        // রেইনবো সুপার ব্লাস্ট: লেজার দিয়ে ওই রঙের সব ফল ফাটানো
-        const tf = (grid[r][c] >= 0 && grid[r][c] < activeTypes) ? grid[r][c] : Math.floor(Math.random() * activeTypes);
-        for (let rr = 0; rr < ROWS; rr++) {
-          for (let cc = 0; cc < COLS; cc++) {
-            if (grid[rr][cc] === tf) {
-              toClear.add(`${rr},${cc}`);
-              zap(srcCell, cells[rr * COLS + cc]);
-            }
-          }
-        }
-      } else if (sp === 4) {
-        // লাল রকেট: বাঁকা হয়ে ঘুরে টার্গেটে আঘাত করবে
-        let tg = [];
-        for (let rr = 0; rr < ROWS; rr++) {
-          for (let cc = 0; cc < COLS; cc++) {
-            if (((crates[rr] && crates[rr][cc] > 0) || jelly[rr][cc] === 1) && !toClear.has(`${rr},${cc}`)) {
-              tg.push({ r: rr, c: cc });
-            }
-          }
-        }
-        if (!tg.length) {
-          for (let rr = 0; rr < ROWS; rr++) {
-            for (let cc = 0; cc < COLS; cc++) {
-              if (grid[rr][cc] >= 0 && !toClear.has(`${rr},${cc}`)) tg.push({ r: rr, c: cc });
-            }
-          }
-        }
-        if (tg.length) {
-          const p = tg[Math.floor(Math.random() * tg.length)];
-          toClear.add(`${p.r},${p.c}`);
-          rkts.push({ from: srcCell, to: cells[p.r * COLS + p.c] });
-        }
-      }
-    });
-  }
-
-  if (hasSpecialBlast) playSound('bomb');
-  else playSound('pop', combo);
-
-  if (rkts.length) {
-    await Promise.all(rkts.map(x => flyRkt(x.from, x.to)));
-  }
   const baseMatches = [...toClear];
   baseMatches.forEach(key => {
     const [r, c] = key.split(',').map(Number);
     [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dr, dc]) => {
       const nr = r + dr, nc = c + dc;
-      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && crates[nr]?.[nc] > 0) {
-        toClear.add(`${nr},${nc}`);
-      }
-    });
-  });
-    [...toClear].forEach(key => {
-    const [r, c] = key.split(',').map(Number);
-    [[-1,0],[1,0],[0,-1],[0,1]].forEach(([dr, dc]) => {
-      const nr = r + dr, nc = c + dc;
-      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && (crates[nr]?.[nc] > 0 || cement[nr]?.[nc] > 0)) {
+      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && (crates[nr]?.[nc] > 0 || cement[nr]?.[nc] > 0 || jelly[nr]?.[nc] > 0)) {
         toClear.add(`${nr},${nc}`);
       }
     });
@@ -806,20 +719,27 @@ async function runM(res, combo = 1) {
     const cell = cells[r * COLS + c];
     const fVal = grid[r][c];
     if (fVal === 88) return;
+
+    // ১. সিমেন্ট থাকলে শুধু সিমেন্টের ১টি স্তর ভাঙবে, ভেতরের ফল অক্ষত থাকবে
     if (cement[r]?.[c] > 0) {
       cement[r][c]--;
+      blastFX(cell, -1, 30);
       if (cement[r][c] === 0 && missionType === 'cement') { frostLeft--; flyToTarget(cell, 'cement'); }
       return;
     }
-    const pts = (specials[r][c] > 0 ? 150 : 50);
-    score += pts; blastFX(cell, fVal, pts);
-    if (missionType === 'fruit' && targetFruits.includes(fVal)) { frostLeft--; flyToTarget(cell, fVal); }
-    if (jelly[r][c] === 1) {
+
+    // ২. আইস থাকলে শুধু আইস ভাঙবে, ভেতরের ফল অক্ষত থাকবে
+    if (jelly[r]?.[c] === 1) {
       jelly[r][c] = 0;
+      blastFX(cell, -1, 30);
       if (missionType === 'ice') { frostLeft--; flyToTarget(cell, 'ice'); }
+      return;
     }
+
+    // ৩. কাঠের বাক্স থাকলে বাক্স ভাঙবে এবং ভেতরে টার্গেট থাকলে তা সংগ্রহ হবে
     if (crates[r]?.[c] > 0) {
       crates[r][c]--;
+      blastFX(cell, -1, 40);
       if (crates[r][c] === 0) {
         if (missionType === 'box') { frostLeft--; flyToTarget(cell, 'box'); }
         if (hiddenToys[r]?.[c]) {
@@ -828,7 +748,13 @@ async function runM(res, combo = 1) {
           hiddenToys[r][c] = '';
         }
       }
+      return;
     }
+
+    // ৪. সাধারণ মুক্ত ফল ও স্পেশাল বুস্টার ফাটানো
+    const pts = (specials[r][c] > 0 ? 150 : 50);
+    score += pts; blastFX(cell, fVal, pts);
+    if (missionType === 'fruit' && targetFruits.includes(fVal)) { frostLeft--; flyToTarget(cell, fVal); }
     grid[r][c] = -1; specials[r][c] = 0;
     if (cell && cell.firstChild) { cell.firstChild.innerHTML = ''; cell.firstChild.dataset.k = ''; }
   });
