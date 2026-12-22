@@ -505,6 +505,75 @@ async function swapTry(r1, c1, r2, c2) {
     busy = false;
   }
 }
+// লেভেল শেষ চেক করা, বোনাস ব্লাস্ট চালানো ও পরের লেভেল আনলক করা
+async function checkEnd() {
+  if (frostLeft <= 0) {
+    isBonusRunning = true;
+    busy = true;
+    try {
+      await wait(300);
+
+      // অবশিষ্ট মুভ থাকলে সেগুলো রকেট/বম্ব হয়ে একে একে ফাটবে
+      while (moves > 0) {
+        moves--;
+        score += 250;
+        updUI();
+
+        let valid = [];
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (grid[r][c] >= 0 && grid[r][c] < activeTypes && specials[r][c] === 0) {
+              valid.push({ r, c });
+            }
+          }
+        }
+
+        if (valid.length > 0) {
+          const pick = valid[Math.floor(Math.random() * valid.length)];
+          specials[pick.r][pick.c] = Math.random() > 0.5 ? 4 : 1;
+          drawBoard();
+          await wait(180);
+          await runM({ matches: [{ r: pick.r, c: pick.c }], newSpecials: [] }, 2);
+          await wait(220);
+        } else {
+          await wait(120);
+        }
+      }
+
+      // পরের লেভেল আনলক করা ও সেভ করা
+      if (selLvl >= unlockedLvl) {
+        unlockedLvl = selLvl + 1;
+      }
+      levelStars[selLvl] = 3;
+      coins += 25;
+      saveGame();
+
+      // উইন পপ-আপ দেখানো এবং Next বাটন চালু করা
+      const winScore = document.getElementById('win-score');
+      if (winScore) winScore.innerText = score.toLocaleString();
+      const winHead = document.getElementById('win-head');
+      if (winHead) winHead.innerHTML = 'Level ' + selLvl + ' Complete!<div class="win-stars">⭐⭐⭐</div>';
+
+      openPop('win-pop');
+      playSound('star');
+
+      const nextBtn = document.querySelector('#win-pop button, #win-next-btn, .next-lvl-btn');
+      if (nextBtn) {
+        nextBtn.onclick = () => startLevel(selLvl + 1);
+      }
+    } finally {
+      isBonusRunning = false;
+      busy = false;
+    }
+  } else if (moves <= 0) {
+    // মুভ শেষ হয়ে গেলে আবার খেলার অপশন
+    askLevel(selLvl);
+  }
+}
+
+function nextLevel() {
+  startLevel(selLvl + 1);
+}
 
 // ৭. ম্যাচ ও ৪টি বুস্টার তৈরির লজিক
 function findM() {
