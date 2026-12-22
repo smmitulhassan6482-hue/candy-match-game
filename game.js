@@ -570,22 +570,25 @@ async function checkEnd() {
         }
         targets.sort((a, b) => a.dist - b.dist);
 
-                // একটি একটি করে ফল ঘূর্ণিঝড়ের মতো পাক খেয়ে বোর্ডের বাইরে উড়ে যাবে
+                // ফলগুলো ঘূর্ণিঝড়ের সাদা ধোঁয়ার সাথে পাক খেতে খেতে মাঝখানের বুস্টারে মিশে যাবে
         for (const t of targets) {
           const cell = boardEl.children[t.r * COLS + t.c];
           const item = cell?.firstChild?.firstElementChild;
           if (item) {
             const ir = item.getBoundingClientRect();
-            const ang = Math.atan2(ir.top + ir.height / 2 - cy, ir.left + ir.width / 2 - cx) + 1.2;
-            const flyX = Math.cos(ang) * 380, flyY = Math.sin(ang) * 380;
-            item.style.zIndex = '55';
+            const dx = cx - (ir.left + ir.width / 2);
+            const dy = cy - (ir.top + ir.height / 2);
+            // ঘূর্ণিঝড়ের বাঁকানো পথ (Spiral Curve) তৈরি
+            const perpX = -dy * 0.55;
+            const perpY = dx * 0.55;
+            item.style.zIndex = '61';
             item.animate([
-              { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
-              { transform: `translate(${flyX * 0.35}px, ${flyY * 0.35}px) rotate(360deg) scale(1.25)`, opacity: 1, offset: 0.4 },
-              { transform: `translate(${flyX}px, ${flyY}px) rotate(900deg) scale(0.2)`, opacity: 0 }
-            ], { duration: 480, easing: 'ease-in' });
+              { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1 },
+              { transform: `translate(${dx * 0.45 + perpX}px, ${dy * 0.45 + perpY}px) rotate(360deg) scale(0.85)`, opacity: 0.95, offset: 0.5 },
+              { transform: `translate(${dx}px, ${dy}px) rotate(720deg) scale(0.1)`, opacity: 0 }
+            ], { duration: 480, easing: 'cubic-bezier(0.4, 0, 0.8, 1)' });
           }
-          await wait(35);
+          await wait(32);
           grid[t.r][t.c] = -1; specials[t.r][t.c] = 0;
           if (cell?.firstChild) { cell.firstChild.innerHTML = ''; cell.firstChild.dataset.k = ''; }
           score += 50; updUI();
