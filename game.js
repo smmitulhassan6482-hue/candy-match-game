@@ -1,554 +1,341 @@
+// =========================================================
+// নতুন ৬০ FPS প্রফেশনাল বোর্ড, ৪ ফল ও ৪ বুস্টার ইঞ্জিন
+// =========================================================
+
 const RAW_FRUITS = [
-  'Board fruit 1.PNG',
-  'Board fruit 2.PNG',
-  'Board fruit 3.PNG',
-  'Board fruit 4.PNG'
+  'Board fruit 1.PNG', // স্ট্রবেরি
+  'Board fruit 2.PNG', // কমলা
+  'Board fruit 3.PNG', // ব্লুবেরি
+  'Board fruit 4.PNG'  // সবুজ আপেল
 ];
+
+const SP_IMGS = {
+  1: 'Chips blast.PNG', // চিপস প্যাকেট (প্লাস + সারি/কলাম ব্লাস্ট)
+  2: 'Bomb blast.PNG',  // বম্ব (৩x৩ ব্লাস্ট)
+  3: 'Super blast.PNG', // রেইনবো সুপার ব্লাস্ট (এক রঙের সব ফল)
+  4: 'Roket blast.PNG'  // লাল রকেট (বাঁকা হয়ে ঘুরে টার্গেটে আঘাত)
+};
 
 const SVG_FRUITS = RAW_FRUITS.map(src => `<div class="fruit-wrap"><img src="${src}" class="fruit-img"></div>`);
 
-const SP_IMGS = {
-  1: 'Chips blast.PNG',
-  2: 'Bomb blast.PNG',
-  3: 'Super blast.PNG',
-  4: 'Roket blast.PNG'
-};
-
-const HUES = ['0deg', '215deg', '105deg', '275deg', '28deg'];
-
-function getSpImg(kind, idx) {
-  if (kind === 2 || kind === 3) {
-    return `<img src="${SP_IMGS[kind]}" class="fruit-img booster-img">`;
-  }
-  const degs = ['0deg', '32deg', '110deg', '215deg', '275deg'];
-  const deg = degs[idx] || '0deg';
-  return `<img src="${SP_IMGS[kind]}" class="fruit-img booster-img" style="filter:hue-rotate(${deg}) !important;">`;
+function getSpImg(kind) {
+  return `<div class="fruit-wrap"><img src="${SP_IMGS[kind]}" class="fruit-img booster-img"></div>`;
 }
 
-  function zap(elA, elB) {
+// ১. স্মুথ লেজার রশ্মি (সুপার ব্লাস্ট ও চিপসের জন্য)
+function zap(elA, elB) {
   if (!elA || !elB) return;
   const p1 = elA.getBoundingClientRect(), p2 = elB.getBoundingClientRect();
-  const ray = document.createElement('div');
-  const len = Math.hypot(p2.left - p1.left, p2.top - p1.top);
-  const deg = Math.atan2(p2.top - p1.top, p2.left - p1.left) * 180 / Math.PI;
-  ray.style.cssText = `position:fixed;left:${p1.left + p1.width/2}px;top:${p1.top + p1.height/2}px;width:${len}px;height:4px;background:#fff;transform-origin:0 50%;transform:rotate(${deg}deg);z-index:999;pointer-events:none;`;
-  document.body.appendChild(ray);
-  setTimeout(() => ray.remove(), 220);
-}  
+  if (!p1.width || !p2.width) return;
+  const sx = p1.left + p1.width / 2, sy = p1.top + p1.height / 2;
+  const ex = p2.left + p2.width / 2, ey = p2.top + p2.height / 2;
+  const len = Math.hypot(ex - sx, ey - sy);
+  const deg = Math.atan2(ey - sy, ex - sx) * 180 / Math.PI;
 
-function old_flyRkt(c1, c2, fr) {
+  const ray = document.createElement('div');
+  ray.style.cssText = `position:fixed;left:${sx}px;top:${sy}px;width:${len}px;height:6px;background:linear-gradient(90deg,#fff,#38bdf8,#fde047,#fff);border-radius:4px;transform-origin:0 50%;transform:rotate(${deg}deg);z-index:9998;pointer-events:none;box-shadow:0 0 12px #38bdf8;transition:opacity 0.22s;`;
+  document.body.appendChild(ray);
+  requestAnimationFrame(() => { ray.style.opacity = '0'; });
+  setTimeout(() => ray.remove(), 230);
+}
+
+// ২. বাঁকা হয়ে ঘুরে টার্গেটে পড়া লাল রকেট (Curve Flight)
+function flyRkt(c1, c2) {
   playSound('rocket');
   return new Promise(ok => {
     if (!c1 || !c2) return ok();
     const a = c1.getBoundingClientRect(), b = c2.getBoundingClientRect();
     const rk = document.createElement('img');
     rk.src = SP_IMGS[4];
-    const ang = Math.atan2(b.top - a.top, b.left - a.left) * 180 / Math.PI + 45;
-    rk.style.cssText = `position:fixed;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;z-index:999;pointer-events:none;transform:rotate(${ang}deg);transition:transform 0.28s ease-in;`;
+    rk.style.cssText = `position:fixed;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;z-index:9999;pointer-events:none;will-change:transform;`;
     document.body.appendChild(rk);
-    requestAnimationFrame(() => {
-      rk.style.transform = `translate(${b.left - a.left}px, ${b.top - a.top}px) rotate(${ang}deg) scale(1.15)`;
-    });
-    setTimeout(() => { rk.remove(); ok(); }, 290);
+
+    const dx = b.left - a.left;
+    const dy = b.top - a.top;
+    const curveX = dx * 0.4 + (dy > 0 ? 45 : -45);
+    const curveY = dy * 0.4 - 35;
+    const endAng = Math.atan2(dy, dx) * 180 / Math.PI + 45;
+
+    rk.animate([
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', offset: 0 },
+      { transform: `translate(${curveX}px, ${curveY}px) rotate(${endAng - 40}deg) scale(1.25)`, offset: 0.45 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${endAng}deg) scale(1.1)`, offset: 1 }
+    ], {
+      duration: 350,
+      easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)',
+      fill: 'forwards'
+    }).onfinish = () => {
+      rk.remove();
+      ok();
+    };
   });
 }
-function old_flyToTarget(cell, fIdx, iconStr = '') {
+
+// ৩. টার্গেট সংগ্রহ হলে উপরের বক্সে উড়ে যাওয়া
+function flyToTarget(cell, fIdx) {
   const targetBox = document.getElementById('target');
   if (!cell || !targetBox) return;
   const s = cell.getBoundingClientRect();
   const d = targetBox.getBoundingClientRect();
   const fly = document.createElement('div');
-  fly.style.cssText = `position:fixed;left:${s.left + 4}px;top:${s.top + 4}px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:26px;z-index:9999;pointer-events:none;transition:transform 0.45s cubic-bezier(0.25, 1.4, 0.4, 1), opacity 0.45s;`;
-  
-  if (iconStr) fly.textContent = iconStr;
-  else if (fIdx >= 0 && fIdx < RAW_FRUITS.length) fly.innerHTML = `<img src="${RAW_FRUITS[fIdx]}" style="width:100%;height:100%;object-fit:contain;">`;
-  
+  fly.style.cssText = `position:fixed;left:${s.left}px;top:${s.top}px;width:36px;height:36px;z-index:9999;pointer-events:none;transition:transform 0.45s cubic-bezier(0.22,1,0.36,1),opacity 0.45s;`;
+
+  if (fIdx === 'ice') fly.innerHTML = '❄️';
+  else if (fIdx === 'box') fly.innerHTML = '📦';
+  else if (fIdx === 88) fly.innerHTML = '🍹';
+  else if (RAW_FRUITS[fIdx]) fly.innerHTML = `<img src="${RAW_FRUITS[fIdx]}" style="width:100%;height:100%;object-fit:contain;">`;
+
   document.body.appendChild(fly);
   requestAnimationFrame(() => {
-    fly.style.transform = `translate(${d.left - s.left}px, ${d.top - s.top}px) scale(0.55)`;
-    fly.style.opacity = '0.3';
+    fly.style.transform = `translate(${d.left - s.left}px, ${d.top - s.top}px) scale(0.6)`;
+    fly.style.opacity = '0.2';
   });
-  setTimeout(() => {
-    fly.remove();
-    const box = targetBox.parentElement || targetBox;
-    box.style.transform = 'scale(1.1)';
-    setTimeout(() => { box.style.transform = 'scale(1)'; }, 120);
-  }, 450);
+  setTimeout(() => fly.remove(), 460);
 }
- 
-const MAX_LEVELS = 2000;
-let crates = Array.from({ length: 8 }, () => Array(8).fill(0));
-let missionType = 'jelly'; // 'jelly', 'fruit', 'box', 'juice'
-let targetFruitId = 0;
+
+// ৪. হালকা ও ফাস্ট ফলের রস ছিটকে পড়া (Zero Lag)
+function blastFX(cell, fIdx, pts) {
+  if (!cell) return;
+  const rect = cell.getBoundingClientRect();
+  if (!rect.width) return;
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  // স্ট্রবেরি(লাল), কমলা, ব্লুবেরি(নীল), সবুজ আপেল
+  const fruitColors = ['#ff2a4b', '#ffa500', '#1e90ff', '#7cfc00'];
+  const col = fruitColors[fIdx] || '#fde047';
+
+  for (let i = 0; i < 4; i++) {
+    const drop = document.createElement('div');
+    drop.className = 'fruit-splatter';
+    drop.style.cssText = `width:8px;height:8px;left:${cx}px;top:${cy}px;background:${col};box-shadow:none;`;
+    const ang = (Math.PI * 2 * i) / 4;
+    drop.style.setProperty('--sx', (Math.cos(ang) * 40) + 'px');
+    drop.style.setProperty('--sy', (Math.sin(ang) * 40) + 'px');
+    document.body.appendChild(drop);
+    setTimeout(() => drop.remove(), 450);
+  }
+}
+
+// ৫. গেম ভেরিয়েবল ও বোর্ড সেটআপ (৪টি ফল ফিক্সড)
+const ROWS = 8, COLS = 8;
+let activeTypes = 4; // সবসময় ৪টি ফল চলবে
+let grid = [], specials = [], jelly = [], crates = [];
+let score = 0, moves = 25, frostLeft = 20, selLvl = 1, busy = false;
+let missionType = 'jelly', targetFruitId = 0;
+let dragStart = null, activeTool = null, isBonusRunning = false;
+const boardEl = document.getElementById('board');
 
 function setupLevelMission(lvl) {
   crates = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
   const modes = ['jelly', 'fruit', 'box', 'juice'];
   missionType = lvl === 1 ? 'jelly' : modes[(lvl - 1) % modes.length];
-  targetFruitId = lvl % activeTypes;
-
-  // ১. আলাদা আকৃতির বোর্ড (Diamond, Cross, Donut, Small)
-  const shapeIdx = lvl % 5;
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      if (shapeIdx === 1 && (Math.abs(r - 3.5) + Math.abs(c - 3.5) > 4.5)) grid[r][c] = -2;
-      else if (shapeIdx === 2 && ((r < 2 || r > 5) && (c < 2 || c > 5))) grid[r][c] = -2;
-      else if (shapeIdx === 3 && (r >= 3 && r <= 4 && c >= 3 && c <= 4)) grid[r][c] = -2;
-      else if (shapeIdx === 4 && (r === 0 || r === 7 || c === 0 || c === 7)) grid[r][c] = -2;
-    }
-  }
+  targetFruitId = (lvl - 1) % activeTypes;
 }
-function populateMissionItems(lvl) {
+
+function initBoardData(lvl) {
+  selLvl = lvl;
+  activeTypes = 4;
   setupLevelMission(lvl);
-  let count = 0;
+  moves = Math.max(18, 30 - Math.floor(lvl / 15));
+  score = 0;
+  frostLeft = 0;
 
-  if (missionType === 'jelly') {
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-      if (grid[r][c] >= 0 && (r + c + lvl) % 3 === 0) { jelly[r][c] = 1; count++; }
-    }
-    totalFrost = frostLeft = Math.max(4, count);
-  } else if (missionType === 'box') {
-    for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) {
-      if (grid[r][c] >= 0 && (r * c + lvl) % 3 === 0) {
-        crates[r][c] = (lvl > 5 && (r + c) % 2 === 0) ? 2 : 1;
-        count += crates[r][c];
-      }
-    }
-    totalFrost = frostLeft = Math.max(4, count);
-  } else if (missionType === 'fruit') {
-    totalFrost = frostLeft = 18 + (lvl % 8) * 3;
-  } else if (missionType === 'juice') {
-    const glasses = lvl > 10 ? 3 : 2;
-    for (let i = 0; i < glasses; i++) {
-      const col = (i * 2 + 1) % COLS;
-      if (grid[0][col] !== -2) { grid[0][col] = 88; count++; }
-    }
-    totalFrost = frostLeft = Math.max(1, count);
-  }
-  updateTargetIconUI();
-}
+  grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+  specials = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+  jelly = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
 
-function updateTargetIconUI() {
-  const tBox = document.getElementById('target');
-  if (!tBox || !tBox.parentElement) return;
-  let iconEl = document.getElementById('mission-icon-badge');
-  if (!iconEl) {
-    iconEl = document.createElement('span');
-    iconEl.id = 'mission-icon-badge';
-    iconEl.style.cssText = 'display:inline-flex;align-items:center;margin-right:5px;font-size:18px;';
-    tBox.parentElement.insertBefore(iconEl, tBox);
-  }
-  if (missionType === 'fruit') iconEl.innerHTML = `<img src="${RAW_FRUITS[targetFruitId]}" style="width:22px;height:22px;object-fit:contain;">`;
-  else if (missionType === 'box') iconEl.innerHTML = '📦';
-  else if (missionType === 'juice') iconEl.innerHTML = '🍹';
-  else iconEl.innerHTML = '❄️';
-}
-
- let unlockedLvl = parseInt(localStorage.getItem('fruit_lvl') || '1');
-let selLvl = unlockedLvl, gold = 0, score = 0, activeTypes = 4, grid = [], jelly = [], specials = [], moves = 28, frostLeft = 10, totalFrost = 10, sel = null, busy = false, sx = 0, sy = 0, tCell = null;
-const ROWS = 8, COLS = 8, boardEl = document.getElementById('board');
-const FRUIT_COLORS = ['#ffd100', '#ff0a54', '#70e000', '#ff7b00', '#3a86ff'];
-let aCtx = null, gTimer = null, step = 0;
-const getAc = () => (aCtx = aCtx || new (window.AudioContext || window.webkitAudioContext)(), aCtx.state === 'suspended' && aCtx.resume(), aCtx);
-function tone(f1, f2, d, tp = 'sine', v = 0.35, dl = 0) {
-  if (!document.getElementById('snd-toggle')?.checked) return;
-  try {
-    const c = getAc(), t = c.currentTime + dl, o = c.createOscillator(), g = c.createGain();
-    o.type = tp; o.frequency.setValueAtTime(f1, t);
-    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-    g.gain.setValueAtTime(0.01, t); g.gain.linearRampToValueAtTime(v, t + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.001, t + d);
-    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02);
-  } catch (e) {}
-}
-const SFX = {
-  bg: new Audio('Background .mp3'),
-  bomb: new Audio('Bomb blast.mp3'),
-  line: new Audio('Clear line.mp3'),
-  click: new Audio('Click button .mp3'),
-  fruitBlast: new Audio('Fruit blast.mp3'),
-  drop: new Audio('Fruit going down.mp3'),
-  rocket: new Audio('Roket blast.wav'),
-  star: new Audio('Star receiver .mp3'),
-  superBlast: new Audio('Super blast retro (mp3cut.net).wav'),
-  collectTop: new Audio('Upore fruit:tiles collect.mp3'),
-  coin: new Audio('coin-recieved-230517.mp3')
-};
-
-SFX.bg.loop = true;
-// সব সাউন্ড আগে থেকেই মেমোরিতে লোড করে রাখা (যাতে একদম দেরি না হয়)
-Object.values(SFX).forEach(a => { a.preload = 'auto'; a.load(); });
- SFX.bg.volume = 0.32;
-
-const lastSfxTime = {};
-
-function playSound(k) {
-    const a = SFX[k];
-    if (!a || (typeof muted !== 'undefined' && muted) || window.sfxMuted) return;
-    if (k === 'bg') {
-        if (!document.hidden && a.paused) a.play().catch(() => {});
-        return;
-    }
-
-    // স্প্যাম প্রোটেকশন: একই সাউন্ড ৭৫ মিলিসেকেন্ডের মধ্যে বারবার বেজে বিকট শব্দ করবে না
-    const now = performance.now();
-    if (lastSfxTime[k] && now - lastSfxTime[k] < 75) return;
-    lastSfxTime[k] = now;
-
-    a.pause();
-    a.currentTime = 0;
-
-    // রকেট ও লাইন ক্লিয়ারের পিচ সামান্য ভিন্ন হবে যাতে একঘেয়ে না শোনায়
-    if (k === 'rocket' || k === 'line' || k === 'superBlast') {
-        a.playbackRate = 1.25 + (Math.random() * 0.15);
-        a.volume = 0.72;
-    } else if (k === 'bomb') {
-        a.playbackRate = 1.0;
-        a.volume = 0.85;
-    } else if (k === 'collectTop' || k === 'coin' || k === 'fruitBlast') {
-        a.playbackRate = 1.05 + (Math.random() * 0.1);
-        a.volume = 0.45; // পয়েন্ট ও ফল ফাটার শব্দ ব্যাকগ্রাউন্ডে মিষ্টি ও হালকা থাকবে
-    } else {
-        a.playbackRate = 1.0;
-        a.volume = 0.80;
-    }
-
-    a.play().catch(() => {});
-}
-
-const playSwipe = () => playSound('drop');
-function playBlast(cb = 1, sp = false) {
-  playSound(sp ? 'bomb' : 'fruitBlast');
-}
-const playWin = () => playSound('star');
-function runGameBgm() { playSound('bg'); }
-
-document.addEventListener('pointerdown', (e) => {
-  runGameBgm();
-  if (e.target.closest('button, .btn, .level-node, .b-item')) playSound('click');
-});
-
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) SFX.bg.pause();
-  else playSound('bg');
-});
-window.addEventListener('pagehide', () => SFX.bg.pause());
-
-function spawnFloatScore(cell, pts) {
-  const rect = cell.getBoundingClientRect();
-  const el = document.createElement('div');
-  el.className = 'float-score';
-  el.innerText = pts;
-  el.style.left = (rect.left + rect.width / 2 - 15) + 'px';
-  el.style.top = (rect.top + rect.height / 2 - 15) + 'px';
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 850);
-}
-
-function triggerLaserBeam(cell, isHorizontal) {
-  if (!cell) return;
-  const rect = cell.getBoundingClientRect();
-  const beam = document.createElement('div');
-  beam.className = isHorizontal ? 'flash-streak-h' : 'flash-streak-v';
-  if (isHorizontal) beam.style.top = (rect.top + rect.height / 2 - 17) + 'px';
-  else beam.style.left = (rect.left + rect.width / 2 - 17) + 'px';
-  document.body.appendChild(beam);
-  setTimeout(() => beam.remove(), 440);
-}
-let activeBits = 0;
-function blastFX(cell, fruitIdx, pts = 10) {
-  if (!cell) return;
-  if (typeof spawnFloatScore === 'function') spawnFloatScore(cell, pts);
-  if (cell.firstElementChild) cell.firstElementChild.classList.add('instant-pop');
-}
-
- async function old_superLightningBlast(srcCell, targetCells) {
-  if (!srcCell || !targetCells.length) return;
-  targetCells.forEach((cell, i) => {
-    setTimeout(() => {
-      zap(srcCell, cell);
-      if (cell.firstElementChild) cell.firstElementChild.classList.add('target-shock');
-    }, i * 25);
-  });
-  await wait(Math.min(450, targetCells.length * 25 + 150));
-}
-
-function goScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
-function openPop(id) { document.getElementById(id).style.display = 'flex'; }
-function closePop(id) { document.getElementById(id).style.display = 'none'; }
-
-function askLevel(l) {
-  selLvl = l;
-  const isHard = (l % 10 === 0);
-  document.getElementById('pop-lvl').innerHTML = isHard ? 'Level ' + l + ' <span style="display:block;font-size:14px;color:#ff0a54;margin-top:4px;">🔥 HARD LEVEL</span>' : 'Level ' + l;
-  openPop('level-pop');
-}
-
-function startLevel() {
-  playBlast(2);
-  closePop('level-pop');
-  const tipEl = document.getElementById('level-tip-screen');
-  const visEl = document.getElementById('tip-visual');
-  if (visEl) {
-    visEl.innerHTML = '<div style="width:44px;height:44px;">' + SVG_FRUITS[0] + '</div><div style="width:44px;height:44px;">' + SVG_FRUITS[0] + '</div><div style="width:44px;height:44px;">' + SVG_FRUITS[0] + '</div><div style="width:44px;height:44px;">' + SVG_FRUITS[0] + '</div><span style="font-weight:900;">=</span><div style="width:48px;height:48px;">' + getSpImg(1, 0) + '</div>';
-  }
-  if (tipEl) tipEl.style.display = 'flex';
-
-  setTimeout(() => {
-    if (tipEl) tipEl.style.display = 'none';
-    const isHard = (selLvl % 10 === 0);
-    moves = isHard ? 18 : (selLvl <= 10 ? 28 : 24);
-    activeTypes = selLvl <= 15 ? 4 : 5;
-    score = 0;
-    document.getElementById('lvl-badge').innerText = 'LEVEL ' + selLvl;
-    goScreen('game-screen');
-    initGame();
-  }, 1400);
-}
-
-function initGame() {
-  boardEl.innerHTML = ''; grid = []; jelly = []; specials = []; frostLeft = 0;
-  const isHard = (selLvl % 10 === 0);
-  const pat = selLvl % 4;
   for (let r = 0; r < ROWS; r++) {
-    grid[r] = []; jelly[r] = []; specials[r] = [];
     for (let c = 0; c < COLS; c++) {
-      specials[r][c] = 0; jelly[r][c] = 0;
-      let isVoid = false;
-      if ((r === 0 || r === 7) && (c === 0 || c === 7)) isVoid = true;
-      else if (pat === 1 && (r === 0 || r === 7) && (c === 1 || c === 6)) isVoid = true;
-
-      if (isVoid) {
+      // লেভেল অনুযায়ী সুন্দর বোর্ড শেপ (কোণা কাটা বা মাঝখানে ফাঁকা)
+      if ((lvl % 4 === 2 && (r === 0 || r === 7) && (c === 0 || c === 7)) ||
+          (lvl % 4 === 3 && (r === 3 || r === 4) && (c === 3 || c === 4))) {
         grid[r][c] = -2;
-      } else {
-        let t;
-        do { t = Math.floor(Math.random() * activeTypes); }
-        while ((c >= 2 && grid[r][c-1] === t && grid[r][c-2] === t) || (r >= 2 && grid[r-1][c] === t && grid[r-2][c] === t));
-        grid[r][c] = t;
-
-        if (!isHard && selLvl <= 5) {
-          if (r >= 3 && r <= 4 && c >= 3 && c <= 4) { jelly[r][c] = 1; frostLeft++; }
-        } else if (isHard) {
-          if (r >= 2 && r <= 5 && c >= 2 && c <= 5 && (r + c) % 2 === 0) { jelly[r][c] = 1; frostLeft++; }
-        } else {
-          if ((r === 2 || r === 5) && c >= 2 && c <= 5) { jelly[r][c] = 1; frostLeft++; }
-        }
+        continue;
       }
 
+      let f;
+      do {
+        f = Math.floor(Math.random() * activeTypes);
+      } while (
+        (c >= 2 && grid[r][c - 1] === f && grid[r][c - 2] === f) ||
+        (r >= 2 && grid[r - 1][c] === f && grid[r - 2][c] === f)
+      );
+      grid[r][c] = f;
+
+      if (missionType === 'jelly' && r >= 2 && r <= 5 && c >= 2 && c <= 5) {
+        jelly[r][c] = 1;
+        frostLeft++;
+      } else if (missionType === 'box' && r >= 3 && r <= 6 && c >= 1 && c <= 6) {
+        crates[r][c] = (r === 4 || r === 5) ? 2 : 1;
+        frostLeft++;
+      }
+    }
+  }
+
+  if (missionType === 'fruit') frostLeft = 24 + Math.min(20, lvl);
+  if (missionType === 'juice') {
+    frostLeft = 3;
+    grid[0][2] = 88;
+    grid[0][5] = 88;
+  }
+
+  buildBoardDOM();
+  drawBoard();
+  updUI();
+}
+
+function buildBoardDOM() {
+  if (!boardEl) return;
+  boardEl.innerHTML = '';
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
       const cell = document.createElement('div');
-      cell.className = grid[r][c] === -2 ? 'cell void' : 'cell';
-      cell.dataset.r = r; cell.dataset.c = c;
-      cell.appendChild(document.createElement('div'));
-      cell.addEventListener('touchstart', tStart, {passive: false});
-      cell.addEventListener('touchend', tEnd, {passive: false});
-      cell.addEventListener('mousedown', () => tapCell(r, c));
+      cell.className = 'cell' + (grid[r][c] === -2 ? ' hole' : '');
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+      const inner = document.createElement('div');
+      inner.className = 'cell-inner';
+      cell.appendChild(inner);
+
+      cell.onpointerdown = e => onCellDown(r, c, e);
+      cell.onpointerenter = () => onCellEnter(r, c);
       boardEl.appendChild(cell);
     }
   }
-    populateMissionItems(selLvl);
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    if (grid[r][c] === -2 && boardEl.children[r * COLS + c]) {
-      boardEl.children[r * COLS + c].className = 'cell void';
-    }
-  }
-  drawBoard(); updUI();
-}
- function showTutorialHint() {
-  const hand = document.getElementById('guide-hand');
-  if (!hand || selLvl > 2) { if (hand) hand.style.display = 'none'; return; }
-  const cells = boardEl.children;
-  if (cells && cells[27]) {
-    const rect = cells[27].getBoundingClientRect();
-    hand.style.left = (rect.left + 10) + 'px';
-    hand.style.top = (rect.top + 15) + 'px';
-    hand.style.display = 'block';
-  }
-}
-
-function shuffleBoard() {
-  if (busy) return; playBlast(3);
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (grid[r][c] >= 0 && grid[r][c] < activeTypes) grid[r][c] = Math.floor(Math.random() * activeTypes);
-  drawBoard();
 }
 
 function drawBoard() {
+  if (!boardEl) return;
   const cells = boardEl.children;
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
-      const cell = cells[r * COLS + c], v = grid[r][c], sp = specials[r][c], hasJelly = jelly[r][c] === 1;
-      cell.classList.toggle('selected', sel && sel.r === r && sel.c === c);
-      cell.classList.toggle('bomb', sp === 2 || sp === 4);
-      cell.classList.toggle('rainbow', sp === 3);
-      if (v === -2) continue;
-
-      const wrap = cell.firstChild;
-      wrap.className = 'fruit-wrap';
-      wrap.style.opacity = '1';
-      wrap.style.transform = 'scale(1)';
-
-             const crateVal = (crates[r] && crates[r][c]) ? crates[r][c] : 0;
-      const curKey = v + '_' + sp + '_' + (hasJelly ? 1 : 0) + '_' + crateVal;
-      if (wrap.dataset.k !== curKey) {
-        wrap.dataset.k = curKey;
-        let inner = v === 88 ? '<div class="juice-item">🍹</div>' : (sp > 0 ? getSpImg(sp, v) : (SVG_FRUITS[v] || ''));
-        if (hasJelly) inner += '<div class="jelly-bag"></div>';
-        if (crateVal === 1) inner += '<div class="wood-box"></div>';
-        else if (crateVal === 2) inner += '<div class="wood-box wood-double"></div>';
-        wrap.innerHTML = inner;
+      const cell = cells[r * COLS + c];
+      if (!cell) continue;
+      if (grid[r][c] === -2) {
+        cell.className = 'cell hole';
+        cell.firstChild.innerHTML = '';
+        continue;
       }
-    }
-   }
-        for (let c = 0; c < COLS; c++) {
-    let lastValid = null;
-    for (let r = 0; r < ROWS; r++) {
-      const cell = boardEl.children[r * COLS + c];
-      if (cell) {
-        cell.classList.remove('exit-bottom');
-        if (!cell.classList.contains('void')) lastValid = cell;
+      cell.className = 'cell';
+      const v = grid[r][c];
+      const sp = specials[r][c];
+      const hasJelly = jelly[r][c] === 1;
+      const crateVal = crates[r][c] || 0;
+      const key = `${v}_${sp}_${hasJelly ? 1 : 0}_${crateVal}`;
+
+      if (cell.firstChild.dataset.k !== key) {
+        cell.firstChild.dataset.k = key;
+        let html = '';
+        if (v === 88) html = '<div class="juice-item">🍹</div>';
+        else if (sp > 0) html = getSpImg(sp);
+        else if (v >= 0 && SVG_FRUITS[v]) html = SVG_FRUITS[v];
+
+        if (hasJelly) html += '<div class="jelly-bag"></div>';
+        if (crateVal === 1) html += '<div class="wood-box"></div>';
+        else if (crateVal === 2) html += '<div class="wood-box wood-double"></div>';
+        cell.firstChild.innerHTML = html;
       }
-    }
-    if (missionType === 'juice' && lastValid) {
-      lastValid.classList.add('exit-bottom');
-    }
-  }
-  showTutorialHint();
-    for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      const cell = boardEl.children[r * COLS + c];
-      if (!cell || cell.classList.contains('void')) continue;
-      const isVoid = (rr, cc) => rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS || boardEl.children[rr * COLS + cc].classList.contains('void');
-      const t = isVoid(r - 1, c);
-      const b = isVoid(r + 1, c);
-      const l = isVoid(r, c - 1);
-      const rt = isVoid(r, c + 1);
-      cell.style.setProperty('border-radius', (t && l ? '14px ' : '0px ') + (t && rt ? '14px ' : '0px ') + (b && rt ? '14px ' : '0px ') + (b && l ? '14px' : '0px'), 'important');
     }
   }
 }
 
-function tStart(e) {
-  e.preventDefault();
-  const hand = document.getElementById('guide-hand');
-  if (hand) hand.style.display = 'none';
-  if (busy) return;
-  sx = e.touches[0].clientX; sy = e.touches[0].clientY;
-  tCell = {r: +this.dataset.r, c: +this.dataset.c};
+// ৬. সোয়াইপ এবং বুস্টার ট্যাপ লজিক
+function onCellDown(r, c, e) {
+  if (busy || grid[r][c] === -2) return;
+  if (activeTool) {
+    useToolAt(r, c);
+    return;
+  }
+  // সরাসরি স্পেশাল বুস্টারে ডাবল ট্যাপ করলে ফেটে যাবে
+  if (specials[r][c] > 0 && dragStart && dragStart.r === r && dragStart.c === c) {
+    dragStart = null;
+    triggerSingleBooster(r, c);
+    return;
+  }
+  dragStart = { r, c, x: e.clientX, y: e.clientY };
 }
-function tEnd(e) {
-  e.preventDefault(); if (busy || !tCell) return;
-  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-  if (Math.abs(dx) < 15 && Math.abs(dy) < 15) { tapCell(tCell.r, tCell.c); return; }
-  let nr = tCell.r, nc = tCell.c;
-  if (Math.abs(dx) > Math.abs(dy)) nc += dx > 0 ? 1 : -1; else nr += dy > 0 ? 1 : -1;
-  if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) { sel = null; swapTry(tCell.r, tCell.c, nr, nc); }
-  tCell = null;
+
+function onCellEnter(r, c) {
+  if (!dragStart || busy || grid[r][c] === -2) return;
+  const dr = Math.abs(r - dragStart.r);
+  const dc = Math.abs(c - dragStart.c);
+  if (dr + dc === 1) {
+    const s = dragStart;
+    dragStart = null;
+    swapTry(s.r, s.c, r, c);
+  }
 }
-function tapCell(r, c) {
-  const hand = document.getElementById('guide-hand');
-  if (hand) hand.style.display = 'none';
-  if (busy || grid[r][c] < 0) return;
-  if (!sel) { sel = {r, c}; drawBoard(); return; }
-  if (Math.abs(sel.r - r) + Math.abs(sel.c - c) === 1) { const r1 = sel.r, c1 = sel.c; sel = null; swapTry(r1, c1, r, c); }
-  else { sel = {r, c}; drawBoard(); }
+
+window.addEventListener('pointerup', () => { dragStart = null; });
+
+async function triggerSingleBooster(r, c) {
+  busy = true;
+  moves--;
+  updUI();
+  await runM({ matches: [{ r, c }], newSpecials: [] }, 1);
+  checkEnd();
+  busy = false;
 }
 
 async function swapTry(r1, c1, r2, c2) {
-  if (grid[r1][c1] === -2 || grid[r2][c2] === -2) return;
+  if (busy || crates[r1][c1] > 0 || crates[r2][c2] > 0) return;
   busy = true;
-  playSwipe();
-  const f1 = grid[r1][c1], f2 = grid[r2][c2], s1 = specials[r1][c1], s2 = specials[r2][c2];
-  grid[r1][c1] = f2; grid[r2][c2] = f1;
-  specials[r1][c1] = s2; specials[r2][c2] = s1;
-  drawBoard(); await wait(180);
 
-    let rbPos = null, targetFruit = -1;
-  if (specials[r1][c1] === 3 && grid[r2][c2] >= 0) { rbPos = {r: r1, c: c1}; targetFruit = grid[r2][c2]; }
-  else if (specials[r2][c2] === 3 && grid[r1][c1] >= 0) { rbPos = {r: r2, c: c2}; targetFruit = grid[r1][c1]; }
+  // সোয়াইপ অদলবদল
+  [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
+  [specials[r1][c1], specials[r2][c2]] = [specials[r2][c2], specials[r1][c1]];
+  drawBoard();
+  await wait(140);
 
-    if (rbPos) {
-    try {
-      moves--; updUI();
-      const cells = boardEl.children, srcCell = cells[rbPos.r * COLS + rbPos.c];
-      const pick = (targetFruit >= 0 && targetFruit < 5) ? targetFruit : Math.floor(Math.random() * 5);
-      let zapMatches = [{r: rbPos.r, c: rbPos.c}];
-      let targetCells = [];
-      for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-          if (grid[r][c] === pick && !(r === rbPos.r && c === rbPos.c)) {
-            zapMatches.push({r, c});
-            if (cells[r * COLS + c]) targetCells.push(cells[r * COLS + c]);
-          }
-        }
-      }
-      specials[rbPos.r][rbPos.c] = 0;
-       playSound('superBlast');
-      await superLightningBlast(srcCell, targetCells);
-      await runM({ matches: zapMatches, newSpecials: [] });
-      checkEnd();
-    } finally {
-      busy = false;
-    }
+  // রেইনবো সুপার ব্লাস্ট (type 3) যেকোনো ফলের সাথে সোয়াইপ করলে
+  if (specials[r1][c1] === 3 || specials[r2][c2] === 3) {
+    const sbR = specials[r1][c1] === 3 ? r1 : r2;
+    const sbC = specials[r1][c1] === 3 ? c1 : c2;
+    const otherF = specials[r1][c1] === 3 ? grid[r2][c2] : grid[r1][c1];
+    grid[sbR][sbC] = (otherF >= 0 && otherF < activeTypes) ? otherF : 0;
+    moves--;
+    updUI();
+    await runM({ matches: [{ r: r1, c: c1 }, { r: r2, c: c2 }], newSpecials: [] }, 1);
+    checkEnd();
+    busy = false;
     return;
   }
 
-  if (s1 > 0 && s2 > 0) {
-    try {
-      moves--; updUI();
-      await runM({ matches: [{r: r1, c: c1}, {r: r2, c: c2}], newSpecials: [] }, 2);
-      checkEnd();
-    } finally {
-      busy = false;
-    }
+  // যেকোনো দুটি স্পেশাল বুস্টার একসাথে সোয়াইপ করলে
+  if (specials[r1][c1] > 0 || specials[r2][c2] > 0) {
+    const res = findM();
+    const mList = [{ r: r1, c: c1 }, { r: r2, c: c2 }, ...res.matches];
+    moves--;
+    updUI();
+    await runM({ matches: mList, newSpecials: res.newSpecials }, 1);
+    checkEnd();
+    busy = false;
     return;
   }
 
-    let res = findM();
-
-  // যদি সাধারণ ৩টি না মিলে, তবে চেক করবে সোয়াপ করা ঘরের কোনোটিতে বুস্টার (sp: 1, 2, 4) আছে কি না
-  if (!res.matches.length) {
-    const checkCells = [{ r: r1, c: c1 }, { r: r2, c: c2 }];
-    for (let i = 0; i < checkCells.length; i++) {
-      const p = checkCells[i];
-      const sp = specials[p.r][p.c];
-      const col = grid[p.r][p.c];
-      if (sp > 0 && sp !== 3 && col >= 0) {
-        const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
-        const found = [p];
-        for (let d = 0; d < dirs.length; d++) {
-          const nr = p.r + dirs[d][0];
-          const nc = p.c + dirs[d][1];
-          if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] === col) {
-            found.push({ r: nr, c: nc });
-          }
-        }
-        // বুস্টারের সাথে ওই কালারের অন্তত ১টি ফল পাশাপাশি থাকলেই ফাটবে!
-        if (found.length >= 2) {
-          res = { matches: found, newSpecials: [] };
-          break;
-        }
-      }
-    }
+  const res = findM();
+  if (res.matches.length > 0) {
+    moves--;
+    updUI();
+    await runM(res, 1);
+    checkEnd();
+  } else {
+    // ম্যাচ না হলে আবার আগের জায়গায় ফিরে যাবে
+    playSound('invalid');
+    [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
+    [specials[r1][c1], specials[r2][c2]] = [specials[r2][c2], specials[r1][c1]];
+    drawBoard();
   }
-
-  // যদি এরপরও ম্যাচ না হয়, তবে আগের জায়গায় ফিরে যাবে
-  if (!res.matches.length) {
-    grid[r1][c1] = f1; grid[r2][c2] = f2;
-    specials[r1][c1] = s1; specials[r2][c2] = s2;
-    drawBoard(); await wait(100); busy = false; return;
-  }
-
-  moves--; updUI(); await runM(res, 1); checkEnd(); busy = false;
+  busy = false;
 }
-      
-// ১. নতুন ও পরিষ্কার ম্যাচ ও বুস্টার তৈরির লজিক (রকেট, চিপস, বম্ব ও সুপার ব্লাস্ট)
+
+// ৭. ম্যাচ ও ৪টি বুস্টার তৈরির লজিক
 function findM() {
   let hSet = new Set(), vSet = new Set(), sqSet = new Set();
   let newSpecials = [];
 
-  // ক) ২x২ বর্গাকারে ৪টি ফল মিললে -> চিপস প্যাকেট (type: 1)
+  // ২x২ বর্গাকারে ৪টি ফল -> চিপস প্যাকেট (1)
   for (let r = 0; r < ROWS - 1; r++) {
     for (let c = 0; c < COLS - 1; c++) {
       let t = grid[r][c];
@@ -562,7 +349,7 @@ function findM() {
     }
   }
 
-  // খ) পাশাপাশি (Horizontal) ৩, ৪ বা ৫টি ফল মিললে
+  // পাশাপাশি (Horizontal) ৩, ৪ বা ৫টি ফল
   for (let r = 0; r < ROWS; r++) {
     let c = 0;
     while (c < COLS) {
@@ -572,16 +359,15 @@ function findM() {
         while (c + len < COLS && grid[r][c + len] === t) len++;
         if (len >= 3) {
           for (let i = 0; i < len; i++) hSet.add(`${r},${c + i}`);
-          // ৪টি সোজা মিললে -> রকেট (type: 4), ৫টি সোজা মিললে -> সুপার ব্লাস্ট (type: 3)
-          if (len === 4) newSpecials.push({ r, c: c + 1, type: 4, fruit: t });
-          else if (len >= 5) newSpecials.push({ r, c: c + 2, type: 3, fruit: t });
+          if (len === 4) newSpecials.push({ r, c: c + 1, type: 4, fruit: t }); // রকেট
+          else if (len >= 5) newSpecials.push({ r, c: c + 2, type: 3, fruit: t }); // সুপার ব্লাস্ট
         }
         c += len;
       } else c++;
     }
   }
 
-  // গ) উপর-নিচ (Vertical) এবং L বা T শেপে মিললে -> বম্ব (type: 2)
+  // উপর-নিচ (Vertical) এবং L বা T শেপ -> বম্ব (2)
   for (let c = 0; c < COLS; c++) {
     let r = 0;
     while (r < ROWS) {
@@ -596,7 +382,7 @@ function findM() {
             if (hSet.has(key) && !isLT) {
               isLT = true;
               newSpecials = newSpecials.filter(s => s.r !== r + i && s.c !== c);
-              newSpecials.push({ r: r + i, c, type: 2, fruit: t });
+              newSpecials.push({ r: r + i, c, type: 2, fruit: t }); // বম্ব
             }
             vSet.add(key);
           }
@@ -618,9 +404,7 @@ function findM() {
   return { matches, newSpecials };
 }
 
-// খালি ফাংশন যাতে কোথাও এরর না আসে
-function proBlastLight() {}
-
+// ৮. ব্লাস্ট ও স্মুথ স্লাইড গ্র্যাভিটি ইঞ্জিন
 async function runM(res, combo = 1) {
   const cells = boardEl.children;
   let toClear = new Set(res.matches.map(m => `${m.r},${m.c}`));
@@ -660,18 +444,18 @@ async function runM(res, combo = 1) {
           }
         }
       } else if (sp === 3) {
-        // ৫-কালার সুপার ব্লাস্ট: লেজার রশ্মি দিয়ে ওই রঙের সব ফল ফাটানো
+        // রেইনবো সুপার ব্লাস্ট: লেজার দিয়ে ওই রঙের সব ফল ফাটানো
         const tf = (grid[r][c] >= 0 && grid[r][c] < activeTypes) ? grid[r][c] : Math.floor(Math.random() * activeTypes);
         for (let rr = 0; rr < ROWS; rr++) {
           for (let cc = 0; cc < COLS; cc++) {
             if (grid[rr][cc] === tf) {
               toClear.add(`${rr},${cc}`);
-              if (typeof zap === 'function') zap(srcCell, cells[rr * COLS + cc]);
+              zap(srcCell, cells[rr * COLS + cc]);
             }
           }
         }
       } else if (sp === 4) {
-        // রকেট: ঘুরে গিয়ে কাঠের বক্স, বরফ বা টার্গেট ফলে আঘাত করবে
+        // লাল রকেট: বাঁকা হয়ে ঘুরে টার্গেটে আঘাত করবে
         let tg = [];
         for (let rr = 0; rr < ROWS; rr++) {
           for (let cc = 0; cc < COLS; cc++) {
@@ -690,7 +474,7 @@ async function runM(res, combo = 1) {
         if (tg.length) {
           const p = tg[Math.floor(Math.random() * tg.length)];
           toClear.add(`${p.r},${p.c}`);
-          rkts.push({ from: srcCell, to: cells[p.r * COLS + p.c], fruit: grid[r][c] });
+          rkts.push({ from: srcCell, to: cells[p.r * COLS + p.c] });
         }
       }
     });
@@ -699,12 +483,10 @@ async function runM(res, combo = 1) {
   if (hasSpecialBlast) playSound('bomb');
   else playSound('pop', combo);
 
-  // রকেটগুলো ঘুরে উড়ে টার্গেটে আঘাত করবে
-  if (rkts.length && typeof flyRkt === 'function') {
-    await Promise.all(rkts.map(x => flyRkt(x.from, x.to, x.fruit)));
+  if (rkts.length) {
+    await Promise.all(rkts.map(x => flyRkt(x.from, x.to)));
   }
 
-  // সব ফাটা ফলের ওপর ব্লাস্ট ইফেক্ট ও ঘর ফাঁকা করা
   toClear.forEach(key => {
     const [r, c] = key.split(',').map(Number);
     const cell = cells[r * COLS + c];
@@ -712,24 +494,24 @@ async function runM(res, combo = 1) {
     const pts = (specials[r][c] > 0 ? 150 : 50) * combo;
     score += pts;
 
-    if (typeof blastFX === 'function') blastFX(cell, fVal, pts);
+    blastFX(cell, fVal, pts);
 
     if (missionType === 'fruit' && fVal === targetFruitId) {
       frostLeft--;
-      if (typeof flyToTarget === 'function') flyToTarget(cell, fVal);
+      flyToTarget(cell, fVal);
     }
     if (jelly[r][c] === 1) {
       jelly[r][c] = 0;
       if (missionType === 'ice') {
         frostLeft--;
-        if (typeof flyToTarget === 'function') flyToTarget(cell, 'ice');
+        flyToTarget(cell, 'ice');
       }
     }
     if (crates[r] && crates[r][c] > 0) {
       crates[r][c]--;
       if (crates[r][c] === 0 && missionType === 'box') {
         frostLeft--;
-        if (typeof flyToTarget === 'function') flyToTarget(cell, 'box');
+        flyToTarget(cell, 'box');
       }
     }
 
@@ -741,7 +523,6 @@ async function runM(res, combo = 1) {
     }
   });
 
-  // নতুন তৈরি হওয়া বুস্টার বোর্ডে বসানো
   res.newSpecials.forEach(ns => {
     const spType = ns.type || ns.sp;
     const fId = (typeof ns.fruit === 'number') ? ns.fruit : Math.floor(Math.random() * activeTypes);
@@ -750,9 +531,9 @@ async function runM(res, combo = 1) {
   });
 
   updUI();
-  await wait(110);
+  await wait(115);
 
-  // গ্র্যাভিটি: উপর থেকে ফলগুলো স্লাইড করে নিচে নামবে
+  // গ্র্যাভিটি: উপর থেকে একটার পর একটা ফল নিচে নামবে
   for (let c = 0; c < COLS; c++) {
     let colItems = [];
     for (let r = ROWS - 1; r >= 0; r--) {
@@ -792,253 +573,32 @@ async function runM(res, combo = 1) {
   drawBoard();
   await wait(140);
 
+  if (missionType === 'juice') {
+    let collected = false;
+    for (let c = 0; c < COLS; c++) {
+      for (let r = ROWS - 1; r >= 0; r--) {
+        if (grid[r][c] === -2) continue;
+        if (grid[r][c] === 88) {
+          const cell = boardEl.children[r * COLS + c];
+          flyToTarget(cell, 88);
+          grid[r][c] = Math.floor(Math.random() * activeTypes);
+          frostLeft--;
+          score += 200;
+          collected = true;
+        }
+        break;
+      }
+    }
+    if (collected) {
+      drawBoard();
+      updUI();
+      await wait(100);
+    }
+  }
+
   const nxt = findM();
   if (nxt.matches.length) await runM(nxt, combo + 1);
 }
-
-function updUI() {
-  document.getElementById('moves').innerText = moves;
-  document.getElementById('target').innerText = Math.max(0, frostLeft);
-  document.getElementById('score-val').innerText = score.toLocaleString();
-  document.getElementById('progress').style.width = Math.min(100, ((totalFrost - frostLeft) / totalFrost) * 100) + '%';
-  playSound('collectTop');
-}
-
-let isBonusRunning = false;
-
-async function checkEnd() {
-  const hand = document.getElementById('guide-hand');
-  if (hand) hand.style.display = 'none';
-
-  if (frostLeft <= 0) {
-    if (isBonusRunning) return;
-    isBonusRunning = true; busy = true;
-     document.body.classList.add('hide-guide');
-    let skip = false, skipUi = null;
-
-    try {
-      // ১. Level Complete ব্যানার
-      const ban = document.createElement('div');
-      ban.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:10020;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;';
-      ban.innerHTML = '<div style="font-size:64px;">⭐</div><div style="font-size:38px;font-weight:900;color:#fde047;text-align:center;text-shadow:0 4px 0 #92400e;">Level<br>Complete!</div>';
-      document.body.appendChild(ban);
-      playSound('star');
-      await wait(1500);
-      ban.remove();
-
-      // ২. অবশিষ্ট Moves থাকলে বুস্টার বোর্ডে বসা
-      if (moves > 0) {
-        skipUi = document.createElement('div');
-        skipUi.style.cssText = 'position:fixed;inset:0;z-index:10025;display:flex;align-items:flex-end;justify-content:center;padding-bottom:105px;cursor:pointer;color:#fff;font-size:22px;font-weight:900;text-shadow:0 3px 6px #000;';
-        skipUi.innerText = 'Tap To Skip';
-        skipUi.onclick = () => skip = true;
-        document.body.appendChild(skipUi);
-
-        const sRect = document.querySelector('#game-screen .moves-badge').getBoundingClientRect();
-        const sx = sRect.left + 28, sy = sRect.top + 28;
-        const cells = Array.from(document.querySelectorAll('#board .cell:not(.void)'));
-        const landed = [];
-                for (let rr = 0; rr < ROWS; rr++) {
-          for (let cc = 0; cc < COLS; cc++) {
-            if (specials[rr] && specials[rr][cc] > 0) {
-              const existingCell = boardEl.children[rr * COLS + cc];
-              if (existingCell) {
-                landed.push({
-                  r: rr,
-                  c: cc,
-                  cell: existingCell,
-                  isRkt: specials[rr][cc] === 4
-                });
-                specials[rr][cc] = 0;
-              }
-            }
-          }
-        }
-        const used = new Set();
-
-        while (moves > 0 && cells.length) {
-          moves--; document.getElementById('moves').innerText = moves;
-          if (skip) { score += 250; continue; }
-
-          let pool = cells.filter(c => !used.has(c));
-          if (!pool.length) { used.clear(); pool = cells; }
-          const cell = pool[Math.floor(Math.random() * pool.length)];
-          used.add(cell);
-
-          const isRkt = Math.random() > 0.5;
-          const src = isRkt ? SP_IMGS[4] : SP_IMGS[2];
-          const eRect = cell.getBoundingClientRect();
-
-          const fly = document.createElement('img');
-          fly.src = src;
-          fly.style.cssText = `position:fixed;left:${sx}px;top:${sy}px;width:38px;height:38px;z-index:10015;pointer-events:none;transition:all 0.11s ease-out;`;
-          document.body.appendChild(fly);
-          requestAnimationFrame(() => { fly.style.left = (eRect.left + 5) + 'px'; fly.style.top = (eRect.top + 5) + 'px'; });
-          setTimeout(() => fly.remove(), 120);
-
-          if (cell.firstChild) {
-            cell.firstChild.dataset.k = ''; // ক্যাশ রিসেট যাতে পরে ছবি আটকে না থাকে
-            cell.firstChild.innerHTML = `<img src="${src}" class="fruit-img booster-img">`;
-          }
-          landed.push({ r: +cell.dataset.r, c: +cell.dataset.c, cell, isRkt });
-          playSound('click');
-          await wait(500);
-        }
-
-                // ৩. চেইন রিঅ্যাকশন সহ বোনাস বুস্টার ফাটা (একটির ধাক্কায় পাশের বুস্টারও ফাটবে)
-        if (!skip && landed.length) {
-          const gHand = document.getElementById('guide-hand');
-          if (gHand) gHand.remove();
-          await wait(250);
-
-          const poppedSet = new Set();
-
-          for (const b of landed) {
-            const bKey = `${b.r},${b.c}`;
-            if (poppedSet.has(bKey)) continue; // আগেই চেইন রিঅ্যাকশনে ফেটে গেলে বাদ দেবে
-            if (skip) { score += 250; continue; }
-
-            // এই বুস্টারের ধাক্কায় আরও কোন কোন বুস্টার ফাটবে তা বের করা
-            let chainQueue = [b];
-            let allHitKeys = new Set();
-
-            while (chainQueue.length > 0) {
-              const cur = chainQueue.shift();
-              const curKey = `${cur.r},${cur.c}`;
-              if (poppedSet.has(curKey)) continue;
-              poppedSet.add(curKey);
-              score += 250;
-
-              if (cur.isRkt) playSound('rocket'); else playSound('bomb');
-              if (cur.isRkt && typeof triggerLaserBeam === 'function') {
-                triggerLaserBeam(cur.cell, Math.random() > 0.5);
-              } else if (!cur.isRkt && typeof triggerLaserBeam === 'function') {
-                triggerLaserBeam(cur.cell, true);
-                triggerLaserBeam(cur.cell, false);
-              }
-
-              // বর্তমান বুস্টারের এরিয়া বের করা (রকেট হলে সারি/কলাম, বম্ব হলে ৩x৩ ঘর)
-              let area = [{ r: cur.r, c: cur.c }];
-              if (cur.isRkt) {
-                const horiz = Math.random() > 0.5;
-                for (let i = 0; i < COLS; i++) {
-                  if (horiz && grid[cur.r][i] !== -2) area.push({ r: cur.r, c: i });
-                  if (!horiz && grid[i] && grid[i][cur.c] !== -2) area.push({ r: i, c: cur.c });
-                }
-              } else {
-                for (let dr = -1; dr <= 1; dr++) {
-                  for (let dc = -1; dc <= 1; dc++) {
-                    const nr = cur.r + dr, nc = cur.c + dc;
-                    if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] !== -2) {
-                      area.push({ r: nr, c: nc });
-                    }
-                  }
-                }
-              }
-
-              // ওই এরিয়ার ভেতর অন্য কোনো বোনাস বুস্টার থাকলে সেটিকেও চেইনে যুক্ত করা
-              area.forEach(pt => {
-                const ptKey = `${pt.r},${pt.c}`;
-                allHitKeys.add(ptKey);
-
-                const otherBooster = landed.find(item => item.r === pt.r && item.c === pt.c);
-                if (otherBooster && !poppedSet.has(ptKey)) {
-                  chainQueue.push(otherBooster);
-                }
-              });
-            }
-
-            // চেইনে ধরা পড়া সব ঘর একসাথে ফাটিয়ে ফাঁকা দেখানো
-            allHitKeys.forEach(ptKey => {
-              const [pr, pc] = ptKey.split(',').map(Number);
-              const targetCell = boardEl.children[pr * COLS + pc];
-              if (targetCell) {
-                const fVal = (grid[pr] && grid[pr][pc] >= 0) ? grid[pr][pc] : 0;
-                if (typeof blastFX === 'function') blastFX(targetCell, fVal, 80);
-                if (targetCell.firstChild) {
-                  targetCell.firstChild.style.opacity = '0';
-                }
-              }
-              if (grid[pr] && grid[pr][pc] !== -2) {
-                grid[pr][pc] = -1;
-                specials[pr][pc] = 0;
-                score += 60;
-              }
-            });
-
-            // ফাটা ঘরগুলো স্পষ্টভাবে ফাঁকা দেখার বিরতি
-            await wait(240);
-
-            // গ্র্যাভিটি: উপরের ফল নিচে নামবে ও নতুন ফল পড়বে
-            for (let c = 0; c < COLS; c++) {
-              let colItems = [];
-              for (let r = ROWS - 1; r >= 0; r--) {
-                if (grid[r][c] !== -2 && grid[r][c] !== -1) {
-                  colItems.push({ f: grid[r][c], sp: specials[r][c] });
-                }
-              }
-              let idx = 0;
-              for (let r = ROWS - 1; r >= 0; r--) {
-                if (grid[r][c] !== -2) {
-                  if (idx < colItems.length) {
-                    grid[r][c] = colItems[idx].f;
-                    specials[r][c] = colItems[idx].sp;
-                    idx++;
-                  } else {
-                    grid[r][c] = Math.floor(Math.random() * activeTypes);
-                    specials[r][c] = 0;
-                  }
-                }
-              }
-            }
-
-            for (let i = 0; i < boardEl.children.length; i++) {
-              if (boardEl.children[i].firstChild) {
-                boardEl.children[i].firstChild.style.opacity = '1';
-              }
-            }
-
-            playSound('drop');
-            drawBoard();
-            updUI();
-
-            // যেসব বুস্টার এখনো ফাটেনি সেগুলো বোর্ডে দেখানো
-            landed.forEach(rem => {
-              const remKey = `${rem.r},${rem.c}`;
-              if (!poppedSet.has(remKey) && grid[rem.r][rem.c] >= 0 && rem.cell.firstChild) {
-                rem.cell.firstChild.innerHTML = `<img src="${rem.isRkt ? SP_IMGS[4] : SP_IMGS[1]}" class="fruit-img">`;
-              }
-            });
-
-            await wait(260);
-          }
-          await wait(300);
-        }
-
-        // স্কিপ চাপলেও যেন কোনো বুস্টার বোর্ডে আটকে না থাকে
-        landed.forEach(b => { if (b.cell.firstChild) b.cell.firstChild.dataset.k = ''; });
-        drawBoard();
-        updUI();
-      }
-
-      // ৪. ফাইনাল স্টার কার্ড ওপেন
-      document.getElementById('win-score').innerText = score.toLocaleString();
-      document.getElementById('win-head').innerHTML = 'Level ' + selLvl + ' Complete!<div class="win-stars">⭐⭐⭐</div>';
-      openPop('win-pop');
-      playSound('star');
-      setTimeout(() => playSound('coin'), 450);
-
-    } finally {
-      if (skipUi) skipUi.remove();
-      isBonusRunning = false; busy = false;
-    document.body.classList.remove('hide-guide');
-    }
-  } else if (moves <= 0) {
-    askLevel(selLvl);
-  }
-}
-
-function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 
 function buildSnakeMap() {
   const box = document.getElementById('map-container');
