@@ -3140,5 +3140,5 @@ function playChipsBagBlast(cellEl) {
   hBeam.style.width = (bRect.width + 30) + 'px';
 
   document.body.append(vBeam, hBeam);
-  setTimeout(() => { vBeam.remove(); hBeam.remove(); }, 500);
+  setTimeout(() => { vBeam.remove(); hBeam.remove(); }, 980);
 }
