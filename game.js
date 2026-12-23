@@ -604,31 +604,32 @@ async function checkEnd() {
         }
         targets.sort((a, b) => a.dist - b.dist);
 
-                // ফলগুলো বোর্ডের ভেতরে থেকেই সাদা বাষ্পের সাথে পাক খেয়ে মাঝখানের বুস্টারে মিশে যাবে
-        const bRect2 = boardEl.getBoundingClientRect();
-        const midX = bRect2.width / 2;
-        const midY = bRect2.height / 2;
+                // ৭x৭ গ্রিডের নিখুঁত স্থানাঙ্ক ব্যবহার করে ফলগুলোকে নিজের ঘর থেকে ঘুরিয়ে মাঝখানের বুস্টারে নেওয়া
+        const cellW = boardEl.clientWidth / COLS;
+        const cellH = boardEl.clientHeight / ROWS;
+        const fSize = cellW * 0.85;
 
         for (const t of targets) {
           const cell = boardEl.children[t.r * COLS + t.c];
-          const item = cell?.firstChild?.firstElementChild;
-          if (item) {
-            const ir = item.getBoundingClientRect();
-            const relX = (ir.left - bRect2.left + ir.width / 2) - midX;
-            const relY = (ir.top - bRect2.top + ir.height / 2) - midY;
+          const img = cell?.querySelector('img');
+          if (img) {
+            // কেন্দ্র (3, 3) থেকে বর্তমান ঘরের (t.r, t.c) নিখুঁত দূরত্ব
+            const relX = (t.c - 3) * cellW;
+            const relY = (t.r - 3) * cellH;
             const r0 = Math.hypot(relX, relY);
             const a0 = Math.atan2(relY, relX);
 
-            const flyer = item.cloneNode(true);
-            flyer.style.cssText = `position:absolute;left:${midX - ir.width / 2}px;top:${midY - ir.height / 2}px;width:${ir.width}px;height:${ir.height}px;z-index:61;pointer-events:none;margin:0;`;
+            const flyer = document.createElement('img');
+            flyer.src = img.src;
+            flyer.style.cssText = `position:absolute;left:${(boardEl.clientWidth - fSize) / 2}px;top:${(boardEl.clientHeight - fSize) / 2}px;width:${fSize}px;height:${fSize}px;object-fit:contain;z-index:61;pointer-events:none;`;
             boardEl.appendChild(flyer);
 
-            // বামদিকে (Counter-clockwise) পুরো ১ চক্কর (2*PI) ঘুরে কেন্দ্রে (0,0) প্রবেশ
+            // বামদিকে পুরো ১ চক্কর পাক খেয়ে একদম মাঝখানের ৫ রঙের বুস্টারে মিশে যাবে
             const frames = [];
             for (let s = 0; s <= 12; s++) {
               const p = s / 12;
               const curR = r0 * (1 - p);
-              const curA = a0 - p * Math.PI * 2.1; // বামদিকে ঘূর্ণন
+              const curA = a0 - p * Math.PI * 2.2;
               const x = Math.cos(curA) * curR;
               const y = Math.sin(curA) * curR;
               frames.push({
