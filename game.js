@@ -199,10 +199,10 @@ function flyRkt(fromEl, toEl) {
     sprite.src = itemSrc;
     sprite.style.cssText = `
       position: fixed;
-      left: ${sx - 22}px;
-      top: ${sy - 22}px;
-      width: 44px;
-      height: 44px;
+      left: 0px;
+      top: 0px;
+      width: 46px;
+      height: 46px;
       object-fit: contain;
       z-index: 10005;
       pointer-events: none;
@@ -213,74 +213,83 @@ function flyRkt(fromEl, toEl) {
     const dist = Math.hypot(dx, dy) || 1;
     const nx = -dy / dist, ny = dx / dist;
     const curveDir = (sx > ex) ? 1 : -1;
-    const arcOffset = Math.min(60, Math.max(30, dist * 0.28)) * curveDir;
-
-    const midX = dx * 0.5 + nx * arcOffset;
-    const midY = dy * 0.5 + ny * arcOffset;
-    const targetAng = Math.atan2(dy - midY, dx - midX) * (180 / Math.PI) + 45;
+    const arcOffset = Math.min(65, Math.max(32, dist * 0.3)) * curveDir;
+    const ctrlX = sx + dx * 0.5 + nx * arcOffset;
+    const ctrlY = sy + dy * 0.5 + ny * arcOffset;
 
     if (typeof playSound === 'function') playSound('rocket');
 
-    const trailColors = [
-      'rgba(255, 255, 255, 0.9)',
-      'rgba(253, 224, 71, 0.85)',
-      'rgba(244, 114, 182, 0.8)',
-      'rgba(56, 189, 248, 0.85)',
-      'rgba(251, 146, 60, 0.85)'
-    ];
+    const trailColors = ['#ffffff', '#fde047', '#ff2a85', '#00e5ff', '#fb923c', '#a855f7'];
+    const duration = 950;
+    const startTime = performance.now();
+    let prevX = sx, prevY = sy, stepCount = 0;
 
-    let active = true;
-    let frameCount = 0;
+    function tick(now) {
+      const p = Math.min(1, (now - startTime) / duration);
+      let curX, curY, angleDeg, scaleVal;
 
-    // রকেট চলার পথে লম্বা ও রঙিন ধোঁয়ার কণা তৈরি
-    function spawnTrail() {
-      if (!active) return;
-      frameCount++;
-      if (frameCount % 2 === 0) {
-        const rect = sprite.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-
-        const puff = document.createElement('div');
-        const col = trailColors[frameCount % trailColors.length];
-        const size = 14 + Math.random() * 10;
-
-        puff.style.cssText = `
-          position: fixed;
-          left: ${cx - size / 2}px;
-          top: ${cy - size / 2}px;
-          width: ${size}px;
-          height: ${size}px;
-          border-radius: 50%;
-          background: radial-gradient(circle, #ffffff 15%, ${col} 55%, transparent 75%);
-          z-index: 10004;
-          pointer-events: none;
-        `;
-        document.body.appendChild(puff);
-
-        puff.animate([
-          { transform: 'scale(1)', opacity: 0.95 },
-          { transform: 'scale(1.8)', opacity: 0.4, offset: 0.5 },
-          { transform: 'scale(2.4)', opacity: 0 }
-        ], { duration: 480, easing: 'ease-out' }).onfinish = () => puff.remove();
+      if (p < 0.38) {
+        // ধাপ ১: নিজের জায়গায় ১ পাক ঘুরবে
+        const sp = p / 0.38;
+        const spinAng = sp * Math.PI * 2;
+        curX = sx - Math.sin(spinAng) * 10;
+        curY = sy - (1 - Math.cos(spinAng)) * 8;
+        angleDeg = sp * 360;
+        scaleVal = 0.85 + Math.sin(sp * Math.PI) * 0.25;
+      } else {
+        // ধাপ ২: বাঁকানো পথে (Bezier Curve) টার্গেট ফলের দিকে উড়ে যাবে
+        const fp = (p - 0.38) / 0.62;
+        const ease = fp * fp * (3 - 2 * fp);
+        const inv = 1 - ease;
+        curX = inv * inv * sx + 2 * inv * ease * ctrlX + ease * ease * ex;
+        curY = inv * inv * sy + 2 * inv * ease * ctrlY + ease * ease * ey;
+        angleDeg = Math.atan2(curY - prevY, curX - prevX) * (180 / Math.PI) + 45;
+        scaleVal = 1.05 - ease * 0.1;
       }
-      requestAnimationFrame(spawnTrail);
-    }
-    requestAnimationFrame(spawnTrail);
 
-    sprite.animate([
-      { transform: 'translate(0px, 0px) rotate(0deg) scale(0.85)', opacity: 1, offset: 0 },
-      { transform: 'translate(-8px, -10px) rotate(180deg) scale(1.08)', opacity: 1, offset: 0.26 },
-      { transform: 'translate(0px, -6px) rotate(360deg) scale(1.12)', opacity: 1, offset: 0.52 },
-      { transform: `translate(${midX * 0.6}px, ${midY * 0.6}px) rotate(${360 + targetAng * 0.5}deg) scale(1.06)`, opacity: 1, offset: 0.76 },
-      { transform: `translate(${dx}px, ${dy}px) rotate(${360 + targetAng}deg) scale(0.95)`, opacity: 1, offset: 0.94 },
-      { transform: `translate(${dx}px, ${dy}px) rotate(${360 + targetAng}deg) scale(1.15)`, opacity: 0, offset: 1 }
-    ], { duration: 1050, easing: 'ease-in-out' }).onfinish = () => {
-      active = false;
-      sprite.remove();
-      if (typeof playSound === 'function') playSound('pop', 2);
-      resolve();
-    };
+      sprite.style.transform = `translate(${curX - 23}px, ${curY - 23}px) rotate(${angleDeg}deg) scale(${scaleVal})`;
+
+      // রকেটের ঠিক পেছনের লেজ থেকে রঙিন ও লম্বা ধোঁয়া ছাড়া
+      stepCount++;
+      const moveRad = (angleDeg - 45) * (Math.PI / 180);
+      const tailX = curX - Math.cos(moveRad) * 16;
+      const tailY = curY - Math.sin(moveRad) * 16;
+
+      const puff = document.createElement('div');
+      const col = trailColors[stepCount % trailColors.length];
+      const puffSize = 15 + Math.random() * 8;
+      puff.style.cssText = `
+        position: fixed;
+        left: ${tailX - puffSize / 2}px;
+        top: ${tailY - puffSize / 2}px;
+        width: ${puffSize}px;
+        height: ${puffSize}px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #ffffff 20%, ${col} 60%, transparent 80%);
+        z-index: 10004;
+        pointer-events: none;
+      `;
+      document.body.appendChild(puff);
+
+      puff.animate([
+        { transform: 'scale(1)', opacity: 0.9 },
+        { transform: 'scale(1.6)', opacity: 0.45, offset: 0.5 },
+        { transform: 'scale(2.2)', opacity: 0 }
+      ], { duration: 550, easing: 'ease-out' }).onfinish = () => puff.remove();
+
+      prevX = curX;
+      prevY = curY;
+
+      if (p < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        sprite.remove();
+        if (typeof playSound === 'function') playSound('pop', 2);
+        resolve();
+      }
+    }
+
+    requestAnimationFrame(tick);
   });
 }
 
