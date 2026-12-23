@@ -2831,40 +2831,60 @@ function drawLaserRay(fromEl, toEl, delay = 0) {
   const len = Math.hypot(dx, dy) || 1;
   const nx = -dy / len, ny = dx / len;
   const dir = Math.random() > 0.5 ? 1 : -1;
+  const bend = Math.min(26, Math.max(14, len * 0.14)) * dir;
 
-  // ভিডিওর মতো একাধিক ঢেউ খেলানো (Multi-Wave) পথ তৈরি
-  const steps = Math.max(4, Math.floor(len / 35));
-  let d = `M ${x1} ${y1}`;
-  for (let i = 1; i < steps; i++) {
-    const t = i / steps;
-    const wave = Math.sin(i * Math.PI) * 14 * dir * (i % 2 === 0 ? 1 : -1);
-    const px = x1 + dx * t + nx * wave;
-    const py = y1 + dy * t + ny * wave;
-    d += ` L ${px.toFixed(1)} ${py.toFixed(1)}`;
-  }
-  d += ` L ${x2} ${y2}`;
+  // মসৃণ S-আকৃতির (Cubic / Quadratic Wave) দুটি তরঙ্গ পথ তৈরি
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const c1x = x1 + dx * 0.25 + nx * bend, c1y = y1 + dy * 0.25 + ny * bend;
+  const c2x = x1 + dx * 0.25 - nx * bend, c2y = y1 + dy * 0.25 - ny * bend;
+
+  const d1 = `M ${x1} ${y1} Q ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)} T ${x2} ${y2}`;
+  const d2 = `M ${x1} ${y1} Q ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)} T ${x2} ${y2}`;
 
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
 
   box.innerHTML = `<svg width="100%" height="100%" style="display:block;overflow:visible;">
-    <path d="${d}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
-    <path d="${d}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-    <path d="${d}" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="ray-w1">
+      <path d="${d1}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" opacity="0.45"/>
+      <path d="${d1}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" opacity="0.9"/>
+      <path d="${d1}" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <g class="ray-w2" opacity="0">
+      <path d="${d2}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" opacity="0.45"/>
+      <path d="${d2}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" opacity="0.9"/>
+      <path d="${d2}" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
     <circle cx="${x1}" cy="${y1}" r="14" fill="#ffffff" opacity="0.9"/>
-    <circle cx="${x2}" cy="${y2}" r="18" fill="${col}" opacity="0.55"/>
-    <circle cx="${x2}" cy="${y2}" r="10" fill="#ffffff" opacity="0.95"/>
-    <polygon points="${x2},${y2-18} ${x2+4},${y2-4} ${x2+18},${y2} ${x2+4},${y2+4} ${x2},${y2+18} ${x2-4},${y2+4} ${x2-18},${y2} ${x2-4},${y2-4}" fill="#fef08a"/>
+    <circle cx="${x2}" cy="${y2}" r="17" fill="${col}" opacity="0.55"/>
+    <polygon class="ray-star" points="${x2},${y2-18} ${x2+4},${y2-4} ${x2+18},${y2} ${x2+4},${y2+4} ${x2},${y2+18} ${x2-4},${y2+4} ${x2-18},${y2} ${x2-4},${y2-4}" fill="#fef08a"/>
   </svg>`;
 
   setTimeout(() => {
     if (typeof playSound === 'function') playSound('pop', 2);
     document.body.appendChild(box);
+
+    // জীবন্ত বিদ্যুতের মতো দপদপ করে ঝলমল করার অ্যানিমেশন
+    const w1 = box.querySelector('.ray-w1');
+    const w2 = box.querySelector('.ray-w2');
+    const star = box.querySelector('.ray-star');
+    if (w1 && w2) {
+      w1.animate([{ opacity: 1 }, { opacity: 0.2 }, { opacity: 1 }], { duration: 160, iterations: 4 });
+      w2.animate([{ opacity: 0.2 }, { opacity: 1 }, { opacity: 0.2 }], { duration: 160, iterations: 4 });
+    }
+    if (star) {
+      star.animate([
+        { transform: 'scale(0.85)', opacity: 0.8 },
+        { transform: 'scale(1.25)', opacity: 1 },
+        { transform: 'scale(0.9)', opacity: 0.85 }
+      ], { duration: 180, iterations: 4, transformOrigin: `${x2}px ${y2}px` });
+    }
+
     box.animate([
-      { opacity: 0, transform: 'scale(0.96)' },
-      { opacity: 1, transform: 'scale(1)', offset: 0.15 },
-      { opacity: 1, transform: 'scale(1)', offset: 0.8 },
-      { opacity: 0, transform: 'scale(1.03)' }
-    ], { duration: 650 }).onfinish = () => box.remove();
+      { opacity: 0 },
+      { opacity: 1, offset: 0.12 },
+      { opacity: 1, offset: 0.82 },
+      { opacity: 0 }
+    ], { duration: 680 }).onfinish = () => box.remove();
   }, delay);
 }
