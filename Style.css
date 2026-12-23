@@ -1467,3 +1467,37 @@ if (!b.isRkt || Math.random() > 0.4) {
   );
   animation: magicStarTwinkle 0.65s ease-out forwards;
 }
+/* ভিডিওর মতো পুরো কলাম ও সারি জুড়ে উজ্জ্বল আলোর রশ্মি ব্লাস্ট */
+@keyframes verticalBeamFlash {
+  0% { transform: scaleX(0.2); opacity: 0; }
+  30% { transform: scaleX(1.15); opacity: 1; }
+  75% { transform: scaleX(0.95); opacity: 0.95; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+
+@keyframes horizontalBeamFlash {
+  0% { transform: scaleY(0.2); opacity: 0; }
+  30% { transform: scaleY(1.15); opacity: 1; }
+  75% { transform: scaleY(0.95); opacity: 0.95; }
+  100% { transform: scaleY(0); opacity: 0; }
+}
+
+.chips-beam-v {
+  position: fixed;
+  width: 46px;
+  background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.7) 20%, #ffffff 50%, rgba(56, 189, 248, 0.7) 80%, transparent 100%);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.95);
+  pointer-events: none;
+  z-index: 10008;
+  animation: verticalBeamFlash 0.48s ease-out forwards;
+}
+
+.chips-beam-h {
+  position: fixed;
+  height: 46px;
+  background: linear-gradient(180deg, transparent 0%, rgba(244, 63, 94, 0.75) 20%, #ffffff 50%, rgba(244, 63, 94, 0.75) 80%, transparent 100%);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.95);
+  pointer-events: none;
+  z-index: 10008;
+  animation: horizontalBeamFlash 0.48s ease-out forwards;
+}
