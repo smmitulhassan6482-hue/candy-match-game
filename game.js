@@ -857,7 +857,8 @@ async function runM(res, combo = 1) {
             } else if (sp === 3) {
         const tf = (grid[r][c] >= 0 && grid[r][c] < activeTypes) ? grid[r][c] : Math.floor(Math.random() * activeTypes);
         const originCell = boardEl.children[r * COLS + c];
-        let rayIdx = 0;
+        let laserWait = 0;
+        laserWait = rayIdx * 75 + 320;
         for (let rr = 0; rr < ROWS; rr++) {
           for (let cc = 0; cc < COLS; cc++) {
             if (grid[rr][cc] === tf && !crates[rr]?.[cc] && !cement[rr]?.[cc]) {
@@ -894,7 +895,7 @@ async function runM(res, combo = 1) {
   if (hasSpecialBlast) playSound('bomb');
   else playSound('pop', combo);
   if (rkts.length) await Promise.all(rkts.map(x => flyRkt(x.from, x.to)));
-
+if (laserWait > 0) await wait(laserWait);
   const baseMatches = [...toClear];
   baseMatches.forEach(key => {
     const [r, c] = key.split(',').map(Number);
@@ -2828,25 +2829,26 @@ function drawLaserRay(fromEl, toEl, delay = 0) {
   const len = Math.hypot(dx, dy) || 1;
   const nx = -dy / len, ny = dx / len;
   const dir = Math.random() > 0.5 ? 1 : -1;
-  const p1x = x1 + dx * 0.33 + nx * 18 * dir, p1y = y1 + dy * 0.33 + ny * 18 * dir;
+  const p1x = x1 + dx * 0.33 + nx * 22 * dir, p1y = y1 + dy * 0.33 + ny * 22 * dir;
 
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
   const d = `M ${x1} ${y1} Q ${p1x} ${p1y} ${(x1 + x2) / 2} ${(y1 + y2) / 2} T ${x2} ${y2}`;
 
   box.innerHTML = `<svg width="100%" height="100%" style="display:block;">
-    <path d="${d}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" opacity="0.65"/>
-    <path d="${d}" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
-    <circle cx="${x2}" cy="${y2}" r="11" fill="#fde047" opacity="0.9"/>
+    <path d="${d}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" opacity="0.75"/>
+    <path d="${d}" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="${x2}" cy="${y2}" r="14" fill="#fde047" opacity="0.95"/>
   </svg>`;
 
   setTimeout(() => {
+    if (typeof playSound === 'function') playSound('pop', 2);
     document.body.appendChild(box);
     box.animate([
       { opacity: 0 },
-      { opacity: 1, offset: 0.2 },
-      { opacity: 1, offset: 0.7 },
+      { opacity: 1, offset: 0.15 },
+      { opacity: 1, offset: 0.75 },
       { opacity: 0 }
-    ], { duration: 360 }).onfinish = () => box.remove();
+    ], { duration: 550 }).onfinish = () => box.remove();
   }, delay);
 }
