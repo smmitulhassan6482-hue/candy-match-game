@@ -629,8 +629,14 @@ async function checkEnd() {
           playSound('pop', 2);
         }
 
-        await wait(450);
-        smoke.remove(); core.remove();
+                // সব ফল বুস্টারে মিশে যাওয়ার পর বাষ্পের ঘূর্ণি ও বুস্টার একসাথে ছোট হয়ে মিলিয়ে যাবে
+        await wait(300);
+        smoke.classList.add('vortex-vanish');
+        core.classList.add('vortex-vanish');
+        await wait(850);
+        smoke.remove();
+        core.remove();
+
       }
 
       // পরের লেভেল আনলক ও সেভ করা
