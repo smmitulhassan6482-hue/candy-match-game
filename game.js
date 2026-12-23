@@ -544,27 +544,31 @@ async function checkEnd() {
         const cx = bRect.left + bRect.width / 2;
         const cy = bRect.top + bRect.height / 2;
 
-                // সরাসরি ক্যানভাসে স্যাটেলাইট ঘূর্ণিঝড়ের মতো সাদা ও রঙিন পেঁচানো ধোঁয়া তৈরি
+                // মোবাইল Safari-সহ সব ডিভাইসে বাস্তবসম্মত ঝলমলে ঘূর্ণিঝড় তৈরি
         const smoke = document.createElement('canvas');
-        smoke.width = 280; smoke.height = 280;
+        smoke.width = 300; smoke.height = 300;
         smoke.className = 'vortex-smoke';
         const ctx = smoke.getContext('2d');
-        const cols = ['rgba(255,255,255,0.85)', 'rgba(224,242,254,0.8)', 'rgba(254,240,138,0.65)', 'rgba(244,114,182,0.55)'];
-        for (let arm = 0; arm < 8; arm++) {
+        const cols = ['#ffffff', '#bae6fd', '#fde047', '#f472b6', '#67e8f9'];
+
+        for (let i = 0; i < 360; i++) {
+          const p = i / 360;
+          const arm = i % 5;
+          const baseAng = (Math.PI * 2 * arm) / 5;
+          const rad = 18 + p * 115 + (Math.random() - 0.5) * 14;
+          const ang = baseAng + p * 4.8 + (Math.random() - 0.5) * 0.25;
+          const x = 150 + Math.cos(ang) * rad;
+          const y = 150 + Math.sin(ang) * rad;
+          const size = (1 - p * 0.5) * (10 + Math.random() * 14);
+
+          const g = ctx.createRadialGradient(x, y, 0, x, y, size);
+          g.addColorStop(0, cols[arm]);
+          g.addColorStop(0.4, 'rgba(255, 255, 255, 0.35)');
+          g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = g;
           ctx.beginPath();
-          const baseAng = (Math.PI * 2 * arm) / 8;
-          for (let t = 0; t < 48; t++) {
-            const rad = 16 + t * 2.4;
-            const ang = baseAng + t * 0.11;
-            const x = 140 + Math.cos(ang) * rad;
-            const y = 140 + Math.sin(ang) * rad;
-            if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = cols[arm % cols.length];
-          ctx.lineWidth = 18;
-          ctx.lineCap = 'round';
-          ctx.filter = 'blur(5px)';
-          ctx.stroke();
+          ctx.arc(x, y, size, 0, Math.PI * 2);
+          ctx.fill();
         }
 
         const core = document.createElement('div');
