@@ -858,7 +858,7 @@ async function runM(res, combo = 1) {
             } else if (sp === 3) {
         const tf = (grid[r][c] >= 0 && grid[r][c] < activeTypes) ? grid[r][c] : Math.floor(Math.random() * activeTypes);
         const originCell = boardEl.children[r * COLS + c];
-        let laserWait = 0;
+        laserWait = 0;
         laserWait = rayIdx * 75 + 320;
         for (let rr = 0; rr < ROWS; rr++) {
           for (let cc = 0; cc < COLS; cc++) {
