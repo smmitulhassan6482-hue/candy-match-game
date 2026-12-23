@@ -544,32 +544,11 @@ async function checkEnd() {
         const cx = bRect.left + bRect.width / 2;
         const cy = bRect.top + bRect.height / 2;
 
-                // মোবাইল Safari-সহ সব ডিভাইসে বাস্তবসম্মত ঝলমলে ঘূর্ণিঝড় তৈরি
-        const smoke = document.createElement('canvas');
+                const smoke = document.createElement('canvas');
         smoke.width = 300; smoke.height = 300;
         smoke.className = 'vortex-smoke';
         const ctx = smoke.getContext('2d');
-        const cols = ['#ffffff', '#bae6fd', '#fde047', '#f472b6', '#67e8f9'];
-
-        for (let i = 0; i < 360; i++) {
-          const p = i / 360;
-          const arm = i % 5;
-          const baseAng = (Math.PI * 2 * arm) / 5;
-          const rad = 18 + p * 115 + (Math.random() - 0.5) * 14;
-          const ang = baseAng + p * 4.8 + (Math.random() - 0.5) * 0.25;
-          const x = 150 + Math.cos(ang) * rad;
-          const y = 150 + Math.sin(ang) * rad;
-          const size = (1 - p * 0.5) * (10 + Math.random() * 14);
-
-          const g = ctx.createRadialGradient(x, y, 0, x, y, size);
-          g.addColorStop(0, cols[arm]);
-          g.addColorStop(0.4, 'rgba(255, 255, 255, 0.35)');
-          g.addColorStop(1, 'rgba(255, 255, 255, 0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(x, y, size, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        const tints = ['rgba(255,255,255,0.18)', 'rgba(186,230,253,0.15)', 'rgba(254,240,138,0.12)', 'rgba(244,114,182,0.11)'];
 
         const core = document.createElement('div');
         core.className = 'vortex-core';
@@ -577,6 +556,38 @@ async function checkEnd() {
 
         boardEl.style.position = 'relative';
         boardEl.append(smoke, core);
+
+        // বাস্তব বাষ্পের মতো জীবন্ত নড়াচড়া ও বামদিকে ঘূর্ণন লুপ
+        let phase = 0;
+        function renderLiveVapor() {
+          if (!smoke.isConnected) return;
+          ctx.clearRect(0, 0, 300, 300);
+          phase -= 0.045; // বামদিকে ঘূর্ণনের গতি
+
+          for (let step = 0; step < 520; step++) {
+            const ratio = step / 520;
+            const armIdx = step % 4;
+            const base = (Math.PI * 2 * armIdx) / 4;
+            // বাষ্পের ঢেউ ও নড়াচড়া (Billowing wave)
+            const wave = Math.sin(ratio * 9 + phase * 2.5 + armIdx) * 8;
+            const dist = 16 + ratio * 114 + wave;
+            const theta = base + ratio * 4.6 + phase;
+            const px = 150 + Math.cos(theta) * dist;
+            const py = 150 + Math.sin(theta) * dist;
+            const pulse = 1 + Math.sin(step * 0.2 + phase * 3) * 0.22;
+            const rad = (1 - ratio * 0.62) * 24 * pulse;
+
+            const grad = ctx.createRadialGradient(px, py, 0, px, py, rad);
+            grad.addColorStop(0, tints[armIdx]);
+            grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(px, py, rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          requestAnimationFrame(renderLiveVapor);
+        }
+        renderLiveVapor();
 
         playSound('bomb');
         await wait(350);
