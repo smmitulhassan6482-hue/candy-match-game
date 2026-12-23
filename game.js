@@ -855,20 +855,21 @@ async function runM(res, combo = 1) {
             if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] !== -2) toClear.add(`${nr},${nc}`);
           }
         }
-            } else if (sp === 3) {
+              } else if (sp === 3) {
         const tf = (grid[r][c] >= 0 && grid[r][c] < activeTypes) ? grid[r][c] : Math.floor(Math.random() * activeTypes);
         const originCell = boardEl.children[r * COLS + c];
-        laserWait = 0;
-        laserWait = rayIdx * 75 + 320;
+        let rayIdx = 0;
         for (let rr = 0; rr < ROWS; rr++) {
           for (let cc = 0; cc < COLS; cc++) {
             if (grid[rr][cc] === tf && !crates[rr]?.[cc] && !cement[rr]?.[cc]) {
               toClear.add(`${rr},${cc}`);
               const targetCell = boardEl.children[rr * COLS + cc];
-              if (originCell && targetCell) drawLaserRay(originCell, targetCell, rayIdx++ * 40);
+              if (originCell && targetCell) drawLaserRay(originCell, targetCell, rayIdx++ * 75);
             }
           }
         }
+        laserWait = rayIdx * 75 + 320;
+      }
         
       } else if (sp === 4) {
         let tg = [];
