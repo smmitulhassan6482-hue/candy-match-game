@@ -864,13 +864,13 @@ async function runM(res, combo = 1) {
             if (grid[rr][cc] === tf && !crates[rr]?.[cc] && !cement[rr]?.[cc]) {
               toClear.add(`${rr},${cc}`);
               const targetCell = boardEl.children[rr * COLS + cc];
-              if (originCell && targetCell) drawLaserRay(originCell, targetCell, rayIdx++ * 75);
+              if (originCell && targetCell) {
+                drawLaserRay(originCell, targetCell, rayIdx++ * 75);
+              }
             }
           }
         }
         laserWait = rayIdx * 75 + 320;
-      }
-        
       } else if (sp === 4) {
         let tg = [];
         for (let rr = 0; rr < ROWS; rr++) {
