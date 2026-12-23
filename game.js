@@ -901,9 +901,7 @@ async function runM(res, combo = 1) {
         });
 
         laserWait = holdDoneTime + targetsList.length * 120 + 180;
-      }
-
-        laserWait = rayIdx * 75 + 320;
+      
       } else if (sp === 4) {
         let tg = [];
         for (let rr = 0; rr < ROWS; rr++) {
