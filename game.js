@@ -2824,91 +2824,101 @@ function drawLaserRay(fromEl, toEl, delay = 0) {
 
   const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2;
   const x2 = r2.left + r2.width / 2, y2 = r2.top + r2.height / 2;
-  const cols = ['#38bdf8', '#a855f7', '#00e5ff', '#facc15', '#f472b6'];
+  const cols = ['#38bdf8', '#a855f7', '#00e5ff', '#f472b6', '#60a5fa'];
   const col = cols[Math.floor(Math.random() * cols.length)];
 
-  const dx = x2 - x1, dy = y2 - y1;
-  const len = Math.hypot(dx, dy) || 1;
-  const nx = -dy / len, ny = dx / len;
+  // প্রাকৃতিক বজ্রপাতের মতো মিডপয়েন্ট ডিসপ্লেসমেন্ট ও শাখা-প্রশাখা তৈরি
+  const buildLightningTree = () => {
+    let glowPaths = '';
+    let corePaths = '';
 
-  // আসল বজ্রপাতের তীক্ষ্ণ কৌণিক পথ ও শাখা তৈরির ফাংশন
-  const makeRealBolt = () => {
-    const segs = Math.max(7, Math.round(len / 22));
-    let main = `M ${x1} ${y1}`;
-    let branches = '';
-    let prevX = x1, prevY = y1;
+    const createBranch = (sx, sy, ex, ey, depth, width, displace) => {
+      const steps = depth === 0 ? 10 : 5;
+      let pts = [{ x: sx, y: sy }];
+      const dx = ex - sx, dy = ey - sy;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
 
-    for (let i = 1; i < segs; i++) {
-      const t = i / segs;
-      const env = Math.sin(t * Math.PI);
-      // একবার ডানে, একবার বামে তীক্ষ্ণ কৌণিক বাঁক (Sharp Jagged Zig-Zag)
-      const side = (i % 2 === 0 ? 1 : -1) * (Math.random() > 0.2 ? 1 : -1);
-      const jitter = side * (10 + Math.random() * 16) * env;
-      const px = x1 + dx * t + nx * jitter;
-      const py = y1 + dy * t + ny * jitter;
-      main += ` L ${px.toFixed(1)} ${py.toFixed(1)}`;
-
-      // তীক্ষ্ণ চিকন বিদ্যুতের শাখা (Forked Lightning)
-      if (i % 2 === 1 && t > 0.2 && t < 0.85) {
-        const bSide = side * (Math.random() > 0.3 ? 1 : -1);
-        const bx1 = px + dx * 0.1 + nx * 18 * bSide;
-        const by1 = py + dy * 0.1 + ny * 18 * bSide;
-        const bx2 = bx1 + dx * 0.09 + nx * 12 * bSide;
-        const by2 = by1 + dy * 0.09 + ny * 12 * bSide;
-        branches += `<path d="M ${px.toFixed(1)} ${py.toFixed(1)} L ${bx1.toFixed(1)} ${by1.toFixed(1)} L ${bx2.toFixed(1)} ${by2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="3" opacity="0.7"/>`;
-        branches += `<path d="M ${px.toFixed(1)} ${py.toFixed(1)} L ${bx1.toFixed(1)} ${by1.toFixed(1)} L ${bx2.toFixed(1)} ${by2.toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="1.4"/>`;
+      let drift = 0;
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        const env = Math.sin(t * Math.PI);
+        drift = drift * 0.5 + (Math.random() - 0.5) * displace;
+        pts.push({
+          x: sx + dx * t + nx * drift * env,
+          y: sy + dy * t + ny * drift * env
+        });
       }
-      prevX = px; prevY = py;
-    }
-    main += ` L ${x2} ${y2}`;
+      pts.push({ x: ex, y: ey });
 
-    return `
-      <path d="${main}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="miter" stroke-linejoin="miter" opacity="0.6"/>
-      <path d="${main}" fill="none" stroke="${col}" stroke-width="6.5" stroke-linecap="miter" stroke-linejoin="miter" opacity="0.95"/>
-      <path d="${main}" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="miter" stroke-linejoin="miter"/>
-      ${branches}
-    `;
+      const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      if (depth === 0) {
+        glowPaths += `<path d="${d}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>`;
+        glowPaths += `<path d="${d}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>`;
+      } else {
+        glowPaths += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${width * 2.4}" stroke-linecap="round" opacity="0.55"/>`;
+      }
+      corePaths += `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" opacity="${depth === 0 ? 1 : 0.85}"/>`;
+
+      // মূল রশ্মি থেকে প্রধান শাখা এবং প্রধান শাখা থেকে উপ-শাখা (Sub-branches) বের হওয়া
+      if (depth < 2) {
+        for (let i = 1; i < pts.length - 1; i++) {
+          if (Math.random() < (depth === 0 ? 0.55 : 0.45)) {
+            const p = pts[i];
+            const baseAng = Math.atan2(dy, dx);
+            const spread = (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.45);
+            const bLen = len * (depth === 0 ? (0.28 + Math.random() * 0.22) : (0.35 + Math.random() * 0.25));
+            const bx = p.x + Math.cos(baseAng + spread) * bLen;
+            const by = p.y + Math.sin(baseAng + spread) * bLen;
+            createBranch(p.x, p.y, bx, by, depth + 1, width * 0.52, displace * 0.55);
+          }
+        }
+      }
+    };
+
+    createBranch(x1, y1, x2, y2, 0, 2.8, 16);
+    return glowPaths + corePaths;
   };
 
-  const b1 = makeRealBolt();
-  const b2 = makeRealBolt();
+  const tree1 = buildLightningTree();
+  const tree2 = buildLightningTree();
 
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
 
-  // আঘাতের জায়গায় তীক্ষ্ণ সাদা-রঙিন স্পার্ক ঝলকানি
   box.innerHTML = `<svg width="100%" height="100%" style="display:block;overflow:visible;">
-    <g class="bolt-a">${b1}</g>
-    <g class="bolt-b" style="display:none;">${b2}</g>
-    <circle cx="${x1}" cy="${y1}" r="15" fill="${col}" opacity="0.7"/>
-    <circle cx="${x1}" cy="${y1}" r="9" fill="#ffffff"/>
-    <circle cx="${x2}" cy="${y2}" r="16" fill="${col}" opacity="0.75"/>
-    <polygon points="${x2},${y2-18} ${x2+3},${y2-3} ${x2+18},${y2} ${x2+3},${y2+3} ${x2},${y2+18} ${x2-3},${y2+3} ${x2-18},${y2} ${x2-3},${y2-3}" fill="#ffffff"/>
+    <g class="lt-1">${tree1}</g>
+    <g class="lt-2" style="display:none;">${tree2}</g>
+    <circle cx="${x1}" cy="${y1}" r="14" fill="${col}" opacity="0.65"/>
+    <circle cx="${x1}" cy="${y1}" r="8" fill="#ffffff"/>
+    <circle cx="${x2}" cy="${y2}" r="14" fill="${col}" opacity="0.7"/>
+    <circle cx="${x2}" cy="${y2}" r="6.5" fill="#ffffff"/>
   </svg>`;
 
   setTimeout(() => {
     if (typeof playSound === 'function') playSound('pop', 2);
     document.body.appendChild(box);
 
-    // একটার পর একটা ঝলকানি দিয়ে আসল বজ্রপাতের মতো কাঁপানো
-    const ga = box.querySelector('.bolt-a');
-    const gb = box.querySelector('.bolt-b');
-    let flip = false;
+    const g1 = box.querySelector('.lt-1');
+    const g2 = box.querySelector('.lt-2');
+    let toggle = false;
     const iv = setInterval(() => {
-      flip = !flip;
-      if (ga && gb) {
-        ga.style.display = flip ? 'none' : 'inline';
-        gb.style.display = flip ? 'inline' : 'none';
+      toggle = !toggle;
+      if (g1 && g2) {
+        g1.style.display = toggle ? 'none' : 'inline';
+        g2.style.display = toggle ? 'inline' : 'none';
       }
-    }, 75);
+    }, 80);
 
+    // আসল বজ্রপাতের মতো তীব্র ঝলকানি (Flash) দিয়ে মিলিয়ে যাওয়া
     box.animate([
       { opacity: 1 },
-      { opacity: 0.4, offset: 0.25 },
-      { opacity: 1, offset: 0.45 },
-      { opacity: 0.85, offset: 0.8 },
+      { opacity: 0.25, offset: 0.18 },
+      { opacity: 1, offset: 0.32 },
+      { opacity: 0.5, offset: 0.55 },
+      { opacity: 1, offset: 0.7 },
       { opacity: 0 }
-    ], { duration: 620 }).onfinish = () => {
+    ], { duration: 580 }).onfinish = () => {
       clearInterval(iv);
       box.remove();
     };
