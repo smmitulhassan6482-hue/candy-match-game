@@ -288,15 +288,19 @@ let dragStart = null, activeTool = null, isBonusRunning = false;
 const boardEl = document.getElementById('board');
 
 function hasValidMove() {
+  const isBlocked = (r, c) => (r < 0 || r >= 7 || c < 0 || c >= 7 || grid[r][c] < 0 || grid[r][c] === 88 || crates[r]?.[c] > 0 || cement[r]?.[c] > 0);
   const canSwap = (r1, c1, r2, c2) => {
-    if (r2 >= 7 || c2 >= 7 || grid[r1][c1] < 0 || grid[r2][c2] < 0 || crates[r1][c1] > 0 || crates[r2][c2] > 0) return false;
+    if (isBlocked(r1, c1) || isBlocked(r2, c2) || jelly[r1]?.[c1] > 0 || jelly[r2]?.[c2] > 0) return false;
     if (specials[r1][c1] > 0 || specials[r2][c2] > 0) return true;
     [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
     let ok = false;
     for (let r = 0; r < 7; r++) {
       for (let c = 0; c < 7; c++) {
         let v = grid[r][c];
-        if (v >= 0 && ((c < 5 && v === grid[r][c+1] && v === grid[r][c+2]) || (r < 5 && v === grid[r+1][c] && v === grid[r+2][c]))) ok = true;
+        if (v >= 0 && v < 4 && !crates[r]?.[c] && !cement[r]?.[c]) {
+          if (c < 5 && !crates[r]?.[c+1] && !cement[r]?.[c+1] && !crates[r]?.[c+2] && !cement[r]?.[c+2] && v === grid[r][c+1] && v === grid[r][c+2]) ok = true;
+          if (r < 5 && !crates[r+1]?.[c] && !cement[r+1]?.[c] && !crates[r+2]?.[c] && !cement[r+2]?.[c] && v === grid[r+1][c] && v === grid[r+2][c]) ok = true;
+        }
       }
     }
     [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
@@ -312,10 +316,15 @@ function hasValidMove() {
 
 function ensureValidMove() {
   let tries = 0;
-  while (!hasValidMove() && tries++ < 50) {
+  while (!hasValidMove() && tries++ < 120) {
     for (let r = 0; r < 7; r++) {
       for (let c = 0; c < 7; c++) {
-        if (grid[r][c] >= 0 && !crates[r][c]) grid[r][c] = Math.floor(Math.random() * activeTypes);
+        if (grid[r][c] >= 0 && grid[r][c] < 4 && !crates[r]?.[c] && !cement[r]?.[c] && !jelly[r]?.[c]) {
+          let f;
+          do { f = Math.floor(Math.random() * 4); }
+          while ((c >= 2 && grid[r][c-1] === f && grid[r][c-2] === f) || (r >= 2 && grid[r-1][c] === f && grid[r-2][c] === f));
+          grid[r][c] = f;
+        }
       }
     }
   }
