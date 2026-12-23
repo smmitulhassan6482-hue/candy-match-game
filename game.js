@@ -2822,12 +2822,17 @@ function drawLaserRay(fromEl, toEl, delay = 0) {
   const r2 = toEl.getBoundingClientRect();
   if (!r1.width || !r2.width) return;
 
+  const srcImg = fromEl.querySelector('img');
+  if (srcImg) {
+    srcImg.style.position = 'relative';
+    srcImg.style.zIndex = '10000';
+  }
+
   const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2;
   const x2 = r2.left + r2.width / 2, y2 = r2.top + r2.height / 2;
   const cols = ['#38bdf8', '#a855f7', '#00e5ff', '#f472b6', '#60a5fa'];
   const col = cols[Math.floor(Math.random() * cols.length)];
 
-  // প্রাকৃতিক বজ্রপাতের মতো মিডপয়েন্ট ডিসপ্লেসমেন্ট ও শাখা-প্রশাখা তৈরি
   const buildLightningTree = () => {
     let glowPaths = '';
     let corePaths = '';
@@ -2860,7 +2865,6 @@ function drawLaserRay(fromEl, toEl, delay = 0) {
       }
       corePaths += `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" opacity="${depth === 0 ? 1 : 0.85}"/>`;
 
-      // মূল রশ্মি থেকে প্রধান শাখা এবং প্রধান শাখা থেকে উপ-শাখা (Sub-branches) বের হওয়া
       if (depth < 2) {
         for (let i = 1; i < pts.length - 1; i++) {
           if (Math.random() < (depth === 0 ? 0.55 : 0.45)) {
@@ -2889,8 +2893,6 @@ function drawLaserRay(fromEl, toEl, delay = 0) {
   box.innerHTML = `<svg width="100%" height="100%" style="display:block;overflow:visible;">
     <g class="lt-1">${tree1}</g>
     <g class="lt-2" style="display:none;">${tree2}</g>
-    <circle cx="${x1}" cy="${y1}" r="14" fill="${col}" opacity="0.65"/>
-    <circle cx="${x1}" cy="${y1}" r="8" fill="#ffffff"/>
     <circle cx="${x2}" cy="${y2}" r="14" fill="${col}" opacity="0.7"/>
     <circle cx="${x2}" cy="${y2}" r="6.5" fill="#ffffff"/>
   </svg>`;
@@ -2910,7 +2912,6 @@ function drawLaserRay(fromEl, toEl, delay = 0) {
       }
     }, 80);
 
-    // আসল বজ্রপাতের মতো তীব্র ঝলকানি (Flash) দিয়ে মিলিয়ে যাওয়া
     box.animate([
       { opacity: 1 },
       { opacity: 0.25, offset: 0.18 },
