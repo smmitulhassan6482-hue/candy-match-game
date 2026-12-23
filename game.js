@@ -2824,76 +2824,93 @@ function drawLaserRay(fromEl, toEl, delay = 0) {
 
   const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2;
   const x2 = r2.left + r2.width / 2, y2 = r2.top + r2.height / 2;
-  const cols = ['#38bdf8', '#c084fc', '#fde047', '#00e5ff', '#f472b6'];
+  const cols = ['#38bdf8', '#a855f7', '#00e5ff', '#facc15', '#f472b6'];
   const col = cols[Math.floor(Math.random() * cols.length)];
 
   const dx = x2 - x1, dy = y2 - y1;
   const len = Math.hypot(dx, dy) || 1;
   const nx = -dy / len, ny = dx / len;
 
-  // ছবির মতো আসল বিদ্যুতের আঁকাবাঁকা পথ ও শাখা-প্রশাখা তৈরির ফাংশন
-  const makeBolt = () => {
-    const segs = Math.max(8, Math.round(len / 18));
+  // আসল বজ্রপাতের তীক্ষ্ণ কৌণিক পথ ও শাখা তৈরির ফাংশন
+  const makeRealBolt = () => {
+    const segs = Math.max(7, Math.round(len / 22));
     let main = `M ${x1} ${y1}`;
     let branches = '';
+    let prevX = x1, prevY = y1;
+
     for (let i = 1; i < segs; i++) {
       const t = i / segs;
       const env = Math.sin(t * Math.PI);
-      const jitter = (Math.random() - 0.5) * 34 * env;
+      // একবার ডানে, একবার বামে তীক্ষ্ণ কৌণিক বাঁক (Sharp Jagged Zig-Zag)
+      const side = (i % 2 === 0 ? 1 : -1) * (Math.random() > 0.2 ? 1 : -1);
+      const jitter = side * (10 + Math.random() * 16) * env;
       const px = x1 + dx * t + nx * jitter;
       const py = y1 + dy * t + ny * jitter;
       main += ` L ${px.toFixed(1)} ${py.toFixed(1)}`;
 
-      // বিদ্যুতের মূল রশ্মি থেকে চিকন শাখা-প্রশাখা বের হওয়া
-      if (i % 3 === 0 && t > 0.2 && t < 0.8) {
-        const bDir = Math.random() > 0.5 ? 1 : -1;
-        const bx1 = px + dx * 0.08 + nx * 16 * bDir;
-        const by1 = py + dy * 0.08 + ny * 16 * bDir;
-        const bx2 = bx1 + dx * 0.07 + nx * 12 * (Math.random() - 0.3) * bDir;
-        const by2 = by1 + dy * 0.07 + ny * 12 * (Math.random() - 0.3) * bDir;
-        branches += `<path d="M ${px.toFixed(1)} ${py.toFixed(1)} L ${bx1.toFixed(1)} ${by1.toFixed(1)} L ${bx2.toFixed(1)} ${by2.toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.8"/>`;
+      // তীক্ষ্ণ চিকন বিদ্যুতের শাখা (Forked Lightning)
+      if (i % 2 === 1 && t > 0.2 && t < 0.85) {
+        const bSide = side * (Math.random() > 0.3 ? 1 : -1);
+        const bx1 = px + dx * 0.1 + nx * 18 * bSide;
+        const by1 = py + dy * 0.1 + ny * 18 * bSide;
+        const bx2 = bx1 + dx * 0.09 + nx * 12 * bSide;
+        const by2 = by1 + dy * 0.09 + ny * 12 * bSide;
+        branches += `<path d="M ${px.toFixed(1)} ${py.toFixed(1)} L ${bx1.toFixed(1)} ${by1.toFixed(1)} L ${bx2.toFixed(1)} ${by2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="3" opacity="0.7"/>`;
+        branches += `<path d="M ${px.toFixed(1)} ${py.toFixed(1)} L ${bx1.toFixed(1)} ${by1.toFixed(1)} L ${bx2.toFixed(1)} ${by2.toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="1.4"/>`;
       }
+      prevX = px; prevY = py;
     }
     main += ` L ${x2} ${y2}`;
+
     return `
-      <path d="${main}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
-      <path d="${main}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
-      <path d="${main}" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${main}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="miter" stroke-linejoin="miter" opacity="0.6"/>
+      <path d="${main}" fill="none" stroke="${col}" stroke-width="6.5" stroke-linecap="miter" stroke-linejoin="miter" opacity="0.95"/>
+      <path d="${main}" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="miter" stroke-linejoin="miter"/>
       ${branches}
     `;
   };
 
-  const b1 = makeBolt();
-  const b2 = makeBolt();
+  const b1 = makeRealBolt();
+  const b2 = makeRealBolt();
 
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
 
+  // আঘাতের জায়গায় তীক্ষ্ণ সাদা-রঙিন স্পার্ক ঝলকানি
   box.innerHTML = `<svg width="100%" height="100%" style="display:block;overflow:visible;">
-    <g class="bolt-1">${b1}</g>
-    <g class="bolt-2" opacity="0">${b2}</g>
-    <circle cx="${x1}" cy="${y1}" r="14" fill="#ffffff" opacity="0.95"/>
-    <circle cx="${x2}" cy="${y2}" r="16" fill="${col}" opacity="0.6"/>
-    <circle cx="${x2}" cy="${y2}" r="8" fill="#ffffff"/>
+    <g class="bolt-a">${b1}</g>
+    <g class="bolt-b" style="display:none;">${b2}</g>
+    <circle cx="${x1}" cy="${y1}" r="15" fill="${col}" opacity="0.7"/>
+    <circle cx="${x1}" cy="${y1}" r="9" fill="#ffffff"/>
+    <circle cx="${x2}" cy="${y2}" r="16" fill="${col}" opacity="0.75"/>
+    <polygon points="${x2},${y2-18} ${x2+3},${y2-3} ${x2+18},${y2} ${x2+3},${y2+3} ${x2},${y2+18} ${x2-3},${y2+3} ${x2-18},${y2} ${x2-3},${y2-3}" fill="#ffffff"/>
   </svg>`;
 
   setTimeout(() => {
     if (typeof playSound === 'function') playSound('pop', 2);
     document.body.appendChild(box);
 
-    // বিদ্যুত চমকানোর মতো ডানে-বামে দ্রুত নড়াচড়া ও ঝলকানি
-    const g1 = box.querySelector('.bolt-1');
-    const g2 = box.querySelector('.bolt-2');
-    if (g1 && g2) {
-      g1.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 180, iterations: 4 });
-      g2.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }], { duration: 180, iterations: 4 });
-    }
+    // একটার পর একটা ঝলকানি দিয়ে আসল বজ্রপাতের মতো কাঁপানো
+    const ga = box.querySelector('.bolt-a');
+    const gb = box.querySelector('.bolt-b');
+    let flip = false;
+    const iv = setInterval(() => {
+      flip = !flip;
+      if (ga && gb) {
+        ga.style.display = flip ? 'none' : 'inline';
+        gb.style.display = flip ? 'inline' : 'none';
+      }
+    }, 75);
 
     box.animate([
-      { opacity: 0 },
-      { opacity: 1, offset: 0.08 },
-      { opacity: 1, offset: 0.85 },
+      { opacity: 1 },
+      { opacity: 0.4, offset: 0.25 },
+      { opacity: 1, offset: 0.45 },
+      { opacity: 0.85, offset: 0.8 },
       { opacity: 0 }
-    ], { duration: 650 }).onfinish = () => box.remove();
+    ], { duration: 620 }).onfinish = () => {
+      clearInterval(iv);
+      box.remove();
+    };
   }, delay);
 }
