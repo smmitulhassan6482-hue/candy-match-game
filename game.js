@@ -199,14 +199,13 @@ function flyRkt(fromEl, toEl) {
     sprite.src = itemSrc;
     sprite.style.cssText = `
       position: fixed;
-      left: ${sx - 31}px;
-      top: ${sy - 31}px;
-      width: 62px;
-      height: 62px;
+      left: ${sx - 22}px;
+      top: ${sy - 22}px;
+      width: 44px;
+      height: 44px;
       object-fit: contain;
       z-index: 10005;
       pointer-events: none;
-      filter: drop-shadow(0 6px 12px rgba(255, 140, 0, 0.9));
     `;
     document.body.appendChild(sprite);
 
@@ -214,7 +213,7 @@ function flyRkt(fromEl, toEl) {
     const dist = Math.hypot(dx, dy) || 1;
     const nx = -dy / dist, ny = dx / dist;
     const curveDir = (sx > ex) ? 1 : -1;
-    const arcOffset = Math.min(70, Math.max(36, dist * 0.3)) * curveDir;
+    const arcOffset = Math.min(60, Math.max(30, dist * 0.28)) * curveDir;
 
     const midX = dx * 0.5 + nx * arcOffset;
     const midY = dy * 0.5 + ny * arcOffset;
@@ -222,15 +221,62 @@ function flyRkt(fromEl, toEl) {
 
     if (typeof playSound === 'function') playSound('rocket');
 
-    // মাঝারি সাইজে ধীরে ধীরে ১ পাক ঘুরে তারপর বাঁক নিয়ে টার্গেট ফলে পৌঁছাবে
+    const trailColors = [
+      'rgba(255, 255, 255, 0.9)',
+      'rgba(253, 224, 71, 0.85)',
+      'rgba(244, 114, 182, 0.8)',
+      'rgba(56, 189, 248, 0.85)',
+      'rgba(251, 146, 60, 0.85)'
+    ];
+
+    let active = true;
+    let frameCount = 0;
+
+    // রকেট চলার পথে লম্বা ও রঙিন ধোঁয়ার কণা তৈরি
+    function spawnTrail() {
+      if (!active) return;
+      frameCount++;
+      if (frameCount % 2 === 0) {
+        const rect = sprite.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        const puff = document.createElement('div');
+        const col = trailColors[frameCount % trailColors.length];
+        const size = 14 + Math.random() * 10;
+
+        puff.style.cssText = `
+          position: fixed;
+          left: ${cx - size / 2}px;
+          top: ${cy - size / 2}px;
+          width: ${size}px;
+          height: ${size}px;
+          border-radius: 50%;
+          background: radial-gradient(circle, #ffffff 15%, ${col} 55%, transparent 75%);
+          z-index: 10004;
+          pointer-events: none;
+        `;
+        document.body.appendChild(puff);
+
+        puff.animate([
+          { transform: 'scale(1)', opacity: 0.95 },
+          { transform: 'scale(1.8)', opacity: 0.4, offset: 0.5 },
+          { transform: 'scale(2.4)', opacity: 0 }
+        ], { duration: 480, easing: 'ease-out' }).onfinish = () => puff.remove();
+      }
+      requestAnimationFrame(spawnTrail);
+    }
+    requestAnimationFrame(spawnTrail);
+
     sprite.animate([
-      { transform: 'translate(0px, 0px) rotate(0deg) scale(0.75)', opacity: 1, offset: 0 },
-      { transform: 'translate(-10px, -14px) rotate(180deg) scale(1.2)', opacity: 1, offset: 0.26 },
-      { transform: 'translate(0px, -8px) rotate(360deg) scale(1.25)', opacity: 1, offset: 0.52 },
-      { transform: `translate(${midX * 0.6}px, ${midY * 0.6}px) rotate(${360 + targetAng * 0.5}deg) scale(1.18)`, opacity: 1, offset: 0.76 },
-      { transform: `translate(${dx}px, ${dy}px) rotate(${360 + targetAng}deg) scale(1.0)`, opacity: 1, offset: 0.94 },
-      { transform: `translate(${dx}px, ${dy}px) rotate(${360 + targetAng}deg) scale(1.3)`, opacity: 0, offset: 1 }
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(0.85)', opacity: 1, offset: 0 },
+      { transform: 'translate(-8px, -10px) rotate(180deg) scale(1.08)', opacity: 1, offset: 0.26 },
+      { transform: 'translate(0px, -6px) rotate(360deg) scale(1.12)', opacity: 1, offset: 0.52 },
+      { transform: `translate(${midX * 0.6}px, ${midY * 0.6}px) rotate(${360 + targetAng * 0.5}deg) scale(1.06)`, opacity: 1, offset: 0.76 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${360 + targetAng}deg) scale(0.95)`, opacity: 1, offset: 0.94 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${360 + targetAng}deg) scale(1.15)`, opacity: 0, offset: 1 }
     ], { duration: 1050, easing: 'ease-in-out' }).onfinish = () => {
+      active = false;
       sprite.remove();
       if (typeof playSound === 'function') playSound('pop', 2);
       resolve();
