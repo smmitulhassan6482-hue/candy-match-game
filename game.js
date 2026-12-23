@@ -184,33 +184,55 @@ function zap(elA, elB) {
 }
 
 // ২. বাঁকা হয়ে ঘুরে টার্গেটে পড়া লাল রকেট (Curve Flight)
-function flyRkt(c1, c2) {
-  playSound('rocket');
-  return new Promise(ok => {
-    if (!c1 || !c2) return ok();
-    const a = c1.getBoundingClientRect(), b = c2.getBoundingClientRect();
-    const rk = document.createElement('img');
-    rk.src = SP_IMGS[4];
-    rk.style.cssText = `position:fixed;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;z-index:9999;pointer-events:none;will-change:transform;`;
-    document.body.appendChild(rk);
+function flyRkt(fromEl, toEl) {
+  return new Promise(resolve => {
+    if (!fromEl || !toEl) { resolve(); return; }
+    const r1 = fromEl.getBoundingClientRect();
+    const r2 = toEl.getBoundingClientRect();
+    if (!r1.width || !r2.width) { resolve(); return; }
 
-    const dx = b.left - a.left;
-    const dy = b.top - a.top;
-    const curveX = dx * 0.4 + (dy > 0 ? 45 : -45);
-    const curveY = dy * 0.4 - 35;
-    const endAng = Math.atan2(dy, dx) * 180 / Math.PI + 45;
+    const sx = r1.left + r1.width / 2, sy = r1.top + r1.height / 2;
+    const ex = r2.left + r2.width / 2, ey = r2.top + r2.height / 2;
 
-    rk.animate([
-      { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', offset: 0 },
-      { transform: `translate(${curveX}px, ${curveY}px) rotate(${endAng - 40}deg) scale(1.25)`, offset: 0.45 },
-      { transform: `translate(${dx}px, ${dy}px) rotate(${endAng}deg) scale(1.1)`, offset: 1 }
-    ], {
-      duration: 350,
-      easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)',
-      fill: 'forwards'
-    }).onfinish = () => {
-      rk.remove();
-      ok();
+    const itemSrc = (typeof SP_IMGS !== 'undefined' && SP_IMGS[4]) ? SP_IMGS[4] : 'Roket blast.PNG';
+    const sprite = document.createElement('img');
+    sprite.src = itemSrc;
+    sprite.style.cssText = `
+      position: fixed;
+      left: ${sx - 34}px;
+      top: ${sy - 34}px;
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      z-index: 10005;
+      pointer-events: none;
+      filter: drop-shadow(0 0 12px rgba(255, 160, 0, 0.95));
+    `;
+    document.body.appendChild(sprite);
+
+    const dx = ex - sx, dy = ey - sy;
+    const dist = Math.hypot(dx, dy) || 1;
+    const nx = -dy / dist, ny = dx / dist;
+    const curveDir = (sx > ex) ? 1 : -1;
+    const arcOffset = Math.min(65, Math.max(32, dist * 0.28)) * curveDir;
+
+    const midX = dx * 0.5 + nx * arcOffset;
+    const midY = dy * 0.5 + ny * arcOffset;
+
+    const ang1 = Math.atan2(midY, midX) * (180 / Math.PI) + 45;
+    const ang2 = Math.atan2(dy - midY, dx - midX) * (180 / Math.PI) + 45;
+
+    if (typeof playSound === 'function') playSound('rocket');
+
+    sprite.animate([
+      { transform: `translate(0px, 0px) rotate(${ang1 - 25}deg) scale(0.75)`, opacity: 1, offset: 0 },
+      { transform: `translate(${midX * 0.45}px, ${midY * 0.45}px) rotate(${ang1}deg) scale(1.45)`, opacity: 1, offset: 0.45 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${ang2}deg) scale(1.15)`, opacity: 1, offset: 0.92 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${ang2}deg) scale(1.6)`, opacity: 0, offset: 1 }
+    ], { duration: 520, easing: 'cubic-bezier(0.25, 0.85, 0.35, 1)' }).onfinish = () => {
+      sprite.remove();
+      if (typeof playSound === 'function') playSound('pop', 2);
+      resolve();
     };
   });
 }
@@ -2905,8 +2927,6 @@ function drawLaserRay(fromEl, toEl) {
   box.innerHTML = `<svg width="100%" height="100%" style="display:block;overflow:visible;">
     <g class="lt-1">${tree1}</g>
     <g class="lt-2" style="display:none;">${tree2}</g>
-    <circle cx="${x2}" cy="${y2}" r="14" fill="${col}" opacity="0.7"/>
-    <circle cx="${x2}" cy="${y2}" r="6.5" fill="#ffffff"/>
   </svg>`;
 
   document.body.appendChild(box);
