@@ -854,13 +854,20 @@ async function runM(res, combo = 1) {
             if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] !== -2) toClear.add(`${nr},${nc}`);
           }
         }
-      } else if (sp === 3) {
+            } else if (sp === 3) {
         const tf = (grid[r][c] >= 0 && grid[r][c] < activeTypes) ? grid[r][c] : Math.floor(Math.random() * activeTypes);
+        const originCell = boardEl.children[r * COLS + c];
+        let rayIdx = 0;
         for (let rr = 0; rr < ROWS; rr++) {
           for (let cc = 0; cc < COLS; cc++) {
-            if (grid[rr][cc] === tf) { toClear.add(`${rr},${cc}`); zap(srcCell, cells[rr * COLS + cc]); }
+            if (grid[rr][cc] === tf && !crates[rr]?.[cc] && !cement[rr]?.[cc]) {
+              toClear.add(`${rr},${cc}`);
+              const targetCell = boardEl.children[rr * COLS + cc];
+              if (originCell && targetCell) drawLaserRay(originCell, targetCell, rayIdx++ * 40);
+            }
           }
         }
+        
       } else if (sp === 4) {
         let tg = [];
         for (let rr = 0; rr < ROWS; rr++) {
@@ -2807,4 +2814,40 @@ drawBoard = function() {
   }
 };
 window.addEventListener('error', e => alert('JS Error: ' + e.message + ' at line ' + e.lineno));
+function drawLaserRay(fromEl, toEl, delay = 0) {
+  const r1 = fromEl.getBoundingClientRect();
+  const r2 = toEl.getBoundingClientRect();
+  if (!r1.width || !r2.width) return;
+
+  const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2;
+  const x2 = r2.left + r2.width / 2, y2 = r2.top + r2.height / 2;
+  const cols = ['#00e5ff', '#fde047', '#ff2a85', '#7cfc00', '#ff8c00'];
+  const col = cols[Math.floor(Math.random() * cols.length)];
+
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len;
+  const dir = Math.random() > 0.5 ? 1 : -1;
+  const p1x = x1 + dx * 0.33 + nx * 18 * dir, p1y = y1 + dy * 0.33 + ny * 18 * dir;
+
+  const svg = document.createElementNS('http://w3.org', 'svg');
+  svg.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
+  const d = `M ${x1} ${y1} Q ${p1x} ${p1y} ${(x1 + x2) / 2} ${(y1 + y2) / 2} T ${x2} ${y2}`;
+
+  svg.innerHTML = `
+    <path d="${d}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" opacity="0.65"/>
+    <path d="${d}" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="${x2}" cy="${y2}" r="11" fill="#fde047" opacity="0.9"/>
+  `;
+
+  setTimeout(() => {
+    document.body.appendChild(svg);
+    svg.animate([
+      { opacity: 0 },
+      { opacity: 1, offset: 0.2 },
+      { opacity: 1, offset: 0.7 },
+      { opacity: 0 }
+    ], { duration: 360 }).onfinish = () => svg.remove();
+  }, delay);
+}
 
