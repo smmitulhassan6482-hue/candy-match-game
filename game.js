@@ -647,10 +647,19 @@ async function checkEnd() {
         }
 
                 // সব ফল বুস্টারে মিশে যাওয়ার পর বাষ্পের ঘূর্ণি ও বুস্টার একসাথে ছোট হয়ে মিলিয়ে যাবে
-        await wait(850);
+        await wait(750);
         smoke.classList.add('vortex-vanish');
         core.classList.add('vortex-vanish');
-        await wait(850);
+        await wait(650);
+
+        // বুস্টার মিলিয়ে যাওয়ার ঠিক মুহূর্তে মুভির মতো তারা চিহ্ন জ্বলে নিভে যাবে
+        const star = document.createElement('div');
+        star.className = 'magic-vanish-star';
+        boardEl.appendChild(star);
+        playSound('star');
+        await wait(650);
+
+        star.remove();
         smoke.remove();
         core.remove();
 
