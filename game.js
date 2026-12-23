@@ -825,6 +825,7 @@ async function runM(res, combo = 1) {
   let toClear = new Set(res.matches.map(m => `${m.r},${m.c}`));
   let hasSpecialBlast = false;
   let rkts = [];
+  let laserWait = 0;
 
   let doneSp = new Set(), added = true, loopGuard = 0;
   while (added && loopGuard < 25) {
