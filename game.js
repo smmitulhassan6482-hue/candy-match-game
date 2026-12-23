@@ -199,14 +199,14 @@ function flyRkt(fromEl, toEl) {
     sprite.src = itemSrc;
     sprite.style.cssText = `
       position: fixed;
-      left: ${sx - 34}px;
-      top: ${sy - 34}px;
-      width: 68px;
-      height: 68px;
+      left: ${sx - 44}px;
+      top: ${sy - 44}px;
+      width: 88px;
+      height: 88px;
       object-fit: contain;
       z-index: 10005;
       pointer-events: none;
-      filter: drop-shadow(0 0 12px rgba(255, 160, 0, 0.95));
+      filter: drop-shadow(0 8px 16px rgba(255, 140, 0, 0.95));
     `;
     document.body.appendChild(sprite);
 
@@ -214,22 +214,23 @@ function flyRkt(fromEl, toEl) {
     const dist = Math.hypot(dx, dy) || 1;
     const nx = -dy / dist, ny = dx / dist;
     const curveDir = (sx > ex) ? 1 : -1;
-    const arcOffset = Math.min(65, Math.max(32, dist * 0.28)) * curveDir;
+    const arcOffset = Math.min(80, Math.max(40, dist * 0.32)) * curveDir;
 
     const midX = dx * 0.5 + nx * arcOffset;
     const midY = dy * 0.5 + ny * arcOffset;
-
-    const ang1 = Math.atan2(midY, midX) * (180 / Math.PI) + 45;
-    const ang2 = Math.atan2(dy - midY, dx - midX) * (180 / Math.PI) + 45;
+    const targetAng = Math.atan2(dy - midY, dx - midX) * (180 / Math.PI) + 45;
 
     if (typeof playSound === 'function') playSound('rocket');
 
+    // ধাপ ১: প্রথমে নিজের জায়গায় বড় হয়ে পুরো ১ পাক (৩৬০°) ঘুরবে, তারপর বাঁক নিয়ে ফলে পড়বে
     sprite.animate([
-      { transform: `translate(0px, 0px) rotate(${ang1 - 25}deg) scale(0.75)`, opacity: 1, offset: 0 },
-      { transform: `translate(${midX * 0.45}px, ${midY * 0.45}px) rotate(${ang1}deg) scale(1.45)`, opacity: 1, offset: 0.45 },
-      { transform: `translate(${dx}px, ${dy}px) rotate(${ang2}deg) scale(1.15)`, opacity: 1, offset: 0.92 },
-      { transform: `translate(${dx}px, ${dy}px) rotate(${ang2}deg) scale(1.6)`, opacity: 0, offset: 1 }
-    ], { duration: 520, easing: 'cubic-bezier(0.25, 0.85, 0.35, 1)' }).onfinish = () => {
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(0.75)', opacity: 1, offset: 0 },
+      { transform: 'translate(-12px, -18px) rotate(180deg) scale(1.55)', opacity: 1, offset: 0.24 },
+      { transform: 'translate(0px, -10px) rotate(360deg) scale(1.65)', opacity: 1, offset: 0.48 },
+      { transform: `translate(${midX * 0.6}px, ${midY * 0.6}px) rotate(${360 + targetAng * 0.5}deg) scale(1.5)`, opacity: 1, offset: 0.74 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${360 + targetAng}deg) scale(1.15)`, opacity: 1, offset: 0.94 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${360 + targetAng}deg) scale(1.7)`, opacity: 0, offset: 1 }
+    ], { duration: 760, easing: 'cubic-bezier(0.25, 0.85, 0.35, 1)' }).onfinish = () => {
       sprite.remove();
       if (typeof playSound === 'function') playSound('pop', 2);
       resolve();
