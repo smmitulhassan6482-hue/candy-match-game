@@ -2824,54 +2824,75 @@ function drawLaserRay(fromEl, toEl, delay = 0) {
 
   const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2;
   const x2 = r2.left + r2.width / 2, y2 = r2.top + r2.height / 2;
-  const cols = ['#00e5ff', '#ff2a85', '#fde047', '#38bdf8', '#c084fc', '#4ade80'];
-  const col1 = cols[Math.floor(Math.random() * cols.length)];
-  const col2 = cols[(cols.indexOf(col1) + 2) % cols.length];
+  const cols = ['#38bdf8', '#c084fc', '#fde047', '#00e5ff', '#f472b6'];
+  const col = cols[Math.floor(Math.random() * cols.length)];
 
   const dx = x2 - x1, dy = y2 - y1;
   const len = Math.hypot(dx, dy) || 1;
   const nx = -dy / len, ny = dx / len;
 
-  // দড়ির মতো দুটি রশ্মি একে অপরকে পেঁচিয়ে যাওয়ার (Double Helix) পথ তৈরি
-  const steps = Math.max(18, Math.round(len / 8));
-  const turns = Math.max(1.5, len / 75);
-  let strand1 = `M ${x1} ${y1}`;
-  let strand2 = `M ${x1} ${y1}`;
+  // ছবির মতো আসল বিদ্যুতের আঁকাবাঁকা পথ ও শাখা-প্রশাখা তৈরির ফাংশন
+  const makeBolt = () => {
+    const segs = Math.max(8, Math.round(len / 18));
+    let main = `M ${x1} ${y1}`;
+    let branches = '';
+    for (let i = 1; i < segs; i++) {
+      const t = i / segs;
+      const env = Math.sin(t * Math.PI);
+      const jitter = (Math.random() - 0.5) * 34 * env;
+      const px = x1 + dx * t + nx * jitter;
+      const py = y1 + dy * t + ny * jitter;
+      main += ` L ${px.toFixed(1)} ${py.toFixed(1)}`;
 
-  for (let i = 1; i <= steps; i++) {
-    const t = i / steps;
-    const envelope = Math.sin(t * Math.PI); // দুই প্রান্তে মিশে যাবে, মাঝখানে পেঁচাবে
-    const offset = Math.sin(t * Math.PI * 2 * turns) * 6.5 * envelope;
+      // বিদ্যুতের মূল রশ্মি থেকে চিকন শাখা-প্রশাখা বের হওয়া
+      if (i % 3 === 0 && t > 0.2 && t < 0.8) {
+        const bDir = Math.random() > 0.5 ? 1 : -1;
+        const bx1 = px + dx * 0.08 + nx * 16 * bDir;
+        const by1 = py + dy * 0.08 + ny * 16 * bDir;
+        const bx2 = bx1 + dx * 0.07 + nx * 12 * (Math.random() - 0.3) * bDir;
+        const by2 = by1 + dy * 0.07 + ny * 12 * (Math.random() - 0.3) * bDir;
+        branches += `<path d="M ${px.toFixed(1)} ${py.toFixed(1)} L ${bx1.toFixed(1)} ${by1.toFixed(1)} L ${bx2.toFixed(1)} ${by2.toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.8"/>`;
+      }
+    }
+    main += ` L ${x2} ${y2}`;
+    return `
+      <path d="${main}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+      <path d="${main}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+      <path d="${main}" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      ${branches}
+    `;
+  };
 
-    const p1x = x1 + dx * t + nx * offset;
-    const p1y = y1 + dy * t + ny * offset;
-    const p2x = x1 + dx * t - nx * offset;
-    const p2y = y1 + dy * t - ny * offset;
-
-    strand1 += ` L ${p1x.toFixed(1)} ${p1y.toFixed(1)}`;
-    strand2 += ` L ${p2x.toFixed(1)} ${p2y.toFixed(1)}`;
-  }
+  const b1 = makeBolt();
+  const b2 = makeBolt();
 
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
 
   box.innerHTML = `<svg width="100%" height="100%" style="display:block;overflow:visible;">
-    <path d="${strand1}" fill="none" stroke="${col1}" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
-    <path d="${strand2}" fill="none" stroke="${col2}" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
-    <path d="${strand1}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="${strand2}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
-    <circle cx="${x1}" cy="${y1}" r="13" fill="#ffffff" opacity="0.95"/>
-    <circle cx="${x2}" cy="${y2}" r="12" fill="${col1}" opacity="0.55"/>
-    <circle cx="${x2}" cy="${y2}" r="6.5" fill="#ffffff" opacity="0.95"/>
+    <g class="bolt-1">${b1}</g>
+    <g class="bolt-2" opacity="0">${b2}</g>
+    <circle cx="${x1}" cy="${y1}" r="14" fill="#ffffff" opacity="0.95"/>
+    <circle cx="${x2}" cy="${y2}" r="16" fill="${col}" opacity="0.6"/>
+    <circle cx="${x2}" cy="${y2}" r="8" fill="#ffffff"/>
   </svg>`;
 
   setTimeout(() => {
     if (typeof playSound === 'function') playSound('pop', 2);
     document.body.appendChild(box);
+
+    // বিদ্যুত চমকানোর মতো ডানে-বামে দ্রুত নড়াচড়া ও ঝলকানি
+    const g1 = box.querySelector('.bolt-1');
+    const g2 = box.querySelector('.bolt-2');
+    if (g1 && g2) {
+      g1.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 180, iterations: 4 });
+      g2.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }], { duration: 180, iterations: 4 });
+    }
+
     box.animate([
       { opacity: 0 },
-      { opacity: 1, offset: 0.12 },
-      { opacity: 1, offset: 0.82 },
+      { opacity: 1, offset: 0.08 },
+      { opacity: 1, offset: 0.85 },
       { opacity: 0 }
     ], { duration: 650 }).onfinish = () => box.remove();
   }, delay);
