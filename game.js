@@ -604,31 +604,39 @@ async function checkEnd() {
         }
         targets.sort((a, b) => a.dist - b.dist);
 
-                // ফলগুলো সাদা বাষ্পের ঘূর্ণির সাথে বামদিকে পাক খেতে খেতে মাঝখানের ৫ রঙের বুস্টারে মিশে যাবে
+                // ফলগুলো বোর্ডের ভেতরে থেকেই সাদা বাষ্পের সাথে পাক খেয়ে মাঝখানের বুস্টারে মিশে যাবে
         const bRect2 = boardEl.getBoundingClientRect();
+        const midX = bRect2.width / 2;
+        const midY = bRect2.height / 2;
+
         for (const t of targets) {
           const cell = boardEl.children[t.r * COLS + t.c];
           const item = cell?.firstChild?.firstElementChild;
           if (item) {
             const ir = item.getBoundingClientRect();
-            const startX = ir.left - bRect2.left;
-            const startY = ir.top - bRect2.top;
-            const dx = (bRect2.width / 2) - (startX + ir.width / 2);
-            const dy = (bRect2.height / 2) - (startY + ir.height / 2);
+            const relX = (ir.left - bRect2.left + ir.width / 2) - midX;
+            const relY = (ir.top - bRect2.top + ir.height / 2) - midY;
+            const r0 = Math.hypot(relX, relY);
+            const a0 = Math.atan2(relY, relX);
 
-            // বোর্ডের ভেতরে ফলের ভাসমান কপি তৈরি (যাতে ঘর খালি হলেও ফলটি ঘুরতে থাকে)
             const flyer = item.cloneNode(true);
-            flyer.style.cssText = `position:absolute;left:${startX}px;top:${startY}px;width:${ir.width}px;height:${ir.height}px;z-index:61;pointer-events:none;margin:0;`;
+            flyer.style.cssText = `position:absolute;left:${midX - ir.width / 2}px;top:${midY - ir.height / 2}px;width:${ir.width}px;height:${ir.height}px;z-index:61;pointer-events:none;margin:0;`;
             boardEl.appendChild(flyer);
 
-            // বামদিকে (Counter-clockwise) ঘূর্ণির সাথে পাক খেয়ে মাঝখানের বুস্টারে প্রবেশ
-            flyer.animate([
-              { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 0 },
-              { transform: `translate(${dx + dy * 0.85}px, ${dy - dx * 0.85}px) rotate(-140deg) scale(0.95)`, opacity: 1, offset: 0.3 },
-              { transform: `translate(${dx * 1.65}px, ${dy * 1.65}px) rotate(-280deg) scale(0.8)`, opacity: 0.95, offset: 0.6 },
-              { transform: `translate(${dx - dy * 0.5}px, ${dy + dx * 0.5}px) rotate(-420deg) scale(0.5)`, opacity: 0.85, offset: 0.85 },
-              { transform: `translate(${dx}px, ${dy}px) rotate(-540deg) scale(0.05)`, opacity: 0, offset: 1 }
-            ], { duration: 850, easing: 'ease-in-out' }).onfinish = () => flyer.remove();
+            // বামদিকে (Counter-clockwise) পুরো ১ চক্কর (2*PI) ঘুরে কেন্দ্রে (0,0) প্রবেশ
+            const frames = [];
+            for (let s = 0; s <= 12; s++) {
+              const p = s / 12;
+              const curR = r0 * (1 - p);
+              const curA = a0 - p * Math.PI * 2.1; // বামদিকে ঘূর্ণন
+              const x = Math.cos(curA) * curR;
+              const y = Math.sin(curA) * curR;
+              frames.push({
+                transform: `translate(${x}px, ${y}px) rotate(${-p * 540}deg) scale(${1 - p * 0.85})`,
+                opacity: p > 0.85 ? (1 - p) * 6 : 1
+              });
+            }
+            flyer.animate(frames, { duration: 850, easing: 'ease-in-out' }).onfinish = () => flyer.remove();
           }
           grid[t.r][t.c] = -1; specials[t.r][t.c] = 0;
           if (cell?.firstChild) { cell.firstChild.innerHTML = ''; cell.firstChild.dataset.k = ''; }
