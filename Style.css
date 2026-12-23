@@ -1489,7 +1489,7 @@ if (!b.isRkt || Math.random() > 0.4) {
   box-shadow: 0 0 18px rgba(255, 255, 255, 0.95);
   pointer-events: none;
   z-index: 10008;
-  animation: verticalBeamFlash 0.48s ease-out forwards;
+  animation: verticalBeamFlash 0.95s ease-out forwards;
 }
 
 .chips-beam-h {
@@ -1499,5 +1499,5 @@ if (!b.isRkt || Math.random() > 0.4) {
   box-shadow: 0 0 18px rgba(255, 255, 255, 0.95);
   pointer-events: none;
   z-index: 10008;
-  animation: horizontalBeamFlash 0.48s ease-out forwards;
+  animation: horizontalBeamFlash 0.95s ease-out forwards;
 }
