@@ -899,36 +899,42 @@ async function runM(res, combo = 1) {
     });
   });
 
-  toClear.forEach(key => {
+    toClear.forEach(key => {
     const [r, c] = key.split(',').map(Number);
     const cell = cells[r * COLS + c];
     const fVal = grid[r][c];
-    if (fVal === 88) return;
+    if (fVal === 88 || fVal < 0) return;
 
-    // ১. সিমেন্ট থাকলে শুধু সিমেন্টের ১টি স্তর ভাঙবে, ভেতরের ফল অক্ষত থাকবে
+    // ১. সিমেন্ট ভাঙা
     if (cement[r]?.[c] > 0) {
       cement[r][c]--;
       blastFX(cell, -1, 30);
-      if (cement[r][c] === 0 && missionType === 'cement') { frostLeft--; flyToTarget(cell, 'cement'); }
+      if (cement[r][c] === 0 && missionType === 'cement' && frostLeft > 0) {
+        frostLeft--; updUI(); flyToTarget(cell, 'cement');
+      }
       return;
     }
 
-    // ২. আইস থাকলে শুধু আইস ভাঙবে, ভেতরের ফল অক্ষত থাকবে
+    // ২. আইস ভাঙা
     if (jelly[r]?.[c] === 1) {
       jelly[r][c] = 0;
       blastFX(cell, -1, 30);
-      if (missionType === 'ice') { frostLeft--; flyToTarget(cell, 'ice'); }
+      if (missionType === 'ice' && frostLeft > 0) {
+        frostLeft--; updUI(); flyToTarget(cell, 'ice');
+      }
       return;
     }
 
-    // ৩. কাঠের বাক্স থাকলে বাক্স ভাঙবে এবং ভেতরে টার্গেট থাকলে তা সংগ্রহ হবে
+    // ৩. কাঠের বাক্স ও লুকানো খেলনা সংগ্রহ
     if (crates[r]?.[c] > 0) {
       crates[r][c]--;
       blastFX(cell, -1, 40);
       if (crates[r][c] === 0) {
-        if (missionType === 'box') { frostLeft--; flyToTarget(cell, 'box'); }
+        if (missionType === 'box' && frostLeft > 0) {
+          frostLeft--; updUI(); flyToTarget(cell, 'box');
+        }
         if (hiddenToys[r]?.[c]) {
-          if (missionType === 'toy') frostLeft--;
+          if (missionType === 'toy' && frostLeft > 0) { frostLeft--; updUI(); }
           flyToTarget(cell, hiddenToys[r][c]);
           hiddenToys[r][c] = '';
         }
@@ -939,7 +945,9 @@ async function runM(res, combo = 1) {
     // ৪. সাধারণ মুক্ত ফল ও স্পেশাল বুস্টার ফাটানো
     const pts = (specials[r][c] > 0 ? 150 : 50);
     score += pts; blastFX(cell, fVal, pts);
-    if (missionType === 'fruit' && targetFruits.includes(fVal)) { frostLeft--; flyToTarget(cell, fVal); }
+    if (missionType === 'fruit' && targetFruits.includes(fVal) && frostLeft > 0) {
+      frostLeft--; updUI(); flyToTarget(cell, fVal);
+    }
     grid[r][c] = -1; specials[r][c] = 0;
     if (cell && cell.firstChild) { cell.firstChild.innerHTML = ''; cell.firstChild.dataset.k = ''; }
   });
