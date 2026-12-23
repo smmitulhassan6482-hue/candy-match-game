@@ -2825,66 +2825,49 @@ function drawLaserRay(fromEl, toEl, delay = 0) {
   const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2;
   const x2 = r2.left + r2.width / 2, y2 = r2.top + r2.height / 2;
   const cols = ['#00e5ff', '#ff2a85', '#fde047', '#38bdf8', '#c084fc', '#4ade80'];
-  const col = cols[Math.floor(Math.random() * cols.length)];
+  const col1 = cols[Math.floor(Math.random() * cols.length)];
+  const col2 = cols[(cols.indexOf(col1) + 2) % cols.length];
 
   const dx = x2 - x1, dy = y2 - y1;
   const len = Math.hypot(dx, dy) || 1;
   const nx = -dy / len, ny = dx / len;
-  const dir = Math.random() > 0.5 ? 1 : -1;
 
-  // ছবির মতো খুব হালকা ঢেউ (মাত্র ৭-৯ পিক্সেল) তৈরি, বেশি পেঁচানো নয়
-  const buildGentleWave = (flip) => {
-    const segs = Math.max(4, Math.round(len / 42));
-    let path = `M ${x1} ${y1}`;
-    for (let i = 1; i < segs; i++) {
-      const t = i / segs;
-      const amp = Math.sin(t * Math.PI) * 8 * dir * flip * (i % 2 === 0 ? 1 : -1);
-      const px = x1 + dx * t + nx * amp;
-      const py = y1 + dy * t + ny * amp;
-      path += ` L ${px.toFixed(1)} ${py.toFixed(1)}`;
-    }
-    return path + ` L ${x2} ${y2}`;
-  };
+  // দড়ির মতো দুটি রশ্মি একে অপরকে পেঁচিয়ে যাওয়ার (Double Helix) পথ তৈরি
+  const steps = Math.max(18, Math.round(len / 8));
+  const turns = Math.max(1.5, len / 75);
+  let strand1 = `M ${x1} ${y1}`;
+  let strand2 = `M ${x1} ${y1}`;
 
-  const d1 = buildGentleWave(1);
-  const d2 = buildGentleWave(-1);
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    const envelope = Math.sin(t * Math.PI); // দুই প্রান্তে মিশে যাবে, মাঝখানে পেঁচাবে
+    const offset = Math.sin(t * Math.PI * 2 * turns) * 6.5 * envelope;
 
-  // লেজারের গায়ে ছবির মতো ছোট ছোট ঝলমলে সাদা বিন্দু (Sparkles)
-  const sp1x = x1 + dx * 0.4 + nx * 10, sp1y = y1 + dy * 0.4 + ny * 10;
-  const sp2x = x1 + dx * 0.72 - nx * 9, sp2y = y1 + dy * 0.72 - ny * 9;
+    const p1x = x1 + dx * t + nx * offset;
+    const p1y = y1 + dy * t + ny * offset;
+    const p2x = x1 + dx * t - nx * offset;
+    const p2y = y1 + dy * t - ny * offset;
+
+    strand1 += ` L ${p1x.toFixed(1)} ${p1y.toFixed(1)}`;
+    strand2 += ` L ${p2x.toFixed(1)} ${p2y.toFixed(1)}`;
+  }
 
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
 
   box.innerHTML = `<svg width="100%" height="100%" style="display:block;overflow:visible;">
-    <g class="ray-w1">
-      <path d="${d1}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
-      <path d="${d1}" fill="none" stroke="${col}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-      <path d="${d1}" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </g>
-    <g class="ray-w2" opacity="0">
-      <path d="${d2}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
-      <path d="${d2}" fill="none" stroke="${col}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-      <path d="${d2}" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </g>
+    <path d="${strand1}" fill="none" stroke="${col1}" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+    <path d="${strand2}" fill="none" stroke="${col2}" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+    <path d="${strand1}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="${strand2}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
     <circle cx="${x1}" cy="${y1}" r="13" fill="#ffffff" opacity="0.95"/>
-    <circle cx="${sp1x.toFixed(1)}" cy="${sp1y.toFixed(1)}" r="2.2" fill="#ffffff"/>
-    <circle cx="${sp2x.toFixed(1)}" cy="${sp2y.toFixed(1)}" r="2" fill="#fef08a"/>
-    <circle cx="${x2}" cy="${y2}" r="13" fill="${col}" opacity="0.5"/>
-    <circle cx="${x2}" cy="${y2}" r="7" fill="#ffffff" opacity="0.95"/>
+    <circle cx="${x2}" cy="${y2}" r="12" fill="${col1}" opacity="0.55"/>
+    <circle cx="${x2}" cy="${y2}" r="6.5" fill="#ffffff" opacity="0.95"/>
   </svg>`;
 
   setTimeout(() => {
     if (typeof playSound === 'function') playSound('pop', 2);
     document.body.appendChild(box);
-
-    const w1 = box.querySelector('.ray-w1');
-    const w2 = box.querySelector('.ray-w2');
-    if (w1 && w2) {
-      w1.animate([{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }], { duration: 150, iterations: 4 });
-      w2.animate([{ opacity: 0.25 }, { opacity: 1 }, { opacity: 0.25 }], { duration: 150, iterations: 4 });
-    }
-
     box.animate([
       { opacity: 0 },
       { opacity: 1, offset: 0.12 },
