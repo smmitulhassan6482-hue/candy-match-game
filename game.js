@@ -2824,33 +2824,47 @@ function drawLaserRay(fromEl, toEl, delay = 0) {
 
   const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2;
   const x2 = r2.left + r2.width / 2, y2 = r2.top + r2.height / 2;
-  const cols = ['#00e5ff', '#fde047', '#ff2a85', '#7cfc00', '#ff8c00'];
+  const cols = ['#00e5ff', '#ff2a85', '#fde047', '#38bdf8', '#a855f7', '#4ade80'];
   const col = cols[Math.floor(Math.random() * cols.length)];
 
   const dx = x2 - x1, dy = y2 - y1;
   const len = Math.hypot(dx, dy) || 1;
   const nx = -dy / len, ny = dx / len;
   const dir = Math.random() > 0.5 ? 1 : -1;
-  const p1x = x1 + dx * 0.33 + nx * 22 * dir, p1y = y1 + dy * 0.33 + ny * 22 * dir;
+
+  // ভিডিওর মতো একাধিক ঢেউ খেলানো (Multi-Wave) পথ তৈরি
+  const steps = Math.max(4, Math.floor(len / 35));
+  let d = `M ${x1} ${y1}`;
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    const wave = Math.sin(i * Math.PI) * 14 * dir * (i % 2 === 0 ? 1 : -1);
+    const px = x1 + dx * t + nx * wave;
+    const py = y1 + dy * t + ny * wave;
+    d += ` L ${px.toFixed(1)} ${py.toFixed(1)}`;
+  }
+  d += ` L ${x2} ${y2}`;
 
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
-  const d = `M ${x1} ${y1} Q ${p1x} ${p1y} ${(x1 + x2) / 2} ${(y1 + y2) / 2} T ${x2} ${y2}`;
 
-  box.innerHTML = `<svg width="100%" height="100%" style="display:block;">
-    <path d="${d}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" opacity="0.75"/>
-    <path d="${d}" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="${x2}" cy="${y2}" r="14" fill="#fde047" opacity="0.95"/>
+  box.innerHTML = `<svg width="100%" height="100%" style="display:block;overflow:visible;">
+    <path d="${d}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+    <path d="${d}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+    <path d="${d}" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${x1}" cy="${y1}" r="14" fill="#ffffff" opacity="0.9"/>
+    <circle cx="${x2}" cy="${y2}" r="18" fill="${col}" opacity="0.55"/>
+    <circle cx="${x2}" cy="${y2}" r="10" fill="#ffffff" opacity="0.95"/>
+    <polygon points="${x2},${y2-18} ${x2+4},${y2-4} ${x2+18},${y2} ${x2+4},${y2+4} ${x2},${y2+18} ${x2-4},${y2+4} ${x2-18},${y2} ${x2-4},${y2-4}" fill="#fef08a"/>
   </svg>`;
 
   setTimeout(() => {
     if (typeof playSound === 'function') playSound('pop', 2);
     document.body.appendChild(box);
     box.animate([
-      { opacity: 0 },
-      { opacity: 1, offset: 0.15 },
-      { opacity: 1, offset: 0.75 },
-      { opacity: 0 }
-    ], { duration: 550 }).onfinish = () => box.remove();
+      { opacity: 0, transform: 'scale(0.96)' },
+      { opacity: 1, transform: 'scale(1)', offset: 0.15 },
+      { opacity: 1, transform: 'scale(1)', offset: 0.8 },
+      { opacity: 0, transform: 'scale(1.03)' }
+    ], { duration: 650 }).onfinish = () => box.remove();
   }, delay);
 }
