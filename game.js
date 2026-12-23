@@ -199,14 +199,14 @@ function flyRkt(fromEl, toEl) {
     sprite.src = itemSrc;
     sprite.style.cssText = `
       position: fixed;
-      left: ${sx - 44}px;
-      top: ${sy - 44}px;
-      width: 88px;
-      height: 88px;
+      left: ${sx - 31}px;
+      top: ${sy - 31}px;
+      width: 62px;
+      height: 62px;
       object-fit: contain;
       z-index: 10005;
       pointer-events: none;
-      filter: drop-shadow(0 8px 16px rgba(255, 140, 0, 0.95));
+      filter: drop-shadow(0 6px 12px rgba(255, 140, 0, 0.9));
     `;
     document.body.appendChild(sprite);
 
@@ -214,7 +214,7 @@ function flyRkt(fromEl, toEl) {
     const dist = Math.hypot(dx, dy) || 1;
     const nx = -dy / dist, ny = dx / dist;
     const curveDir = (sx > ex) ? 1 : -1;
-    const arcOffset = Math.min(80, Math.max(40, dist * 0.32)) * curveDir;
+    const arcOffset = Math.min(70, Math.max(36, dist * 0.3)) * curveDir;
 
     const midX = dx * 0.5 + nx * arcOffset;
     const midY = dy * 0.5 + ny * arcOffset;
@@ -222,15 +222,15 @@ function flyRkt(fromEl, toEl) {
 
     if (typeof playSound === 'function') playSound('rocket');
 
-    // ধাপ ১: প্রথমে নিজের জায়গায় বড় হয়ে পুরো ১ পাক (৩৬০°) ঘুরবে, তারপর বাঁক নিয়ে ফলে পড়বে
+    // মাঝারি সাইজে ধীরে ধীরে ১ পাক ঘুরে তারপর বাঁক নিয়ে টার্গেট ফলে পৌঁছাবে
     sprite.animate([
       { transform: 'translate(0px, 0px) rotate(0deg) scale(0.75)', opacity: 1, offset: 0 },
-      { transform: 'translate(-12px, -18px) rotate(180deg) scale(1.55)', opacity: 1, offset: 0.24 },
-      { transform: 'translate(0px, -10px) rotate(360deg) scale(1.65)', opacity: 1, offset: 0.48 },
-      { transform: `translate(${midX * 0.6}px, ${midY * 0.6}px) rotate(${360 + targetAng * 0.5}deg) scale(1.5)`, opacity: 1, offset: 0.74 },
-      { transform: `translate(${dx}px, ${dy}px) rotate(${360 + targetAng}deg) scale(1.15)`, opacity: 1, offset: 0.94 },
-      { transform: `translate(${dx}px, ${dy}px) rotate(${360 + targetAng}deg) scale(1.7)`, opacity: 0, offset: 1 }
-    ], { duration: 760, easing: 'cubic-bezier(0.25, 0.85, 0.35, 1)' }).onfinish = () => {
+      { transform: 'translate(-10px, -14px) rotate(180deg) scale(1.2)', opacity: 1, offset: 0.26 },
+      { transform: 'translate(0px, -8px) rotate(360deg) scale(1.25)', opacity: 1, offset: 0.52 },
+      { transform: `translate(${midX * 0.6}px, ${midY * 0.6}px) rotate(${360 + targetAng * 0.5}deg) scale(1.18)`, opacity: 1, offset: 0.76 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${360 + targetAng}deg) scale(1.0)`, opacity: 1, offset: 0.94 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${360 + targetAng}deg) scale(1.3)`, opacity: 0, offset: 1 }
+    ], { duration: 1050, easing: 'ease-in-out' }).onfinish = () => {
       sprite.remove();
       if (typeof playSound === 'function') playSound('pop', 2);
       resolve();
