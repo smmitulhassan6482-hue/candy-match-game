@@ -1005,7 +1005,7 @@ async function runM(res, combo = 1) {
 
   if (hasSpecialBlast) playSound('bomb');
   else playSound('pop', combo);
-  if (rkts.length) await Promise.all(rkts.map(x => flyRkt(x.from, x.to)));
+  if (rkts.length) await Promise.all(rkts.map(x => launchMiniColorRocket(x.from, x.to)));
 if (laserWait > 0) await wait(laserWait);
   const baseMatches = [...toClear];
   baseMatches.forEach(key => {
@@ -2999,4 +2999,124 @@ function drawLaserRay(fromEl, toEl) {
       box.remove();
     }
   };
+}
+function launchMiniColorRocket(fromEl, toEl) {
+  return new Promise(resolve => {
+    if (!fromEl || !toEl) { resolve(); return; }
+    const r1 = fromEl.getBoundingClientRect();
+    const r2 = toEl.getBoundingClientRect();
+    if (!r1.width || !r2.width) { resolve(); return; }
+
+    const sx = r1.left + r1.width / 2, sy = r1.top + r1.height / 2;
+    const ex = r2.left + r2.width / 2, ey = r2.top + r2.height / 2;
+
+    // রকেটটিকে আরও ছোট (34px) করা হলো
+    const itemSrc = (typeof SP_IMGS !== 'undefined' && SP_IMGS[4]) ? SP_IMGS[4] : 'Roket blast.PNG';
+    const sprite = document.createElement('img');
+    sprite.src = itemSrc;
+    sprite.style.cssText = `
+      position: fixed;
+      left: 0px;
+      top: 0px;
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      z-index: 10006;
+      pointer-events: none;
+    `;
+    document.body.appendChild(sprite);
+
+    // লম্বা ও রঙিন আলোর লেজ আঁকার জন্য ক্যানভাস লেয়ার
+    const trailCanvas = document.createElement('canvas');
+    trailCanvas.width = window.innerWidth;
+    trailCanvas.height = window.innerHeight;
+    trailCanvas.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:10005;';
+    document.body.appendChild(trailCanvas);
+    const ctx = trailCanvas.getContext('2d');
+
+    const dx = ex - sx, dy = ey - sy;
+    const dist = Math.hypot(dx, dy) || 1;
+    const nx = -dy / dist, ny = dx / dist;
+    const curveDir = (sx > ex) ? 1 : -1;
+    const arcOffset = Math.min(60, Math.max(30, dist * 0.28)) * curveDir;
+    const ctrlX = sx + dx * 0.5 + nx * arcOffset;
+    const ctrlY = sy + dy * 0.5 + ny * arcOffset;
+
+    if (typeof playSound === 'function') playSound('rocket');
+
+    const duration = 880;
+    const startTime = performance.now();
+    let prevX = sx, prevY = sy;
+    const points = [];
+    const rainbow = ['#ff2a85', '#fde047', '#00e5ff', '#4ade80', '#a855f7', '#fb923c'];
+
+    function animateRocket(now) {
+      const p = Math.min(1, (now - startTime) / duration);
+      let curX, curY, angleDeg;
+
+      if (p < 0.35) {
+        const sp = p / 0.35;
+        const spinAng = sp * Math.PI * 2;
+        curX = sx - Math.sin(spinAng) * 8;
+        curY = sy - (1 - Math.cos(spinAng)) * 7;
+        angleDeg = sp * 360;
+      } else {
+        const fp = (p - 0.35) / 0.65;
+        const ease = fp * fp * (3 - 2 * fp);
+        const inv = 1 - ease;
+        curX = inv * inv * sx + 2 * inv * ease * ctrlX + ease * ease * ex;
+        curY = inv * inv * sy + 2 * inv * ease * ctrlY + ease * ease * ey;
+        angleDeg = Math.atan2(curY - prevY, curX - prevX) * (180 / Math.PI) + 45;
+      }
+
+      sprite.style.transform = `translate(${curX - 17}px, ${curY - 17}px) rotate(${angleDeg}deg)`;
+
+      // রকেটের ঠিক পেছনের লেজের বিন্দু সংগ্রহ
+      const moveRad = (angleDeg - 45) * (Math.PI / 180);
+      const tailX = curX - Math.cos(moveRad) * 12;
+      const tailY = curY - Math.sin(moveRad) * 12;
+      points.push({ x: tailX, y: tailY, time: now });
+
+      // পেছনে লম্বা ও ঝলমলে রঙিন আলোর লেজ আঁকা
+      ctx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+      for (let i = 1; i < points.length; i++) {
+        const age = now - points[i].time;
+        if (age > 420) continue; // ৪২০ms পর্যন্ত লম্বা লেজ থাকবে
+        const alpha = 1 - age / 420;
+        const col = rainbow[i % rainbow.length];
+
+        ctx.beginPath();
+        ctx.moveTo(points[i - 1].x, points[i - 1].y);
+        ctx.lineTo(points[i].x, points[i].y);
+        ctx.strokeStyle = col;
+        ctx.globalAlpha = alpha * 0.85;
+        ctx.lineWidth = 10 * alpha;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // মাঝখানে উজ্জ্বল সাদা আলোর রেখা
+        ctx.beginPath();
+        ctx.moveTo(points[i - 1].x, points[i - 1].y);
+        ctx.lineTo(points[i].x, points[i].y);
+        ctx.strokeStyle = '#ffffff';
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 4 * alpha;
+        ctx.stroke();
+      }
+
+      prevX = curX;
+      prevY = curY;
+
+      if (p < 1) {
+        requestAnimationFrame(animateRocket);
+      } else {
+        sprite.remove();
+        trailCanvas.remove();
+        if (typeof playSound === 'function') playSound('pop', 2);
+        resolve();
+      }
+    }
+
+    requestAnimationFrame(animateRocket);
+  });
 }
