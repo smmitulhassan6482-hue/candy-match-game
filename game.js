@@ -3018,8 +3018,8 @@ function launchMiniColorRocket(fromEl, toEl) {
       position: fixed;
       left: 0px;
       top: 0px;
-      width: 34px;
-      height: 34px;
+      width: 50px;
+      height: 50px;
       object-fit: contain;
       z-index: 10006;
       pointer-events: none;
@@ -3069,12 +3069,12 @@ function launchMiniColorRocket(fromEl, toEl) {
         angleDeg = Math.atan2(curY - prevY, curX - prevX) * (180 / Math.PI) + 45;
       }
 
-      sprite.style.transform = `translate(${curX - 17}px, ${curY - 17}px) rotate(${angleDeg}deg)`;
+      sprite.style.transform = `translate(${curX - 25}px, ${curY - 25}px) rotate(${angleDeg}deg)`;
 
       // রকেটের ঠিক পেছনের লেজের বিন্দু সংগ্রহ
       const moveRad = (angleDeg - 45) * (Math.PI / 180);
-      const tailX = curX - Math.cos(moveRad) * 12;
-      const tailY = curY - Math.sin(moveRad) * 12;
+      const tailX = curX - Math.cos(moveRad) * 18;
+      const tailY = curY - Math.sin(moveRad) * 18;
       points.push({ x: tailX, y: tailY, time: now });
 
       // পেছনে লম্বা ও ঝলমলে রঙিন আলোর লেজ আঁকা
