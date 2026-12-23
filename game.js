@@ -858,18 +858,51 @@ async function runM(res, combo = 1) {
               } else if (sp === 3) {
         const tf = (grid[r][c] >= 0 && grid[r][c] < activeTypes) ? grid[r][c] : Math.floor(Math.random() * activeTypes);
         const originCell = boardEl.children[r * COLS + c];
-        let rayIdx = 0;
+        let targetsList = [];
+
         for (let rr = 0; rr < ROWS; rr++) {
           for (let cc = 0; cc < COLS; cc++) {
             if (grid[rr][cc] === tf && !crates[rr]?.[cc] && !cement[rr]?.[cc]) {
-              toClear.add(`${rr},${cc}`);
               const targetCell = boardEl.children[rr * COLS + cc];
-              if (originCell && targetCell) {
-                drawLaserRay(originCell, targetCell, rayIdx++ * 75);
-              }
+              if (originCell && targetCell) targetsList.push({ rr, cc, targetCell });
             }
           }
         }
+
+        // ধাপ ১: একটার পর একটা লেজার বের হয়ে সবগুলো ফলকে ধরে থাকবে
+        let activeRays = [];
+        targetsList.forEach((item, idx) => {
+          setTimeout(() => {
+            if (typeof playSound === 'function') playSound('click');
+            const ray = drawLaserRay(originCell, item.targetCell);
+            activeRays.push({ ...item, ray });
+          }, idx * 110);
+        });
+
+        // ধাপ ২: সবগুলো ফল ধরা শেষ হলে, একটা করে ফল ফাটবে আর ঠিক সেই ফলের লেজারটি নিভে যাবে
+        const holdDoneTime = targetsList.length * 110 + 250;
+        targetsList.forEach((item, idx) => {
+          setTimeout(() => {
+            const found = activeRays[idx];
+            if (found && found.ray) found.ray.extinguish();
+
+            const fv = grid[item.rr][item.cc];
+            if (fv >= 0) {
+              if (typeof playSound === 'function') playSound('pop', 2);
+              score += 50; blastFX(item.targetCell, fv, 50);
+              if (missionType === 'fruit' && targetFruits.includes(fv) && frostLeft > 0) {
+                frostLeft--; updUI(); flyToTarget(item.targetCell, fv);
+              }
+              grid[item.rr][item.cc] = -1; specials[item.rr][item.cc] = 0;
+              if (item.targetCell.firstChild) { item.targetCell.firstChild.innerHTML = ''; item.targetCell.firstChild.dataset.k = ''; }
+              updUI();
+            }
+          }, holdDoneTime + idx * 120);
+        });
+
+        laserWait = holdDoneTime + targetsList.length * 120 + 180;
+      }
+
         laserWait = rayIdx * 75 + 320;
       } else if (sp === 4) {
         let tg = [];
@@ -2817,16 +2850,13 @@ drawBoard = function() {
   }
 };
 window.addEventListener('error', e => alert('JS Error: ' + e.message + ' at line ' + e.lineno));
-function drawLaserRay(fromEl, toEl, delay = 0) {
+function drawLaserRay(fromEl, toEl) {
   const r1 = fromEl.getBoundingClientRect();
   const r2 = toEl.getBoundingClientRect();
-  if (!r1.width || !r2.width) return;
+  if (!r1.width || !r2.width) return { extinguish: () => {} };
 
   const srcImg = fromEl.querySelector('img');
-  if (srcImg) {
-    srcImg.style.position = 'relative';
-    srcImg.style.zIndex = '10000';
-  }
+  if (srcImg) { srcImg.style.position = 'relative'; srcImg.style.zIndex = '10000'; }
 
   const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2;
   const x2 = r2.left + r2.width / 2, y2 = r2.top + r2.height / 2;
@@ -2834,62 +2864,46 @@ function drawLaserRay(fromEl, toEl, delay = 0) {
   const col = cols[Math.floor(Math.random() * cols.length)];
 
   const buildLightningTree = () => {
-    let glowPaths = '';
-    let corePaths = '';
-
+    let glowPaths = '', corePaths = '';
     const createBranch = (sx, sy, ex, ey, depth, width, displace) => {
       const steps = depth === 0 ? 10 : 5;
       let pts = [{ x: sx, y: sy }];
-      const dx = ex - sx, dy = ey - sy;
-      const len = Math.hypot(dx, dy) || 1;
+      const dx = ex - sx, dy = ey - sy, len = Math.hypot(dx, dy) || 1;
       const nx = -dy / len, ny = dx / len;
-
       let drift = 0;
       for (let i = 1; i < steps; i++) {
-        const t = i / steps;
-        const env = Math.sin(t * Math.PI);
+        const t = i / steps, env = Math.sin(t * Math.PI);
         drift = drift * 0.5 + (Math.random() - 0.5) * displace;
-        pts.push({
-          x: sx + dx * t + nx * drift * env,
-          y: sy + dy * t + ny * drift * env
-        });
+        pts.push({ x: sx + dx * t + nx * drift * env, y: sy + dy * t + ny * drift * env });
       }
       pts.push({ x: ex, y: ey });
-
       const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
       if (depth === 0) {
-        glowPaths += `<path d="${d}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>`;
-        glowPaths += `<path d="${d}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>`;
+        glowPaths += `<path d="${d}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" opacity="0.5"/>`;
+        glowPaths += `<path d="${d}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" opacity="0.9"/>`;
       } else {
         glowPaths += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${width * 2.4}" stroke-linecap="round" opacity="0.55"/>`;
       }
-      corePaths += `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" opacity="${depth === 0 ? 1 : 0.85}"/>`;
+      corePaths += `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="${width}" stroke-linecap="round" opacity="${depth === 0 ? 1 : 0.85}"/>`;
 
       if (depth < 2) {
         for (let i = 1; i < pts.length - 1; i++) {
           if (Math.random() < (depth === 0 ? 0.55 : 0.45)) {
-            const p = pts[i];
-            const baseAng = Math.atan2(dy, dx);
+            const p = pts[i], baseAng = Math.atan2(dy, dx);
             const spread = (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.45);
             const bLen = len * (depth === 0 ? (0.28 + Math.random() * 0.22) : (0.35 + Math.random() * 0.25));
-            const bx = p.x + Math.cos(baseAng + spread) * bLen;
-            const by = p.y + Math.sin(baseAng + spread) * bLen;
-            createBranch(p.x, p.y, bx, by, depth + 1, width * 0.52, displace * 0.55);
+            createBranch(p.x, p.y, p.x + Math.cos(baseAng + spread) * bLen, p.y + Math.sin(baseAng + spread) * bLen, depth + 1, width * 0.52, displace * 0.55);
           }
         }
       }
     };
-
     createBranch(x1, y1, x2, y2, 0, 2.8, 16);
     return glowPaths + corePaths;
   };
 
-  const tree1 = buildLightningTree();
-  const tree2 = buildLightningTree();
-
+  const tree1 = buildLightningTree(), tree2 = buildLightningTree();
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
-
   box.innerHTML = `<svg width="100%" height="100%" style="display:block;overflow:visible;">
     <g class="lt-1">${tree1}</g>
     <g class="lt-2" style="display:none;">${tree2}</g>
@@ -2897,31 +2911,18 @@ function drawLaserRay(fromEl, toEl, delay = 0) {
     <circle cx="${x2}" cy="${y2}" r="6.5" fill="#ffffff"/>
   </svg>`;
 
-  setTimeout(() => {
-    if (typeof playSound === 'function') playSound('pop', 2);
-    document.body.appendChild(box);
+  document.body.appendChild(box);
+  const g1 = box.querySelector('.lt-1'), g2 = box.querySelector('.lt-2');
+  let toggle = false;
+  const iv = setInterval(() => {
+    toggle = !toggle;
+    if (g1 && g2) { g1.style.display = toggle ? 'none' : 'inline'; g2.style.display = toggle ? 'inline' : 'none'; }
+  }, 70);
 
-    const g1 = box.querySelector('.lt-1');
-    const g2 = box.querySelector('.lt-2');
-    let toggle = false;
-    const iv = setInterval(() => {
-      toggle = !toggle;
-      if (g1 && g2) {
-        g1.style.display = toggle ? 'none' : 'inline';
-        g2.style.display = toggle ? 'inline' : 'none';
-      }
-    }, 80);
-
-    box.animate([
-      { opacity: 1 },
-      { opacity: 0.25, offset: 0.18 },
-      { opacity: 1, offset: 0.32 },
-      { opacity: 0.5, offset: 0.55 },
-      { opacity: 1, offset: 0.7 },
-      { opacity: 0 }
-    ], { duration: 580 }).onfinish = () => {
+  return {
+    extinguish: () => {
       clearInterval(iv);
       box.remove();
-    };
-  }, delay);
+    }
+  };
 }
