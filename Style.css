@@ -1398,18 +1398,16 @@ if (!b.isRkt || Math.random() > 0.4) {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-size: 24px; z-index: 4; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4));
 }
-/* বাস্তব ঘূর্ণিঝড়ের কুণ্ডলী পাকানো সাদা ধোঁয়া ও বুস্টার */
-@keyframes tornadoCoreSpin {
+/* বাষ্প ও ৫ রঙের বুস্টার একসাথে বামদিকে ঘুরবে এবং শেষে ছোট হয়ে মিলিয়ে যাবে */
+@keyframes tornadoCoreLeft {
   0% { transform: scale(0.2) rotate(0deg); opacity: 0; }
-  12% { transform: scale(1.2) rotate(60deg); opacity: 1; }
-  85% { transform: scale(1.25) rotate(540deg); opacity: 1; }
-  100% { transform: scale(0) rotate(720deg); opacity: 0; }
+  12% { transform: scale(1.2) rotate(-90deg); opacity: 1; }
+  100% { transform: scale(1.25) rotate(-720deg); opacity: 1; }
 }
 
-@keyframes tornadoSwirl {
-  0% { transform: rotate(0deg) scale(0.95); }
-  50% { transform: rotate(180deg) scale(1.06); }
-  100% { transform: rotate(360deg) scale(0.95); }
+@keyframes tornadoShrinkOut {
+  0% { transform: scale(1.15) rotate(0deg); opacity: 1; }
+  100% { transform: scale(0) rotate(-360deg); opacity: 0; }
 }
 
 .vortex-core {
@@ -1420,7 +1418,7 @@ if (!b.isRkt || Math.random() > 0.4) {
   height: 112px;
   z-index: 62;
   pointer-events: none;
-  animation: tornadoCoreSpin 2.8s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+  animation: tornadoCoreLeft 3.5s linear infinite;
 }
 
 .vortex-core img {
@@ -1429,7 +1427,6 @@ if (!b.isRkt || Math.random() > 0.4) {
   object-fit: contain;
 }
 
-/* স্যাটেলাইট ঘূর্ণিঝড়ের ছবির মতো ঘন ও পেঁচানো আলোর কুণ্ডলী */
 .vortex-smoke {
   position: absolute;
   inset: 0;
@@ -1442,4 +1439,8 @@ if (!b.isRkt || Math.random() > 0.4) {
   background-color: transparent !important;
   z-index: 60;
   pointer-events: none;
+}
+
+.vortex-vanish {
+  animation: tornadoShrinkOut 0.85s ease-in forwards !important;
 }
