@@ -604,33 +604,41 @@ async function checkEnd() {
         }
         targets.sort((a, b) => a.dist - b.dist);
 
-                // ফলগুলো বুস্টারের চারপাশে পুরো ১ চক্কর ঘুরে ভেতরে মিশে যাবে
+                // ফলগুলো সাদা বাষ্পের ঘূর্ণির সাথে বামদিকে পাক খেতে খেতে মাঝখানের ৫ রঙের বুস্টারে মিশে যাবে
+        const bRect2 = boardEl.getBoundingClientRect();
         for (const t of targets) {
           const cell = boardEl.children[t.r * COLS + t.c];
           const item = cell?.firstChild?.firstElementChild;
           if (item) {
             const ir = item.getBoundingClientRect();
-            const dx = cx - (ir.left + ir.width / 2);
-            const dy = cy - (ir.top + ir.height / 2);
-            // ১ চক্কর ঘোরার জন্য ৪টি বৃত্তাকার ধাপ (Orbit Keyframes)
-            item.style.zIndex = '61';
-            item.animate([
+            const startX = ir.left - bRect2.left;
+            const startY = ir.top - bRect2.top;
+            const dx = (bRect2.width / 2) - (startX + ir.width / 2);
+            const dy = (bRect2.height / 2) - (startY + ir.height / 2);
+
+            // বোর্ডের ভেতরে ফলের ভাসমান কপি তৈরি (যাতে ঘর খালি হলেও ফলটি ঘুরতে থাকে)
+            const flyer = item.cloneNode(true);
+            flyer.style.cssText = `position:absolute;left:${startX}px;top:${startY}px;width:${ir.width}px;height:${ir.height}px;z-index:61;pointer-events:none;margin:0;`;
+            boardEl.appendChild(flyer);
+
+            // বামদিকে (Counter-clockwise) ঘূর্ণির সাথে পাক খেয়ে মাঝখানের বুস্টারে প্রবেশ
+            flyer.animate([
               { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 0 },
-              { transform: `translate(${dx - dy * 0.85}px, ${dy + dx * 0.85}px) rotate(120deg) scale(0.95)`, opacity: 1, offset: 0.28 },
-              { transform: `translate(${dx * 1.65}px, ${dy * 1.65}px) rotate(240deg) scale(0.8)`, opacity: 0.95, offset: 0.55 },
-              { transform: `translate(${dx + dy * 0.55}px, ${dy - dx * 0.55}px) rotate(360deg) scale(0.55)`, opacity: 0.85, offset: 0.8 },
-              { transform: `translate(${dx}px, ${dy}px) rotate(480deg) scale(0.1)`, opacity: 0, offset: 1 }
-            ], { duration: 780, easing: 'ease-in-out' });
+              { transform: `translate(${dx + dy * 0.85}px, ${dy - dx * 0.85}px) rotate(-140deg) scale(0.95)`, opacity: 1, offset: 0.3 },
+              { transform: `translate(${dx * 1.65}px, ${dy * 1.65}px) rotate(-280deg) scale(0.8)`, opacity: 0.95, offset: 0.6 },
+              { transform: `translate(${dx - dy * 0.5}px, ${dy + dx * 0.5}px) rotate(-420deg) scale(0.5)`, opacity: 0.85, offset: 0.85 },
+              { transform: `translate(${dx}px, ${dy}px) rotate(-540deg) scale(0.05)`, opacity: 0, offset: 1 }
+            ], { duration: 850, easing: 'ease-in-out' }).onfinish = () => flyer.remove();
           }
-          await wait(38);
           grid[t.r][t.c] = -1; specials[t.r][t.c] = 0;
           if (cell?.firstChild) { cell.firstChild.innerHTML = ''; cell.firstChild.dataset.k = ''; }
           score += 50; updUI();
           playSound('pop', 2);
+          await wait(38);
         }
 
                 // সব ফল বুস্টারে মিশে যাওয়ার পর বাষ্পের ঘূর্ণি ও বুস্টার একসাথে ছোট হয়ে মিলিয়ে যাবে
-        await wait(300);
+        await wait(850);
         smoke.classList.add('vortex-vanish');
         core.classList.add('vortex-vanish');
         await wait(850);
