@@ -918,12 +918,8 @@ async function runM(res, combo = 1) {
       hasSpecialBlast = true;
       added = true;
       const srcCell = cells[r * COLS + c];
-
-      if (sp === 1) {
-        if (typeof triggerLaserBeam === 'function') {
-          triggerLaserBeam(srcCell, true);
-          triggerLaserBeam(srcCell, false);
-        }
+        if (sp === 1) {
+         playChipsBagBlast(srcCell);
         for (let i = 0; i < COLS; i++) if (grid[r][i] !== -2) toClear.add(`${r},${i}`);
         for (let i = 0; i < ROWS; i++) if (grid[i][c] !== -2) toClear.add(`${i},${c}`);
       } else if (sp === 2) {
@@ -3119,4 +3115,30 @@ function launchMiniColorRocket(fromEl, toEl) {
 
     requestAnimationFrame(animateRocket);
   });
+}
+function playChipsBagBlast(cellEl) {
+  if (!cellEl || !boardEl) return;
+  const cRect = cellEl.getBoundingClientRect();
+  const bRect = boardEl.getBoundingClientRect();
+  if (!cRect.width || !bRect.width) return;
+
+  const cx = cRect.left + cRect.width / 2;
+  const cy = cRect.top + cRect.height / 2;
+
+  // লম্বালম্বি সাদা-নীল আলোর রশ্মি (Vertical Beam)
+  const vBeam = document.createElement('div');
+  vBeam.className = 'chips-beam-v';
+  vBeam.style.left = (cx - 23) + 'px';
+  vBeam.style.top = (bRect.top - 15) + 'px';
+  vBeam.style.height = (bRect.height + 30) + 'px';
+
+  // আড়াআড়ি সাদা-গোলাপি আলোর রশ্মি (Horizontal Beam)
+  const hBeam = document.createElement('div');
+  hBeam.className = 'chips-beam-h';
+  hBeam.style.left = (bRect.left - 15) + 'px';
+  hBeam.style.top = (cy - 23) + 'px';
+  hBeam.style.width = (bRect.width + 30) + 'px';
+
+  document.body.append(vBeam, hBeam);
+  setTimeout(() => { vBeam.remove(); hBeam.remove(); }, 500);
 }
