@@ -2830,24 +2830,23 @@ function drawLaserRay(fromEl, toEl, delay = 0) {
   const dir = Math.random() > 0.5 ? 1 : -1;
   const p1x = x1 + dx * 0.33 + nx * 18 * dir, p1y = y1 + dy * 0.33 + ny * 18 * dir;
 
-  const svg = document.createElementNS('http://w3.org', 'svg');
-  svg.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
   const d = `M ${x1} ${y1} Q ${p1x} ${p1y} ${(x1 + x2) / 2} ${(y1 + y2) / 2} T ${x2} ${y2}`;
 
-  svg.innerHTML = `
+  box.innerHTML = `<svg width="100%" height="100%" style="display:block;">
     <path d="${d}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" opacity="0.65"/>
     <path d="${d}" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
     <circle cx="${x2}" cy="${y2}" r="11" fill="#fde047" opacity="0.9"/>
-  `;
+  </svg>`;
 
   setTimeout(() => {
-    document.body.appendChild(svg);
-    svg.animate([
+    document.body.appendChild(box);
+    box.animate([
       { opacity: 0 },
       { opacity: 1, offset: 0.2 },
       { opacity: 1, offset: 0.7 },
       { opacity: 0 }
-    ], { duration: 360 }).onfinish = () => svg.remove();
+    ], { duration: 360 }).onfinish = () => box.remove();
   }, delay);
 }
-
