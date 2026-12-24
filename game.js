@@ -4243,3 +4243,71 @@ if (_origStartLvlFix) {
     }
   }, 200);
 })();
+// হার্ট বোর্ডের (Level 14 ও অন্যান্য বাঁকা বোর্ডের) বাইরের মুক্ত ফল দিয়ে সবসময় ফল ফাটানোর অপশন তৈরি রাখা
+(function() {
+  function fixHeartBoardMoves() {
+    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
+    if (typeof window.hasValidMove === 'function' && window.hasValidMove()) return;
+
+    const isFreeFruit = (r, c) => (
+      r >= 0 && r < ROWS && c >= 0 && c < COLS &&
+      grid[r][c] >= 0 && grid[r][c] < activeTypes &&
+      !crates[r]?.[c] && !cement[r]?.[c] && !jelly[r]?.[c]
+    );
+
+    // হার্ট শেপের বাম বা ডান পাশের খাড়া (Vertical) বা কোণাকুণি মুক্ত ঘরগুলোতে সরাসরি সোয়াইপ ম্যাচ বানানো
+    for (let c = 0; c < COLS; c++) {
+      for (let r = 0; r < ROWS - 2; r++) {
+        // খাড়া ৩টি মুক্ত ঘর থাকলে (যেমন হার্টের বাম ও ডান কিনারায় থাকে)
+        if (isFreeFruit(r, c) && isFreeFruit(r + 1, c) && isFreeFruit(r + 2, c)) {
+          // ওপরে বা নিচে বা পাশে সোয়াইপ করার জন্য ১টি মুক্ত ঘর খোঁজা
+          const swapNeighbors = [
+            [r - 1, c], [r + 3, c],
+            [r, c - 1], [r, c + 1],
+            [r + 2, c - 1], [r + 2, c + 1]
+          ];
+          for (let [sr, sc] of swapNeighbors) {
+            if (isFreeFruit(sr, sc)) {
+              const f = Math.floor(Math.random() * activeTypes);
+              if (sr === r - 1 || sr === r || sr === r + 1) {
+                grid[r + 1][c] = f;
+                grid[r + 2][c] = f;
+                grid[sr][sc] = f;
+                grid[r][c] = (f + 1) % activeTypes;
+              } else {
+                grid[r][c] = f;
+                grid[r + 1][c] = f;
+                grid[sr][sc] = f;
+                grid[r + 2][c] = (f + 1) % activeTypes;
+              }
+              if (typeof drawBoard === 'function') drawBoard();
+              return;
+            }
+          }
+        }
+      }
+    }
+
+    // যদি হার্টের কিনারায় খাড়া ৩টি মুক্ত ঘরও না থাকে, তবে মাঝের স্টিকারবিহীন ২টি বরফ খুলে রাস্তা করে দেওয়া
+    for (let r = 1; r < ROWS - 1; r++) {
+      for (let c = 1; c < COLS - 1; c++) {
+        if (jelly[r]?.[c] > 0) {
+          jelly[r][c] = 0;
+          if (hiddenToys[r]?.[c]) hiddenToys[r][c] = '';
+          if (typeof frostLeft !== 'undefined' && frostLeft > 1) frostLeft--;
+          if (typeof drawBoard === 'function') drawBoard();
+          if (typeof updUI === 'function') updUI();
+          return;
+        }
+      }
+    }
+  }
+
+  setInterval(() => {
+    const gScr = document.getElementById('game-screen');
+    const isGameActive = gScr && (gScr.classList.contains('active') || gScr.style.display === 'flex');
+    if (isGameActive && (typeof busy === 'undefined' || !busy)) {
+      fixHeartBoardMoves();
+    }
+  }, 500);
+})();
