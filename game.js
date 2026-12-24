@@ -3359,30 +3359,27 @@ if (boardElTarget) {
   new MutationObserver(applySmoothBoardCorners).observe(boardElTarget, { childList: true });
 }
 setInterval(applySmoothBoardCorners, 400);
-// একটিমাত্র স্থির টার্গেট সংখ্যা নিশ্চিত করা (কখনোই ০টি বা ২টি হবে না)
+// অদৃশ্য হয়ে থাকা আসল সংখ্যাটিকে জোর করে দৃশ্যমান করা এবং ডাবল হলে দ্বিতীয়টি মোছা
 setInterval(function() {
   var t = document.getElementById('target');
   if (!t || typeof frostLeft === 'undefined') return;
   var rem = String(Math.max(0, frostLeft));
 
-  // ভেতরে কয়টি সংখ্যা আছে তা চেক করা
-  var spans = t.querySelectorAll('span');
-  var numSpans = [];
-  spans.forEach(function(sp) {
-    if (/^\d+$/.test(sp.innerText.trim())) {
-      numSpans.push(sp);
-    }
+  var numSpans = Array.from(t.querySelectorAll('span')).filter(function(sp) {
+    return /^\d+$/.test(sp.textContent.trim());
   });
 
   if (numSpans.length === 0) {
-    // কোনো সংখ্যা না থাকলে একটি বসাবে
     var s = document.createElement('span');
-    s.innerText = rem;
-    s.style.cssText = 'color:#ffffff !important;font-size:24px !important;font-weight:900 !important;margin-left:8px !important;display:inline-block !important;text-shadow:0 2px 3px rgba(0,0,0,0.8) !important;';
+    s.textContent = rem;
+    s.style.cssText = 'display:inline-block !important;visibility:visible !important;opacity:1 !important;color:#ffffff !important;font-size:24px !important;font-weight:900 !important;margin-left:8px !important;text-shadow:0 2px 3px rgba(0,0,0,0.8) !important;';
     t.appendChild(s);
   } else {
-    // একাধিক সংখ্যা থাকলে প্রথমটি রেখে বাকিগুলো মুছে ফেলবে
-    if (numSpans[0].innerText !== rem) numSpans[0].innerText = rem;
+    // প্রথম সংখ্যাটিকে জোর করে দৃশ্যমান করা
+    var first = numSpans[0];
+    if (first.textContent !== rem) first.textContent = rem;
+    first.style.cssText = 'display:inline-block !important;visibility:visible !important;opacity:1 !important;color:#ffffff !important;font-size:24px !important;font-weight:900 !important;margin-left:8px !important;text-shadow:0 2px 3px rgba(0,0,0,0.8) !important;';
+    // দ্বিতীয় কোনো সংখ্যা থাকলে তা মুছে ফেলা
     for (var i = 1; i < numSpans.length; i++) {
       numSpans[i].remove();
     }
