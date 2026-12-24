@@ -3314,8 +3314,8 @@ window.playSound = function(type, combo = 1) {
     });
   }
 };
-// প্রথম ছবির মতো বোর্ডের বাইরের কোণাগুলো মসৃণভাবে গোল করা
-function roundBoardOuterCorners() {
+// বোর্ডের বাইরের কোণাগুলো মসৃণভাবে গোল করার নিরাপদ কোড
+function applySmoothBoardCorners() {
   const b = document.getElementById('board');
   if (!b) return;
   const cells = b.children;
@@ -3353,19 +3353,9 @@ function roundBoardOuterCorners() {
   }
 }
 
-// বোর্ড তৈরি বা আপডেট হওয়ার সাথে সাথে স্বয়ংক্রিয়ভাবে কোণা গোল হবে
-const _origBuildDOM = typeof buildBoardDOM === 'function' ? buildBoardDOM : null;
-if (_origBuildDOM) {
-  buildBoardDOM = function() {
-    _origBuildDOM.apply(this, arguments);
-    roundBoardOuterCorners();
-  };
+// বোর্ডে কোনো পরিবর্তন হলেই স্বয়ংক্রিয়ভাবে কোণাগুলো গোল হয়ে যাবে
+const boardElTarget = document.getElementById('board');
+if (boardElTarget) {
+  new MutationObserver(applySmoothBoardCorners).observe(boardElTarget, { childList: true });
 }
-const _origDrawBoard = typeof drawBoard === 'function' ? drawBoard : null;
-if (_origDrawBoard) {
-  drawBoard = function() {
-    _origDrawBoard.apply(this, arguments);
-    roundBoardOuterCorners();
-  };
-}
-setTimeout(roundBoardOuterCorners, 300);
+setInterval(applySmoothBoardCorners, 400);
