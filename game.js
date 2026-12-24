@@ -4434,3 +4434,36 @@ setInterval(function() {
     }
   }
 }, 100);
+// বোনাস বুস্টার চলার সময় বা লেভেল জিতে যাওয়ার পর (frostLeft === 0) বোর্ডে আর নতুন ফল না বসানো
+(function() {
+  const _origMathRandom = Math.random;
+  // যখন টার্গেট ০ হয়ে যাবে বা বোনাস রকেট/বম্ব ঘুরবে, তখন সব ফাটার পর বোর্ড পরিষ্কার রাখা
+  setInterval(function() {
+    const bonusActive = (typeof isBonusRunning !== 'undefined' && isBonusRunning) ||
+                        (typeof frostLeft !== 'undefined' && frostLeft <= 0 && typeof moves !== 'undefined' && moves === 0);
+    if (bonusActive && typeof grid !== 'undefined' && typeof boardEl !== 'undefined' && boardEl) {
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (grid[r][c] === -1) {
+            const cell = boardEl.children[r * COLS + c];
+            if (cell) {
+              const img = cell.querySelector('.fruit-img');
+              if (img) img.remove();
+            }
+          }
+        }
+      }
+    }
+  }, 80);
+
+  // লেভেল জেতার পর বোনাস বুস্টার শেষ হলে সব ফল পরিষ্কার করে উইন স্ক্রিন দেখানো
+  const _origBonusCheck = typeof runRemainingMovesBonus === 'function' ? runRemainingMovesBonus : null;
+  if (_origBonusCheck) {
+    runRemainingMovesBonus = async function() {
+      await _origBonusCheck.apply(this, arguments);
+      if (typeof boardEl !== 'undefined' && boardEl) {
+        boardEl.querySelectorAll('.fruit-img, .booster-img').forEach(el => el.remove());
+      }
+    };
+  }
+})();
