@@ -1604,3 +1604,25 @@ if (!b.isRkt || Math.random() > 0.4) {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7) !important;
   margin-top: 2px !important;
 }
+/* উপরের নীলচে/ঝাপসা আভা দূর করা ও ব্যাকগ্রাউন্ড পরিষ্কার করা */
+#game-screen {
+  background: linear-gradient(180deg, #38b6ff 0%, #90e0ef 52%, #70e000 53%, #38b000 100%) !important;
+}
+
+/* স্কোর বারের উপরের ঝাপসা শ্যাডো সরানো এবং বারটিকে আরেকটু নিচে নামানো */
+.hud, #hud {
+  margin-top: 28px !important;
+  border: 3px solid #d99b52 !important;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* উপরের বাম পাশের ব্যাক বাটনটিকেও আরেকটু নিচে নামানো */
+#game-screen > button,
+#game-screen > div[onclick*="back"],
+#game-screen > div[onclick*="Map"],
+#game-screen > div[onclick*="Home"],
+.back-btn,
+#back-btn {
+  top: 108px !important;
+  margin-top: 14px !important;
+}
