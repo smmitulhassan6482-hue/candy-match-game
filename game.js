@@ -3359,11 +3359,7 @@ if (boardElTarget) {
   new MutationObserver(applySmoothBoardCorners).observe(boardElTarget, { childList: true });
 }
 setInterval(applySmoothBoardCorners, 400);
-// টার্গেট বক্সের জাভাস্ক্রিপ্ট অ্যানিমেশন (লাফানো) স্থায়ীভাবে বন্ধ করা
-const targetBoxEl = document.getElementById('target');
-if (targetBoxEl) {
-  targetBoxEl.animate = () => ({ finished: Promise.resolve(), cancel: () => {} });
-}
+
 // লাফানো ও ডাবল ছাড়া একক টার্গেট সংখ্যা (এবং গ্লাস আইকন) দেখানো
 setInterval(() => {
   const tEl = document.getElementById('target');
@@ -3383,16 +3379,3 @@ setInterval(() => {
     iconEl.remove();
   }
 
-  // একটিমাত্র স্থির সংখ্যা বসানো
-  let numEl = tEl.querySelector('.stable-target-num');
-  if (!numEl) {
-    numEl = document.createElement('span');
-    numEl.className = 'stable-target-num';
-    numEl.style.cssText = 'font-size:24px !important;font-weight:900 !important;color:#ffffff !important;text-shadow:0 2px 3px rgba(0,0,0,0.75) !important;line-height:1 !important;display:inline-block !important;';
-    tEl.appendChild(numEl);
-  }
-
-  if (numEl.textContent !== rem) {
-    numEl.textContent = rem;
-  }
-}, 200);
