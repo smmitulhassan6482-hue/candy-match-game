@@ -3804,3 +3804,100 @@ if (_origStartLvlFix) {
     };
   }
 })();
+// ১. যেসব ঘরে স্টিকার (💎⚽️💐🎾🦆🦄🍫🤡) আছে সেখানে ফল লুকিয়ে শুধু স্টিকার দেখানো
+// ২. লেভেল ১৪-এর মতো বোর্ডে সবসময় খেলার মতো বৈধ মুভ নিশ্চিত করা
+(function() {
+  const cleanStickerCells = () => {
+    if (typeof boardEl === 'undefined' || !boardEl || typeof hiddenToys === 'undefined') return;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (hiddenToys[r]?.[c]) {
+          const cell = boardEl.children[r * COLS + c];
+          if (!cell) continue;
+          // ফলের ছবিটি লুকিয়ে রাখা যাতে ফলের ভেতর স্টিকার না দেখায়, শুধু স্টিকার দেখা যায়
+          const fImg = cell.querySelector('.fruit-img');
+          if (fImg) fImg.style.opacity = '0';
+
+          // স্টিকারটি সেলের একদম মাঝখানে বড় ও স্পষ্ট করে দেখানো
+          Array.from(cell.querySelectorAll('div, span')).forEach(el => {
+            if (el.textContent.trim() === hiddenToys[r][c]) {
+              el.style.cssText = 'position:absolute !important;inset:0 !important;display:flex !important;align-items:center !important;justify-content:center !important;font-size:28px !important;z-index:6 !important;pointer-events:none !important;';
+            }
+          });
+        }
+      }
+    }
+  };
+
+  // বোর্ড আঁকার সাথে সাথেই ফলের ছবি লুকিয়ে শুধু স্টিকার দেখাবে
+  const _origDrawClean = typeof drawBoard === 'function' ? drawBoard : null;
+  if (_origDrawClean) {
+    drawBoard = function() {
+      _origDrawClean.apply(this, arguments);
+      cleanStickerCells();
+    };
+  }
+  setInterval(cleanStickerCells, 150);
+
+  // লেভেল ১৪-এর মতো বোর্ডে মুক্ত ফলগুলো দিয়ে যেন অবশ্যই ম্যাচ করা যায় তা নিশ্চিত করা
+  const ensurePlayableOpenFruits = () => {
+    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
+    if (typeof window.hasValidMove === 'function' && window.hasValidMove()) return;
+
+    const openCells = [];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (grid[r][c] >= 0 && grid[r][c] < activeTypes && !crates[r]?.[c] && !cement[r]?.[c] && !jelly[r]?.[c]) {
+          openCells.push({ r, c });
+        }
+      }
+    }
+
+    // যদি মুক্ত ঘর খুব কম থাকে (যেমন হার্ট শেপের বাইরে মাত্র কয়েকটি ঘর), তবে মাঝের ২টি বরফ খুলে জায়গা করে দেওয়া
+    if (openCells.length < 4) {
+      for (let r = 1; r < ROWS - 1 && openCells.length < 5; r++) {
+        for (let c = 1; c < COLS - 1 && openCells.length < 5; c++) {
+          if (jelly[r]?.[c] > 0 && !hiddenToys[r]?.[c]) {
+            jelly[r][c] = 0;
+            openCells.push({ r, c });
+          }
+        }
+      }
+    }
+
+    // পাশাপাশি থাকা মুক্ত ঘরগুলোতে জোর করে ১টি সোয়াইপ করার মতো ম্যাচ বানিয়ে দেওয়া
+    for (let i = 0; i < openCells.length; i++) {
+      const { r, c } = openCells[i];
+      const f = grid[r][c];
+      // ডানদিকে বা নিচে ৩টি মুক্ত ঘর থাকলে সেখানে সোয়াইপ প্যাটার্ন বসানো
+      const right1 = openCells.find(p => p.r === r && p.c === c + 1);
+      const right2 = openCells.find(p => p.r === r && p.c === c + 2);
+      const diag = openCells.find(p => (p.r === r - 1 || p.r === r + 1) && p.c === c + 2);
+      if (right1 && right2 && diag) {
+        grid[right1.r][right1.c] = f;
+        grid[diag.r][diag.c] = f;
+        grid[right2.r][right2.c] = (f + 1) % activeTypes;
+        if (typeof drawBoard === 'function') drawBoard();
+        return;
+      }
+      const down1 = openCells.find(p => p.r === r + 1 && p.c === c);
+      const down2 = openCells.find(p => p.r === r + 2 && p.c === c);
+      const side = openCells.find(p => p.r === r + 2 && (p.c === c - 1 || p.c === c + 1));
+      if (down1 && down2 && side) {
+        grid[down1.r][down1.c] = f;
+        grid[side.r][side.c] = f;
+        grid[down2.r][down2.c] = (f + 1) % activeTypes;
+        if (typeof drawBoard === 'function') drawBoard();
+        return;
+      }
+    }
+  };
+
+  setInterval(() => {
+    const gScr = document.getElementById('game-screen');
+    const isGameActive = gScr && (gScr.classList.contains('active') || gScr.style.display === 'flex');
+    if (isGameActive && (typeof busy === 'undefined' || !busy)) {
+      ensurePlayableOpenFruits();
+    }
+  }, 900);
+})();
