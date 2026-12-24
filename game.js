@@ -3359,3 +3359,32 @@ if (boardElTarget) {
   new MutationObserver(applySmoothBoardCorners).observe(boardElTarget, { childList: true });
 }
 setInterval(applySmoothBoardCorners, 400);
+// একটিমাত্র স্থির টার্গেট সংখ্যা নিশ্চিত করা (কখনোই ০টি বা ২টি হবে না)
+setInterval(function() {
+  var t = document.getElementById('target');
+  if (!t || typeof frostLeft === 'undefined') return;
+  var rem = String(Math.max(0, frostLeft));
+
+  // ভেতরে কয়টি সংখ্যা আছে তা চেক করা
+  var spans = t.querySelectorAll('span');
+  var numSpans = [];
+  spans.forEach(function(sp) {
+    if (/^\d+$/.test(sp.innerText.trim())) {
+      numSpans.push(sp);
+    }
+  });
+
+  if (numSpans.length === 0) {
+    // কোনো সংখ্যা না থাকলে একটি বসাবে
+    var s = document.createElement('span');
+    s.innerText = rem;
+    s.style.cssText = 'color:#ffffff !important;font-size:24px !important;font-weight:900 !important;margin-left:8px !important;display:inline-block !important;text-shadow:0 2px 3px rgba(0,0,0,0.8) !important;';
+    t.appendChild(s);
+  } else {
+    // একাধিক সংখ্যা থাকলে প্রথমটি রেখে বাকিগুলো মুছে ফেলবে
+    if (numSpans[0].innerText !== rem) numSpans[0].innerText = rem;
+    for (var i = 1; i < numSpans.length; i++) {
+      numSpans[i].remove();
+    }
+  }
+}, 150);
