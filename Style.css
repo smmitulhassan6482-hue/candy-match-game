@@ -1501,3 +1501,15 @@ if (!b.isRkt || Math.random() > 0.4) {
   z-index: 10008;
   animation: horizontalBeamFlash 0.95s ease-out forwards;
 }
+/* বোর্ডের ফলগুলোর আকার আরও একটু বড় করা */
+.cell-inner, .fruit-wrap {
+  width: 96% !important;
+  height: 96% !important;
+  transform: scale(1.14) !important;
+}
+
+.cell-inner img, .fruit-wrap img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
