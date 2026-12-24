@@ -4368,3 +4368,46 @@ if (_origStartLvlFix) {
   }
   setTimeout(reduceBottomIceBars, 300);
 })();
+// ১. খালি ঘরে সোয়াইপ করলে cell.firstChild.dataset এরর চিরতরে বন্ধ করা (drawBoard ও swap সুরক্ষিত করা)
+// ২. মাঝপথে স্টিকার আইকন যেন ❄️ (বরফ)-এ বদলে না যায় তা নিশ্চিত করা
+(function() {
+  // drawBoard চলার সাথে সাথেই প্রতিটি খেলার সেলে firstChild.dataset নিশ্চিত করা (কোনো ০.২ সেকেন্ড অপেক্ষা ছাড়াই)
+  const _origDrawInstantSafe = typeof drawBoard === 'function' ? drawBoard : null;
+  if (_origDrawInstantSafe) {
+    drawBoard = function() {
+      _origDrawInstantSafe.apply(this, arguments);
+      if (typeof boardEl === 'undefined' || !boardEl) return;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = boardEl.children[r * COLS + c];
+          if (cell && !cell.firstChild) {
+            const w = document.createElement('div');
+            w.className = 'fruit-wrap';
+            w.dataset.r = r;
+            w.dataset.c = c;
+            cell.appendChild(w);
+          }
+        }
+      }
+    };
+  }
+
+  // খালি ঘরে টাচ বা সোয়াইপ শুরু হওয়ার আগেই তা ব্লক করে এরর আটকানো
+  document.addEventListener('pointerdown', function(e) {
+    const cell = e.target.closest('.cell');
+    if (cell && (!cell.firstChild || !cell.querySelector('.fruit-img'))) {
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  // লেভেল চলাকালীন কখনোই যেন স্টিকার মিশন ❄️-এ বদলে না যায়
+  setInterval(() => {
+    if (typeof currentToy !== 'undefined' && currentToy && typeof missionType !== 'undefined') {
+      const hasAnySticker = typeof hiddenToys !== 'undefined' && hiddenToys.some(row => row && row.some(v => v));
+      if (hasAnySticker && missionType !== 'toy') {
+        missionType = 'toy';
+        if (typeof updUI === 'function') updUI();
+      }
+    }
+  }, 150);
+})();
