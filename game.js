@@ -3494,3 +3494,117 @@ if (_origStartLvlFix) {
     };
   }
 })();
+// অটো-শাফেল (ফল মেলানোর অপশন শেষ হলে স্বয়ংক্রিয়ভাবে অদল-বদল) ও শুরুতেই নিশ্চিত মুভ তৈরি
+(function() {
+  let isShuffling = false;
+
+  // বোর্ডের মুক্ত ফলগুলো সুন্দর অ্যানিমেশনসহ অদল-বদল করে নিশ্চিত ম্যাচ তৈরি করা
+  window.shuffleBoard = async function() {
+    if (isShuffling || typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
+    isShuffling = true;
+
+    try {
+      const freeCells = [];
+      const freeFruits = [];
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const isLocked = (crates[r]?.[c] > 0) || (jelly[r]?.[c] > 0) || (cement[r]?.[c] > 0);
+          if (grid[r][c] >= 0 && grid[r][c] < activeTypes && !isLocked && specials[r][c] === 0) {
+            freeCells.push({ r, c });
+            freeFruits.push(grid[r][c]);
+          }
+        }
+      }
+
+      if (freeCells.length < 3) return;
+
+      // অদল-বদলের ভিজ্যুয়াল ইফেক্ট ও সাউন্ড
+      if (typeof playSound === 'function') playSound('swap');
+      freeCells.forEach(({ r, c }) => {
+        const wrap = boardEl.children[r * COLS + c]?.firstChild;
+        if (wrap) {
+          wrap.style.transition = 'transform 0.25s ease';
+          wrap.style.transform = 'scale(0.5) rotate(180deg)';
+        }
+      });
+
+      await new Promise(res => setTimeout(res, 260));
+
+      // যতক্ষণ না অন্তত ১টি বৈধ মুভ তৈরি হচ্ছে, ততক্ষণ ফলগুলো এলোমেলো করা (সর্বোচ্চ ৫০ বার)
+      let attempt = 0;
+      do {
+        for (let i = freeFruits.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [freeFruits[i], freeFruits[j]] = [freeFruits[j], freeFruits[i]];
+        }
+        freeCells.forEach((pos, idx) => {
+          grid[pos.r][pos.c] = freeFruits[idx];
+        });
+        attempt++;
+      } while (typeof hasValidMove === 'function' && !hasValidMove() && attempt < 50);
+
+      // যদি তবুও মুভ না মেলে, তবে পাশাপাশি থাকা মুক্ত ঘরগুলোতে জোর করে একটি ম্যাচিং সেট বসানো
+      if (typeof hasValidMove === 'function' && !hasValidMove()) {
+        for (let i = 0; i < freeCells.length - 2; i++) {
+          const a = freeCells[i], b = freeCells[i + 1], d = freeCells[i + 2];
+          if (Math.abs(a.r - b.r) + Math.abs(a.c - b.c) <= 2) {
+            const fType = Math.floor(Math.random() * activeTypes);
+            grid[a.r][a.c] = fType;
+            grid[b.r][b.c] = fType;
+            grid[d.r][d.c] = fType;
+            break;
+          }
+        }
+      }
+
+      if (typeof drawBoard === 'function') drawBoard();
+      freeCells.forEach(({ r, c }) => {
+        const wrap = boardEl.children[r * COLS + c]?.firstChild;
+        if (wrap) {
+          wrap.style.transform = 'scale(1) rotate(0deg)';
+          setTimeout(() => { wrap.style.transition = ''; }, 260);
+        }
+      });
+    } finally {
+      isShuffling = false;
+    }
+  };
+
+  // প্রতি ১ সেকেন্ড পরপর চেক করবে বোর্ডে মেলানোর মতো কোনো অপশন আছে কি না
+  setInterval(() => {
+    const gScr = document.getElementById('game-screen');
+    const isGameActive = gScr && (gScr.classList.contains('active') || gScr.style.display === 'flex');
+    if (!isGameActive || isShuffling || (typeof busy !== 'undefined' && busy)) return;
+
+    if (typeof hasValidMove === 'function' && !hasValidMove()) {
+      window.shuffleBoard();
+    }
+  }, 1000);
+
+  // লেভেল শুরু হওয়ার সাথে সাথেই যেন এমনভাবে বক্স না বসে যাতে কোনো মুভই করা যায় না
+  const _origInitBoard = typeof initBoardData === 'function' ? initBoardData : null;
+  if (_origInitBoard) {
+    initBoardData = function(lvl) {
+      _origInitBoard.apply(this, arguments);
+      // যদি শুরুতেই কোনো বৈধ মুভ না থাকে (যেমন লেভেল ৬-এ বক্সের চাপে), তবে মাঝখানের ২-৩টি বক্স খুলে মুভের জায়গা করে দেবে
+      let safety = 0;
+      while (typeof hasValidMove === 'function' && !hasValidMove() && safety < 15) {
+        let opened = false;
+        for (let r = 1; r < ROWS - 1 && !opened; r++) {
+          for (let c = 1; c < COLS - 1 && !opened; c++) {
+            if (crates[r]?.[c] > 0) {
+              crates[r][c] = 0;
+              if (missionType === 'box' && frostLeft > 0) frostLeft--;
+              opened = true;
+            }
+          }
+        }
+        if (typeof ensureValidMove === 'function') ensureValidMove();
+        safety++;
+      }
+      if (typeof drawBoard === 'function') drawBoard();
+      if (typeof updUI === 'function') updUI();
+    };
+  }
+})();
