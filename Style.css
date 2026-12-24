@@ -1626,7 +1626,22 @@ if (!b.isRkt || Math.random() > 0.4) {
   top: 108px !important;
   margin-top: 14px !important;
 }
-/* টার্গেট ফলের পাশে সংখ্যাটি স্পষ্টভাবে দেখানোর জন্য */
+/* টার্গেট ফলের ছবি ও একটিমাত্র সংখ্যা মাঝখানে পাশাপাশি রাখা */
+#target {
+  width: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+
+#target img {
+  width: 36px !important;
+  height: 36px !important;
+  object-fit: contain !important;
+  margin: 0 !important;
+}
+
 .hud #target span,
 #hud #target span,
 #target span {
@@ -1640,5 +1655,5 @@ if (!b.isRkt || Math.random() > 0.4) {
   font-weight: 900 !important;
   color: #ffffff !important;
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.7) !important;
-  margin-left: 6px !important;
+  margin-left: 0 !important;
 }
