@@ -1723,3 +1723,32 @@ if (!b.isRkt || Math.random() > 0.4) {
   animation: none !important;
   transform: none !important;
 }
+/* শুধুমাত্র উপরের স্কোর বারের আইকন, গ্লাস, বরফ ও সংখ্যা স্থির রাখা */
+.hud,
+.hud-center,
+#target,
+#target img,
+#target span {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+
+#target img {
+  width: 36px !important;
+  height: 36px !important;
+  object-fit: contain !important;
+  margin: 0 !important;
+}
+
+#target span {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #ffffff !important;
+  font-size: 24px !important;
+  font-weight: 900 !important;
+  margin-left: 8px !important;
+  line-height: 1 !important;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8) !important;
+}
