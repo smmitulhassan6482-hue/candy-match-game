@@ -4032,3 +4032,74 @@ if (_origStartLvlFix) {
     }
   }, 600);
 })();
+// ১. বাধা (বরফ, বক্স, সিমেন্ট) ভাঙার সাথে সাথেই স্টিকার সংগ্রহ ও ফলের ওপর থেকে স্টিকার মোছা
+// ২. বোর্ডে যতগুলো স্টিকার থাকবে, উপরের টার্গেট সংখ্যাও ঠিক ততগুলোই রাখা
+(function() {
+  const NEW_STICKERS = ['💎', '⚽️', '💐', '🎾', '🦆', '🦄', '🍫', '🤡'];
+
+  // কোনো ঘরে আসলেই বাধা (বরফ, কাঠের বক্স বা সিমেন্ট) আছে কি না তা নিখুঁতভাবে চেক করা
+  function cellHasRealBlocker(r, c) {
+    const hasCrate = typeof crates !== 'undefined' && crates[r] && crates[r][c] > 0;
+    const hasJelly = typeof jelly !== 'undefined' && jelly[r] && jelly[r][c] > 0;
+    const hasCement = typeof cement !== 'undefined' && cement[r] && cement[r][c] > 0;
+    return Boolean(hasCrate || hasJelly || hasCement);
+  }
+
+  // প্রতি ০.১5 সেকেন্ডে বোর্ড ও উপরের টার্গেট সংখ্যা সিঙ্ক করা
+  setInterval(function() {
+    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
+    if (typeof missionType === 'undefined' || missionType !== 'toy') return;
+
+    const sticker = (typeof currentToy !== 'undefined' && NEW_STICKERS.includes(currentToy))
+      ? currentToy
+      : NEW_STICKERS[((typeof selLvl !== 'undefined' ? selLvl : 1) - 1) % NEW_STICKERS.length];
+
+    let activeStickerCount = 0;
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const cell = boardEl.children[r * COLS + c];
+        if (!cell) continue;
+
+        const hasBlocker = cellHasRealBlocker(r, c);
+
+        if (hasBlocker) {
+          // বাধার নিচে স্টিকার নিশ্চিত করা
+          if (!hiddenToys[r][c]) hiddenToys[r][c] = sticker;
+          activeStickerCount++;
+
+          // বাধার ভেতরে থাকা ফলের ছবি লুকিয়ে রাখা যাতে শুধু স্টিকার দেখা যায়
+          const fImg = cell.querySelector('.fruit-img');
+          if (fImg) fImg.style.setProperty('opacity', '0', 'important');
+        } else {
+          // যদি বাধা (বক্স, বরফ বা সিমেন্ট) ভেঙে গিয়ে থাকে, তবে স্টিকার সংগ্রহ করে ফলের ছবি স্বাভাবিক করা
+          if (hiddenToys[r] && hiddenToys[r][c]) {
+            const collectedIcon = hiddenToys[r][c];
+            hiddenToys[r][c] = '';
+
+            // স্টিকারটি উড়ে গিয়ে উপরের স্কোর বোর্ডে জমা হওয়া
+            if (typeof window.flyToTarget === 'function') {
+              window.flyToTarget(cell, collectedIcon, collectedIcon);
+            }
+          }
+
+          // মুক্ত ফলের ওপর থেকে যেকোনো স্টিকার চিহ্ন মুছে ফলের ছবি পরিষ্কার দেখানো
+          const fImg = cell.querySelector('.fruit-img');
+          if (fImg) fImg.style.setProperty('opacity', '1', 'important');
+
+          Array.from(cell.querySelectorAll('div, span')).forEach(el => {
+            if (NEW_STICKERS.includes(el.textContent.trim())) {
+              el.remove();
+            }
+          });
+        }
+      }
+    }
+
+    // বোর্ডে যতগুলো স্টিকার বাকি আছে, উপরের স্কোর বোর্ডেও ঠিক সেই সংখ্যাই দেখানো
+    if (typeof frostLeft !== 'undefined' && frostLeft !== activeStickerCount) {
+      frostLeft = activeStickerCount;
+      if (typeof updUI === 'function') updUI();
+    }
+  }, 150);
+})();
