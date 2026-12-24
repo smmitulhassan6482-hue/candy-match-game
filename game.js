@@ -4103,3 +4103,79 @@ if (_origStartLvlFix) {
     }
   }, 150);
 })();
+// ১. সিমেন্ট বা খালি ঘরে সোয়াইপ করলে 'cell.firstChild.dataset' এরর বন্ধ করা
+// ২. লেভেল ১৪-এর মতো হার্ট শেপের বোর্ডে স্বয়ংক্রিয়ভাবে জায়গা খুলে নিশ্চিত মুভ তৈরি করা
+(function() {
+  // যেকোনো সেলে firstChild না থাকলেও যেন এরর না আসে তার সুরক্ষা
+  const fixNullFirstChild = () => {
+    if (typeof boardEl === 'undefined' || !boardEl) return;
+    Array.from(boardEl.children).forEach(cell => {
+      if (!cell.firstChild) {
+        const dummy = document.createElement('div');
+        dummy.className = 'fruit-wrap';
+        dummy.style.pointerEvents = 'none';
+        cell.appendChild(dummy);
+      }
+    });
+  };
+
+  const _origDrawSafe = typeof drawBoard === 'function' ? drawBoard : null;
+  if (_origDrawSafe) {
+    drawBoard = function() {
+      _origDrawSafe.apply(this, arguments);
+      fixNullFirstChild();
+    };
+  }
+  setInterval(fixNullFirstChild, 200);
+
+  // লেভেল ১৪-এর মতো বোর্ডে মুক্ত ঘর কম থাকলে মাঝের কয়েকটি বরফ খুলে নিশ্চিত ম্যাচ বানানো
+  function unlockAndGuaranteeMove() {
+    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
+    if (typeof window.hasValidMove === 'function' && window.hasValidMove()) return;
+
+    // মাঝের সারির (যেমন ৩য় বা ৪র্থ সারি) স্টিকারবিহীন বা কম স্টিকারযুক্ত বরফ খুলে রাস্তা তৈরি করা
+    for (let r = 1; r < ROWS - 1; r++) {
+      let rowCells = [];
+      for (let c = 0; c < COLS; c++) {
+        if (grid[r][c] >= 0 && !crates[r]?.[c] && !cement[r]?.[c]) {
+          rowCells.push({ r, c });
+        }
+      }
+      // যদি কোনো সারিতে পাশাপাশি অন্তত ৪টি খেলার ঘর থাকে, তবে সেখানে বরফ সরিয়ে ১টি ম্যাচ বানানো
+      if (rowCells.length >= 4) {
+        const base = rowCells.slice(0, 3);
+        const swapTarget = (r > 0 && grid[r - 1][base[2].c] >= 0 && !crates[r - 1]?.[base[2].c] && !cement[r - 1]?.[base[2].c])
+          ? { r: r - 1, c: base[2].c }
+          : (r + 1 < ROWS && grid[r + 1][base[2].c] >= 0 && !crates[r + 1]?.[base[2].c] && !cement[r + 1]?.[base[2].c])
+          ? { r: r + 1, c: base[2].c }
+          : null;
+
+        if (swapTarget) {
+          const allFour = [...base, swapTarget];
+          allFour.forEach(pos => {
+            if (jelly[pos.r]?.[pos.c] > 0) jelly[pos.r][pos.c] = 0;
+            if (hiddenToys[pos.r]?.[pos.c]) hiddenToys[pos.r][pos.c] = '';
+          });
+
+          const f = Math.floor(Math.random() * activeTypes);
+          grid[base[0].r][base[0].c] = f;
+          grid[base[1].r][base[1].c] = f;
+          grid[swapTarget.r][swapTarget.c] = f;
+          grid[base[2].r][base[2].c] = (f + 1) % activeTypes;
+
+          if (typeof drawBoard === 'function') drawBoard();
+          if (typeof updUI === 'function') updUI();
+          return;
+        }
+      }
+    }
+  }
+
+  setInterval(() => {
+    const gScr = document.getElementById('game-screen');
+    const isGameActive = gScr && (gScr.classList.contains('active') || gScr.style.display === 'flex');
+    if (isGameActive && (typeof busy === 'undefined' || !busy)) {
+      unlockAndGuaranteeMove();
+    }
+  }, 700);
+})();
