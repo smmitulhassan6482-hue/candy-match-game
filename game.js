@@ -3360,31 +3360,3 @@ if (boardElTarget) {
 }
 setInterval(applySmoothBoardCorners, 400);
 
-// বাড়তি গ্লাস না বসিয়ে শুধুমাত্র একটিমাত্র সংখ্যা দেখানো
-setInterval(() => {
-  const tEl = document.getElementById('target');
-  if (!tEl || typeof frostLeft === 'undefined') return;
-  const rem = String(Math.max(0, frostLeft));
-
-  // পুরোনো বাড়তি গ্লাস থাকলে সরানো
-  const oldIcon = tEl.querySelector('.stable-target-icon');
-  if (oldIcon) oldIcon.remove();
-
-  // আসল সংখ্যা না থাকলে একটিমাত্র সংখ্যা বসানো
-  let numEl = tEl.querySelector('.stable-target-num');
-  const hasRealNum = /\d/.test(tEl.textContent.replace(numEl ? numEl.textContent : '', ''));
-
-  if (hasRealNum) {
-    if (numEl) numEl.remove();
-  } else {
-    if (!numEl) {
-      numEl = document.createElement('span');
-      numEl.className = 'stable-target-num';
-      numEl.style.cssText = 'font-size:24px !important;font-weight:900 !important;color:#ffffff !important;text-shadow:0 2px 3px rgba(0,0,0,0.75) !important;line-height:1 !important;display:inline-block !important;margin-left:6px !important;';
-      tEl.appendChild(numEl);
-    }
-    if (numEl.textContent !== rem) {
-      numEl.textContent = rem;
-    }
-  }
-}, 200);
