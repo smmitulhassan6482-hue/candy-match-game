@@ -3360,3 +3360,30 @@ if (boardElTarget) {
 }
 setInterval(applySmoothBoardCorners, 400);
 
+// নিচের দিকের দ্বিতীয় updUI() ফাংশনকে ঠিক করে একটিমাত্র আইকন ও একটিমাত্র সংখ্যা দেখানো
+updUI = function() {
+  const mEl = document.getElementById('moves');
+  if (mEl && typeof moves !== 'undefined') mEl.innerText = Math.max(0, moves);
+
+  const sEl = document.getElementById('score');
+  if (sEl && typeof score !== 'undefined') sEl.innerText = score.toLocaleString();
+
+  const lvlEl = document.getElementById('lvl-badge');
+  if (lvlEl && typeof selLvl !== 'undefined') lvlEl.innerText = 'LEVEL ' + selLvl;
+
+  const tEl = document.getElementById('target');
+  if (tEl && typeof frostLeft !== 'undefined') {
+    const rem = Math.max(0, frostLeft);
+    const mType = typeof missionType !== 'undefined' ? missionType : 'fruit';
+    if (mType === 'fruit' && typeof RAW_FRUITS !== 'undefined' && typeof targetFruitId !== 'undefined' && RAW_FRUITS[targetFruitId]) {
+      tEl.innerHTML = `<img src="${RAW_FRUITS[targetFruitId]}" style="width:36px;height:36px;object-fit:contain;"> <span>${rem}</span>`;
+    } else if (mType === 'box') {
+      tEl.innerHTML = `<span style="font-size:26px;">📦</span> <span>${rem}</span>`;
+    } else if (mType === 'juice') {
+      tEl.innerHTML = `<span style="font-size:28px;">🍹</span> <span>${rem}</span>`;
+    } else {
+      tEl.innerHTML = `<span style="font-size:26px;">❄️</span> <span>${rem}</span>`;
+    }
+  }
+};
+if (typeof updUI === 'function') updUI();
