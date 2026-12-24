@@ -3159,3 +3159,40 @@ document.addEventListener('click', (e) => {
     }
   }
 }, true);
+// ব্যাক বাটনে চাপলে লোডিং পেজ ছাড়াই সরাসরি ম্যাপ পেজে যাওয়া
+function goToMapDirect(e) {
+  if (e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+  const splash = document.getElementById('my-custom-splash');
+  if (splash) splash.style.display = 'none';
+
+  const gScr = document.getElementById('game-screen');
+  const mScr = document.getElementById('map-screen');
+  if (gScr) {
+    gScr.classList.remove('active');
+    gScr.style.display = 'none';
+  }
+  if (mScr) {
+    mScr.classList.add('active');
+    mScr.style.display = 'block';
+  }
+  if (typeof renderMap === 'function') renderMap();
+}
+
+// ক্যাপচার ফেজে (সবার আগে) উপরের বাম কোণার ব্যাক বাটনের ক্লিক/টাচ ধরা
+['pointerdown', 'touchstart', 'click'].forEach(evtName => {
+  document.addEventListener(evtName, (e) => {
+    const gScr = document.getElementById('game-screen');
+    if (!gScr || (!gScr.classList.contains('active') && gScr.style.display === 'none')) return;
+
+    const btn = e.target.closest('button, a, div, img, svg');
+    if (!btn) return;
+    const r = btn.getBoundingClientRect();
+    // গেম স্ক্রিনের উপরের বাম কোণায় (Moves-এর নিচে বামদিকে) থাকা ব্যাক বাটন
+    if (r.top >= 40 && r.top <= 165 && r.left >= 0 && r.left <= 95 && r.width >= 24 && r.width <= 80) {
+      goToMapDirect(e);
+    }
+  }, true);
+});
