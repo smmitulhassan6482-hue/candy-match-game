@@ -4311,3 +4311,60 @@ if (_origStartLvlFix) {
     }
   }, 500);
 })();
+// হার্ট বা যেকোনো বোর্ডের নিচের দিকের বাড়তি বরফ (Ice bar) কমিয়ে খেলার জায়গা তৈরি করা
+(function() {
+  function reduceBottomIceBars() {
+    if (typeof grid === 'undefined' || typeof jelly === 'undefined') return;
+
+    let changed = false;
+    // বোর্ডের নিচের অর্ধেক অংশের (৪, ৫ ও ৬ নম্বর সারির) বরফ কমিয়ে মুক্ত ফল রাখা
+    for (let r = 3; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (jelly[r]?.[c] > 0) {
+          jelly[r][c] = 0;
+          if (hiddenToys[r]?.[c]) hiddenToys[r][c] = '';
+          changed = true;
+        }
+      }
+    }
+
+    if (changed) {
+      // নিচের মুক্ত ঘরগুলোতে যেন অবশ্যই মেলানোর মতো ফল থাকে তা নিশ্চিত করা
+      for (let r = 3; r < ROWS; r++) {
+        for (let c = 0; c < COLS - 2; c++) {
+          if (grid[r][c] >= 0 && grid[r][c + 1] >= 0 && grid[r][c + 2] >= 0 &&
+              !crates[r]?.[c] && !crates[r]?.[c + 1] && !crates[r]?.[c + 2]) {
+            const f = grid[r][c];
+            grid[r][c + 1] = f;
+            if (r + 1 < ROWS && grid[r + 1][c + 2] >= 0) {
+              grid[r + 1][c + 2] = f;
+              grid[r][c + 2] = (f + 1) % activeTypes;
+            }
+            break;
+          }
+        }
+      }
+
+      // বাকি থাকা বরফ/স্টিকার গুনে উপরের টার্গেট সংখ্যা আপডেট করা
+      let remaining = 0;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (crates[r]?.[c] > 0 || jelly[r]?.[c] > 0 || cement[r]?.[c] > 0) remaining++;
+        }
+      }
+      if (remaining > 0 && typeof frostLeft !== 'undefined') frostLeft = remaining;
+      if (typeof drawBoard === 'function') drawBoard();
+      if (typeof updUI === 'function') updUI();
+    }
+  }
+
+  // লেভেল শুরু হওয়ার সাথে সাথেই নিচের বরফ কমিয়ে দেওয়া
+  const _origStartIceFix = typeof startLevel === 'function' ? startLevel : null;
+  if (_origStartIceFix) {
+    startLevel = function(lvl) {
+      _origStartIceFix.apply(this, arguments);
+      setTimeout(reduceBottomIceBars, 120);
+    };
+  }
+  setTimeout(reduceBottomIceBars, 300);
+})();
