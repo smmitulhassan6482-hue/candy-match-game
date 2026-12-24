@@ -3359,21 +3359,3 @@ if (boardElTarget) {
   new MutationObserver(applySmoothBoardCorners).observe(boardElTarget, { childList: true });
 }
 setInterval(applySmoothBoardCorners, 400);
-
-setInterval(function() {
-  var t = document.getElementById('target');
-  if (!t) return;
-  if (t.querySelector('.my-num')) return;
-  
-  var val = (typeof frostLeft !== 'undefined') ? frostLeft : 
-            (typeof targetCount !== 'undefined') ? targetCount : 
-            (typeof rem !== 'undefined') ? rem : '';
-            
-  if (val !== '' && !/\d/.test(t.innerText)) {
-    var s = document.createElement('span');
-    s.className = 'my-num';
-    s.innerText = val;
-    s.style.cssText = 'color:#fff !important;font-size:24px !important;font-weight:900 !important;margin-left:8px !important;display:inline-block !important;';
-    t.appendChild(s);
-  }
-}, 300);
