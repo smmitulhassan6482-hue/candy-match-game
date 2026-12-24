@@ -3390,3 +3390,20 @@ setInterval(function() {
     }
   }
 }, 100);
+// ম্যাপে ফেরার পর আবার লেভেল বাটনে চাপলে গেম স্ক্রিন সঠিকভাবে চালু করা
+const _origStartLvlFix = typeof startLevel === 'function' ? startLevel : null;
+if (_origStartLvlFix) {
+  startLevel = function(lvl) {
+    const gs = document.getElementById('game-screen');
+    const ms = document.getElementById('map-screen');
+    if (ms) {
+      ms.classList.remove('active');
+      ms.style.display = 'none';
+    }
+    if (gs) {
+      gs.style.display = 'flex';
+      gs.classList.add('active');
+    }
+    _origStartLvlFix.apply(this, arguments);
+  };
+}
