@@ -1747,3 +1747,19 @@ if (!b.isRkt || Math.random() > 0.4) {
   line-height: 1 !important;
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8) !important;
 }
+#game-screen #target,
+#game-screen #target > div {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+
+#game-screen #target span {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #ffffff !important;
+  font-size: 26px !important;
+  font-weight: 900 !important;
+}
