@@ -3407,116 +3407,90 @@ if (_origStartLvlFix) {
     _origStartLvlFix.apply(this, arguments);
   };
 }
-// ভিডিওর মতো মিষ্টি মারিম্বা পপ, স্কোর বেল, বুস্টার হুশ এবং ব্যাকগ্রাউন্ড মিউজিক ইঞ্জিন
+// আপনার আপলোড করা আসল MP3 ও WAV ফাইল দিয়ে ল্যাগ-ফ্রি সাউন্ড ইঞ্জিন
 (function() {
-  const actx = new (window.AudioContext || window.webkitAudioContext)();
-  let bgmTimer = null;
+  const SOUND_FILES = {
+    bgm: 'Background .mp3',
+    pop: 'Fruit blast.mp3',
+    fruitBlast: 'Fruit blast.mp3',
+    drop: 'Fruit going down.mp3',
+    collectTop: 'Upore fruit:tiles collect.mp3',
+    rocket: 'Roket blast.wav',
+    line: 'Clear line.mp3',
+    laser: 'Clear line.mp3',
+    bomb: 'Bomb blast.mp3',
+    superBlast: 'Bomb blast.mp3',
+    click: 'Click button .mp3',
+    swap: 'Click button .mp3',
+    star: 'Star receiver .mp3',
+    win: 'winning-218995.mp3',
+    coin: 'coin-recieved-230517.mp3'
+  };
 
-  function resumeAudio() {
-    if (actx.state === 'suspended') actx.resume();
-  }
-  ['touchstart', 'pointerdown', 'click'].forEach(ev => window.addEventListener(ev, resumeAudio, { passive: true }));
+  // অডিও পুল (Audio Pool) যাতে গেম স্লো না হয়ে একসাথে একাধিক সাউন্ড নিখুঁতভাবে বাজে
+  const audioPools = {};
+  const poolIdx = {};
+  let bgmAudio = null;
 
-  // ভিডিওর মতো মিষ্টি মেলোডিক সাউন্ড ইফেক্ট
-  window.playSound = function(type, combo = 1) {
-    if (window.sfxMuted || (typeof setSfxOn !== 'undefined' && !setSfxOn)) return;
-    resumeAudio();
-    const now = actx.currentTime;
-
-    if (type === 'swap' || type === 'click') {
-      // নরম বাবল ক্লিক/সোয়াইপ সাউন্ড
-      const osc = actx.createOscillator();
-      const gain = actx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(320, now);
-      osc.frequency.exponentialRampToValueAtTime(520, now + 0.07);
-      gain.gain.setValueAtTime(0.22, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      osc.connect(gain); gain.connect(actx.destination);
-      osc.start(now); osc.stop(now + 0.08);
-
-    } else if (type === 'pop' || type === 'fruitBlast') {
-      // ভিডিওর মতো মিষ্টি মারিম্বা/জাইলোফোন পপ (কম্বো অনুযায়ী সুর উপরে উঠবে)
-      const notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
-      const freq = notes[Math.min(combo - 1, notes.length - 1)] || 523.25;
-      const osc = actx.createOscillator();
-      const gain = actx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now);
-      osc.frequency.exponentialRampToValueAtTime(freq * 1.12, now + 0.14);
-      gain.gain.setValueAtTime(0.32, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-      osc.connect(gain); gain.connect(actx.destination);
-      osc.start(now); osc.stop(now + 0.16);
-
-    } else if (type === 'collectTop' || type === 'star') {
-      // ফল উড়ে গিয়ে স্কোর বোর্ডে যোগ হওয়ার ঝলমলে ম্যাজিকাল বেল সাউন্ড
-      [1046.5, 1318.5, 1567.98].forEach((f, idx) => {
-        const osc = actx.createOscillator();
-        const gain = actx.createGain();
-        osc.type = 'sine';
-        const t = now + idx * 0.045;
-        osc.frequency.setValueAtTime(f, t);
-        gain.gain.setValueAtTime(0.25, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-        osc.connect(gain); gain.connect(actx.destination);
-        osc.start(t); osc.stop(t + 0.26);
-      });
-
-    } else if (type === 'rocket' || type === 'line' || type === 'laser') {
-      // ভিডিওর মতো মসৃণ বাতাস কাটার শাঁ শাঁ (Whoosh) বুস্টার সাউন্ড
-      const osc = actx.createOscillator();
-      const gain = actx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(280, now);
-      osc.frequency.exponentialRampToValueAtTime(1150, now + 0.28);
-      gain.gain.setValueAtTime(0.25, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
-      osc.connect(gain); gain.connect(actx.destination);
-      osc.start(now); osc.stop(now + 0.30);
-
-    } else if (type === 'bomb' || type === 'superBlast') {
-      // গভীর ও নরম বম্ব ব্লাস্ট সাউন্ড
-      const osc = actx.createOscillator();
-      const gain = actx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(190, now);
-      osc.frequency.exponentialRampToValueAtTime(45, now + 0.35);
-      gain.gain.setValueAtTime(0.45, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-      osc.connect(gain); gain.connect(actx.destination);
-      osc.start(now); osc.stop(now + 0.38);
+  Object.keys(SOUND_FILES).forEach(key => {
+    const src = encodeURI(SOUND_FILES[key]);
+    if (key === 'bgm') {
+      bgmAudio = new Audio(src);
+      bgmAudio.loop = true;
+      bgmAudio.volume = 0.35;
+      bgmAudio.preload = 'auto';
+    } else {
+      audioPools[key] = [];
+      poolIdx[key] = 0;
+      for (let i = 0; i < 4; i++) {
+        const a = new Audio(src);
+        a.preload = 'auto';
+        a.volume = 0.85;
+        audioPools[key].push(a);
+      }
     }
+  });
+
+  window.playSound = function(type) {
+    if (window.sfxMuted || (typeof setSfxOn !== 'undefined' && !setSfxOn)) return;
+    const pool = audioPools[type] || audioPools['pop'];
+    if (!pool || !pool.length) return;
+
+    const idx = poolIdx[type] || 0;
+    const sfx = pool[idx];
+    poolIdx[type] = (idx + 1) % pool.length;
+
+    try {
+      sfx.currentTime = 0;
+      sfx.play().catch(() => {});
+    } catch (e) {}
   };
 
-  // ভিডিওর মতো হালকা ও মিষ্টি ব্যাকগ্রাউন্ড মিউজিক লুপ
-  const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46];
-  let step = 0;
-  bgmTimer = setInterval(() => {
-    const gScr = document.getElementById('game-screen');
-    const isGameVisible = gScr && (gScr.classList.contains('active') || gScr.style.display === 'flex');
+  // ব্যাকগ্রাউন্ড মিউজিক চালু ও সেটিংস (BGM) অনুযায়ী নিয়ন্ত্রণ
+  function syncRealBgm() {
+    if (!bgmAudio) return;
     const bgmAllowed = typeof setBgmOn !== 'undefined' ? setBgmOn : true;
-    if (!isGameVisible || !bgmAllowed || document.hidden || actx.state !== 'running') return;
+    if (bgmAllowed && !document.hidden) {
+      if (bgmAudio.paused) bgmAudio.play().catch(() => {});
+    } else {
+      if (!bgmAudio.paused) bgmAudio.pause();
+    }
+  }
 
-    const now = actx.currentTime;
-    const osc = actx.createOscillator();
-    const gain = actx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(melody[step % melody.length], now);
-    gain.gain.setValueAtTime(0.045, now); // একদম হালকা ভলিউম যাতে ইফেক্ট স্পষ্ট শোনা যায়
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.35);
-    osc.connect(gain); gain.connect(actx.destination);
-    osc.start(now); osc.stop(now + 0.36);
-    step++;
-  }, 420);
+  ['touchstart', 'pointerdown', 'click'].forEach(ev => {
+    window.addEventListener(ev, syncRealBgm, { passive: true });
+  });
+  document.addEventListener('visibilitychange', syncRealBgm);
+  setInterval(syncRealBgm, 1000);
+
+  // টার্গেট ফল উড়ে গিয়ে উপরের স্কোর বোর্ডে লাগার মুহূর্তে আসল কালেক্ট সাউন্ড বাজানো
+  const _origFlyReal = typeof flyToTarget === 'function' ? flyToTarget : null;
+  if (_origFlyReal) {
+    window.flyToTarget = function(cell, fldx, iconStr) {
+      _origFlyReal.apply(this, arguments);
+      setTimeout(() => {
+        if (typeof playSound === 'function') playSound('collectTop');
+      }, 450);
+    };
+  }
 })();
-// টার্গেট ফল স্কোর বোর্ডে পৌঁছানোর মুহূর্তে বেল সাউন্ড বাজানো
-const _origFlySound = typeof flyToTarget === 'function' ? flyToTarget : null;
-if (_origFlySound) {
-  window.flyToTarget = function(cell, fldx, iconStr) {
-    _origFlySound.apply(this, arguments);
-    setTimeout(() => {
-      if (typeof playSound === 'function') playSound('collectTop');
-    }, 450);
-  };
-}
