@@ -962,7 +962,7 @@ async function runM(res, combo = 1) {
 
             const fv = grid[item.rr][item.cc];
             if (fv >= 0) {
-              if (typeof playSound === 'function') playSound('pop', 2);
+              if (typeof playSound === 'function') playSound('laser');
               score += 50; blastFX(item.targetCell, fv, 50);
               if (missionType === 'fruit' && targetFruits.includes(fv) && frostLeft > 0) {
                 frostLeft--; updUI(); flyToTarget(item.targetCell, fv);
