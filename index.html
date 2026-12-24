@@ -195,25 +195,23 @@ window._cachedImgs = [];
   </div>
 
   <div id="game-screen" class="screen">
-    <div class="hud">
-      <div class="moves-badge">
-        <div style="font-size:10px;font-weight:bold;color:#ffe8d6;">Moves</div>
-        <div id="moves" style="font-size:22px;font-weight:900;line-height:1;">28</div>
-      </div>
-      <div class="hud-center">
-        <div style="display:flex;justify-content:space-between;width:100%;font-size:13px;font-weight:900;margin-bottom:4px;">
-          <span>🧊 Target: <span id="target" style="color:#ffbe0b;">4</span></span>
-          <span>⭐ <span id="score-val" style="color:#80ed99;">0</span></span>
-        </div>
-        <div style="width:100%;height:11px;background:#3d2314;border-radius:10px;border:2px solid #ffd166;overflow:hidden;">
-          <div id="progress" style="width:0%;height:100%;background:linear-gradient(90deg,#ffbe0b,#70e000);transition:width 0.3s;"></div>
-        </div>
-      </div>
-      <div style="text-align:center;">
-        <div id="lvl-badge" style="font-size:12px;font-weight:900;color:#ffe8d6;">LEVEL 1</div>
-        <div style="font-size:12px;letter-spacing:1px;">⭐⭐⭐</div>
-      </div>
+      <div class="hud">
+    <div class="moves-badge">
+      <div class="moves-lbl">Moves</div>
+      <div id="moves">28</div>
     </div>
+
+    <div class="hud-center">
+      <div id="target">4</div>
+      <span id="score-val" style="display:none;">0</span>
+      <div id="progress" style="display:none;"></div>
+    </div>
+
+    <div class="lvl-box">
+      <div id="lvl-badge">LEVEL 1</div>
+      <div class="lvl-stars">★★★</div>
+    </div>
+  </div>
 
     <div class="board-wrap"><div id="board"></div></div>
 
