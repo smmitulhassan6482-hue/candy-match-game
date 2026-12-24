@@ -3983,3 +3983,52 @@ if (_origStartLvlFix) {
     ensureRealPlayableSpace();
   }, 500);
 })();
+// হার্ট শেপ বা যেকোনো আকৃতির বোর্ডে ১০০% খেলার মতো সোয়াইপ মুভ তৈরি করার চূড়ান্ত সমাধান
+(function() {
+  function guaranteeHeartOrAnyMove() {
+    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
+    if (typeof window.hasValidMove === 'function' && window.hasValidMove()) return;
+
+    const isFree = (r, c) => (
+      r >= 0 && r < ROWS && c >= 0 && c < COLS &&
+      grid[r][c] >= 0 && grid[r][c] < activeTypes &&
+      !crates[r]?.[c] && !cement[r]?.[c] && !jelly[r]?.[c]
+    );
+
+    // ১. বোর্ডের যেকোনো জায়গায় পাশাপাশি বা উপর-নিচে ৪টি মুক্ত ঘর খুঁজে সরাসরি ১টি ম্যাচ বানানো
+    const patterns = [
+      [[0,0], [0,1], [0,2], [1,2]],   // অনুভূমিক + নিচ থেকে সোয়াইপ
+      [[0,0], [0,1], [0,2], [-1,2]],  // অনুভূমিক + উপর থেকে সোয়াইপ
+      [[0,0], [0,1], [0,2], [1,0]],   // অনুভূমিক + বাম নিচ থেকে সোয়াইপ
+      [[0,0], [1,0], [2,0], [2,1]],   // উল্লম্ব + ডান থেকে সোয়াইপ
+      [[0,0], [1,0], [2,0], [2,-1]],  // উল্লম্ব + বাম থেকে সোয়াইপ
+      [[0,0], [1,0], [2,0], [0,1]]    // উল্লম্ব + উপর ডান থেকে সোয়াইপ
+    ];
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        for (let p of patterns) {
+          const coords = p.map(([dr, dc]) => [r + dr, c + dc]);
+          if (coords.every(([rr, cc]) => isFree(rr, cc))) {
+            const f = Math.floor(Math.random() * activeTypes);
+            const [a, b, targetPos, swapPos] = coords;
+            grid[a[0]][a[1]] = f;
+            grid[b[0]][b[1]] = f;
+            grid[swapPos[0]][swapPos[1]] = f;
+            grid[targetPos[0]][targetPos[1]] = (f + 1) % activeTypes;
+            if (typeof drawBoard === 'function') drawBoard();
+            return;
+          }
+        }
+      }
+    }
+  }
+
+  setInterval(() => {
+    const gScr = document.getElementById('game-screen');
+    const isGameActive = gScr && (gScr.classList.contains('active') || gScr.style.display === 'flex');
+    if (isGameActive && (typeof busy === 'undefined' || !busy)) {
+      guaranteeHeartOrAnyMove();
+    }
+  }, 600);
+})();
