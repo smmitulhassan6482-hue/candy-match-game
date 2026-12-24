@@ -1162,11 +1162,6 @@
     margin: 0 !important;
 }
 
-#game-screen .hud-center > div:last-child,
-#game-screen .hud-center > div:first-child > span:last-child {
-    display: none !important;
-}
-
 #mission-icon-badge {
     display: inline-flex !important;
     align-items: center !important;
