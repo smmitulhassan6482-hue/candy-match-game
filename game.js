@@ -3359,21 +3359,28 @@ if (boardElTarget) {
   new MutationObserver(applySmoothBoardCorners).observe(boardElTarget, { childList: true });
 }
 setInterval(applySmoothBoardCorners, 400);
-// টার্গেট ফলের পাশে একটিমাত্র সংখ্যা দেখানোর নিরাপদ কোড
+// টার্গেট ফলের পাশে একটিমাত্র সংখ্যা নিশ্চিতভাবে দেখানোর কোড
 setInterval(() => {
   const tEl = document.getElementById('target');
   if (!tEl || typeof frostLeft === 'undefined') return;
   const rem = String(Math.max(0, frostLeft));
 
-  let countSpan = tEl.querySelector('.custom-target-count');
-  if (!countSpan) {
-    if (tEl.textContent.trim() !== '') return;
-    countSpan = document.createElement('span');
-    countSpan.className = 'custom-target-count';
-    tEl.appendChild(countSpan);
-  }
+  // ছবি ছাড়া ভেতরের অদৃশ্য বা বাড়তি টেক্সট পরিষ্কার করা
+  Array.from(tEl.childNodes).forEach(node => {
+    if (node.nodeType === 3) node.remove();
+    else if (node.tagName !== 'IMG' && !node.classList.contains('force-target-num')) {
+      node.remove();
+    }
+  });
 
-  if (countSpan.textContent !== rem) {
-    countSpan.textContent = rem;
+  let numEl = tEl.querySelector('.force-target-num');
+  if (!numEl) {
+    numEl = document.createElement('span');
+    numEl.className = 'force-target-num';
+    numEl.style.cssText = 'display:inline-block !important;font-size:24px !important;font-weight:900 !important;color:#ffffff !important;text-shadow:0 2px 3px rgba(0,0,0,0.75) !important;margin-left:8px !important;line-height:1 !important;';
+    tEl.appendChild(numEl);
+  }
+  if (numEl.textContent !== rem) {
+    numEl.textContent = rem;
   }
 }, 200);
