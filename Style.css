@@ -1700,3 +1700,26 @@ if (!b.isRkt || Math.random() > 0.4) {
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75) !important;
   line-height: 1 !important;
 }
+/* টার্গেট সংখ্যা নিশ্চিতভাবে দৃশ্যমান রাখা ও বোর্ডের কাঁপুনি বন্ধ করা */
+#target, .hud-center {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+#target span {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #ffffff !important;
+  font-size: 24px !important;
+  font-weight: 900 !important;
+}
+
+#board, .board-wrap {
+  filter: none !important;
+  animation: none !important;
+  transform: none !important;
+}
