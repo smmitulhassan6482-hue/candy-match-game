@@ -3407,19 +3407,18 @@ if (_origStartLvlFix) {
     _origStartLvlFix.apply(this, arguments);
   };
 }
-// আপনার আপলোড করা আসল MP3 ও WAV ফাইল দিয়ে ল্যাগ-ফ্রি সাউন্ড ইঞ্জিন
+// আইফোনে ০.০০১ সেকেন্ডে (কোনো লোডিং দেরি ছাড়াই) আসল MP3/WAV সাউন্ড বাজানোর ইঞ্জিন
 (function() {
   const SOUND_FILES = {
-    bgm: 'Background .mp3',
     pop: 'Fruit blast.mp3',
     fruitBlast: 'Fruit blast.mp3',
     drop: 'Fruit going down.mp3',
     collectTop: 'Upore fruit:tiles collect.mp3',
     rocket: 'Roket blast.wav',
     line: 'Clear line.mp3',
-    laser: 'Clear line.mp3',
+    laser: 'Super blast retro (mp3cut.net).wav',
     bomb: 'Bomb blast.mp3',
-    superBlast: 'Bomb blast.mp3',
+    superBlast: 'Super blast retro (mp3cut.net).wav',
     click: 'Click button .mp3',
     swap: 'Click button .mp3',
     star: 'Star receiver .mp3',
@@ -3427,46 +3426,43 @@ if (_origStartLvlFix) {
     coin: 'coin-recieved-230517.mp3'
   };
 
-  // অডিও পুল (Audio Pool) যাতে গেম স্লো না হয়ে একসাথে একাধিক সাউন্ড নিখুঁতভাবে বাজে
-  const audioPools = {};
-  const poolIdx = {};
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const buffers = {};
   let bgmAudio = null;
 
-  Object.keys(SOUND_FILES).forEach(key => {
-    const src = encodeURI(SOUND_FILES[key]);
-    if (key === 'bgm') {
-      bgmAudio = new Audio(src);
-      bgmAudio.loop = true;
-      bgmAudio.volume = 0.35;
-      bgmAudio.preload = 'auto';
-    } else {
-      audioPools[key] = [];
-      poolIdx[key] = 0;
-      for (let i = 0; i < 4; i++) {
-        const a = new Audio(src);
-        a.preload = 'auto';
-        a.volume = 0.85;
-        audioPools[key].push(a);
-      }
-    }
+  // প্রতিটি ইউনিক ফাইল মাত্র ১ বার র‍্যামে (RAM) লোড ও ডিকোড করা
+  const uniqueUrls = [...new Set(Object.values(SOUND_FILES))];
+  uniqueUrls.forEach(file => {
+    fetch(encodeURI(file))
+      .then(res => res.arrayBuffer())
+      .then(arr => audioCtx.decodeAudioData(arr))
+      .then(decoded => { buffers[file] = decoded; })
+      .catch(() => {});
   });
+
+  // ব্যাকগ্রাউন্ড মিউজিক আলাদাভাবে লোড করা যাতে ইফেক্ট সাউন্ডে কোনো দেরি না হয়
+  bgmAudio = new Audio(encodeURI('Background .mp3'));
+  bgmAudio.loop = true;
+  bgmAudio.volume = 0.28;
+  bgmAudio.preload = 'metadata';
 
   window.playSound = function(type) {
     if (window.sfxMuted || (typeof setSfxOn !== 'undefined' && !setSfxOn)) return;
-    const pool = audioPools[type] || audioPools['pop'];
-    if (!pool || !pool.length) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
 
-    const idx = poolIdx[type] || 0;
-    const sfx = pool[idx];
-    poolIdx[type] = (idx + 1) % pool.length;
+    const file = SOUND_FILES[type] || SOUND_FILES['pop'];
+    const buf = buffers[file];
+    if (!buf) return;
 
-    try {
-      sfx.currentTime = 0;
-      sfx.play().catch(() => {});
-    } catch (e) {}
+    const src = audioCtx.createBufferSource();
+    const gain = audioCtx.createGain();
+    src.buffer = buf;
+    gain.gain.value = 0.9;
+    src.connect(gain);
+    gain.connect(audioCtx.destination);
+    src.start(0);
   };
 
-  // ব্যাকগ্রাউন্ড মিউজিক চালু ও সেটিংস (BGM) অনুযায়ী নিয়ন্ত্রণ
   function syncRealBgm() {
     if (!bgmAudio) return;
     const bgmAllowed = typeof setBgmOn !== 'undefined' ? setBgmOn : true;
@@ -3478,12 +3474,15 @@ if (_origStartLvlFix) {
   }
 
   ['touchstart', 'pointerdown', 'click'].forEach(ev => {
-    window.addEventListener(ev, syncRealBgm, { passive: true });
+    window.addEventListener(ev, () => {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      syncRealBgm();
+    }, { passive: true });
   });
   document.addEventListener('visibilitychange', syncRealBgm);
-  setInterval(syncRealBgm, 1000);
+  setInterval(syncRealBgm, 1200);
 
-  // টার্গেট ফল উড়ে গিয়ে উপরের স্কোর বোর্ডে লাগার মুহূর্তে আসল কালেক্ট সাউন্ড বাজানো
+  // টার্গেট ফল স্কোর বোর্ডে লাগার মুহূর্তে বেল সাউন্ড বাজানো
   const _origFlyReal = typeof flyToTarget === 'function' ? flyToTarget : null;
   if (_origFlyReal) {
     window.flyToTarget = function(cell, fldx, iconStr) {
@@ -3494,6 +3493,7 @@ if (_origStartLvlFix) {
     };
   }
 })();
+
 // অটো-শাফেল (ফল মেলানোর অপশন শেষ হলে স্বয়ংক্রিয়ভাবে অদল-বদল) ও শুরুতেই নিশ্চিত মুভ তৈরি
 (function() {
   let isShuffling = false;
