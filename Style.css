@@ -1675,7 +1675,3 @@ if (!b.isRkt || Math.random() > 0.4) {
   justify-content: center !important;
   gap: 8px !important;
 }
-/* বাড়তি দ্বিতীয় সংখ্যাটি লুকিয়ে রাখা */
-.stable-target-num {
-  display: none !important;
-}
