@@ -2248,7 +2248,7 @@ setInterval(applyTrueMissionUI, 100);
 
 // ২. মূল গেমের flyToTarget ফাংশন আপগ্রেড: আসল টার্গেট আইটেমটি নিচে বাউন্স করে উড়ে গিয়ে উপরের ছবিতে মিশবে
 window.flyToTarget = function(cell, fIdx, iconStr = '') {
-    const iconEl = document.getElementById('mission-icon-badge') || document.getElementById('target');
+      const iconEl = document.querySelector('#target img') || document.getElementById('mission-icon-badge') || document.getElementById('target');
     if (!cell || !iconEl) return;
 
     const s = cell.getBoundingClientRect();
