@@ -3359,43 +3359,34 @@ if (boardElTarget) {
   new MutationObserver(applySmoothBoardCorners).observe(boardElTarget, { childList: true });
 }
 setInterval(applySmoothBoardCorners, 400);
-// শুধুমাত্র টার্গেট ফল ফাটলেই সংখ্যা কমবে এবং ফলের ছবি ও সংখ্যা লাফাবে (Bounce)
-let lastTargetVal = null;
+// লাফানো ছাড়াই টার্গেট আইকন (ফল বা জুসের গ্লাস) ও সংখ্যা পরিষ্কার দেখানোর কোড
 setInterval(() => {
   const tEl = document.getElementById('target');
   if (!tEl || typeof frostLeft === 'undefined') return;
-  const rem = String(Math.max(0, frostLeft));
+  const remStr = String(Math.max(0, frostLeft));
 
-  // ছবি ছাড়া ভেতরের অদৃশ্য বা বাড়তি টেক্সট পরিষ্কার করা
-  Array.from(tEl.childNodes).forEach(node => {
-    if (node.nodeType === 3) node.remove();
-    else if (node.tagName !== 'IMG' && !node.classList.contains('force-target-num')) {
-      node.remove();
-    }
-  });
+  // যদি লেভেল ৪-এর মতো জুস/গ্লাস টার্গেট হয় এবং ছবি না থাকে, তবে গ্লাস আইকন বসানো
+  const hasImg = tEl.querySelector('img');
+  let iconSpan = tEl.querySelector('.custom-target-icon');
+  if (!hasImg && !iconSpan) {
+    iconSpan = document.createElement('span');
+    iconSpan.className = 'custom-target-icon';
+    iconSpan.textContent = '🍹';
+    iconSpan.style.cssText = 'font-size:28px !important;line-height:1 !important;margin-right:4px !important;display:inline-block !important;';
+    tEl.prepend(iconSpan);
+  } else if (hasImg && iconSpan) {
+    iconSpan.remove();
+  }
 
   let numEl = tEl.querySelector('.force-target-num');
   if (!numEl) {
     numEl = document.createElement('span');
     numEl.className = 'force-target-num';
-    numEl.style.cssText = 'display:inline-block !important;font-size:24px !important;font-weight:900 !important;color:#ffffff !important;text-shadow:0 2px 3px rgba(0,0,0,0.75) !important;margin-left:8px !important;line-height:1 !important;transition:transform 0.18s ease !important;';
+    numEl.style.cssText = 'display:inline-block !important;font-size:24px !important;font-weight:900 !important;color:#ffffff !important;text-shadow:0 2px 3px rgba(0,0,0,0.75) !important;margin-left:6px !important;line-height:1 !important;';
     tEl.appendChild(numEl);
   }
 
-  if (numEl.textContent !== rem) {
-    numEl.textContent = rem;
+  if (numEl.textContent !== remStr) {
+    numEl.textContent = remStr;
   }
-
-  // শুধুমাত্র টার্গেট সংখ্যা কমলেই ফলের ছবি ও সংখ্যা লাফাবে
-  if (lastTargetVal !== null && lastTargetVal !== rem) {
-    const imgEl = tEl.querySelector('img');
-    if (imgEl) {
-      imgEl.style.transition = 'transform 0.18s ease';
-      imgEl.style.transform = 'scale(1.38)';
-      setTimeout(() => { imgEl.style.transform = 'scale(1)'; }, 180);
-    }
-    numEl.style.transform = 'scale(1.38)';
-    setTimeout(() => { numEl.style.transform = 'scale(1)'; }, 180);
-  }
-  lastTargetVal = rem;
-}, 150);
+}, 200);
