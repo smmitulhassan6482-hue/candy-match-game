@@ -3197,82 +3197,99 @@ function goToMapDirect(e) {
   }, true);
 });
 // ব্যাকগ্রাউন্ড মিউজিক ছাড়াই গেমের সব অ্যাকশনের জন্য প্রাকৃতিক সাউন্ড ইফেক্ট ইঞ্জিন
-const _sfxCtx = window._audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+// iPhone Safari অডিও ইঞ্জিন আনলক ও সরাসরি সাউন্ড ইফেক্ট ইঞ্জিন
+const _gameSfx = new (window.AudioContext || window.webkitAudioContext)();
 
-function playSound(type, combo = 1) {
+function unlockIphoneAudio() {
+  if (_gameSfx.state === 'suspended') {
+    _gameSfx.resume();
+  }
+  // iOS Safari হার্ডওয়্যার অডিও চ্যানেল সক্রিয় করার জন্য অতি ক্ষুদ্র নীরব পালস
+  const buf = _gameSfx.createBuffer(1, 1, 22050);
+  const src = _gameSfx.createBufferSource();
+  src.buffer = buf;
+  src.connect(_gameSfx.destination);
+  src.start(0);
+}
+
+['touchstart', 'pointerdown', 'click'].forEach(ev => {
+  window.addEventListener(ev, unlockIphoneAudio, { passive: true });
+});
+
+window.playSound = function(type, combo = 1) {
   const sndToggle = document.getElementById('snd-toggle');
   if (sndToggle && !sndToggle.checked) return;
-  if (_sfxCtx.state === 'suspended') _sfxCtx.resume();
+  if (_gameSfx.state === 'suspended') _gameSfx.resume();
 
-  const now = _sfxCtx.currentTime;
+  const now = _gameSfx.currentTime;
 
   if (type === 'swap' || type === 'click') {
-    const osc = _sfxCtx.createOscillator();
-    const gain = _sfxCtx.createGain();
+    const osc = _gameSfx.createOscillator();
+    const gain = _gameSfx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(360, now);
-    osc.frequency.exponentialRampToValueAtTime(580, now + 0.08);
-    gain.gain.setValueAtTime(0.18, now);
+    osc.frequency.setValueAtTime(380, now);
+    osc.frequency.exponentialRampToValueAtTime(620, now + 0.08);
+    gain.gain.setValueAtTime(0.28, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-    osc.connect(gain); gain.connect(_sfxCtx.destination);
+    osc.connect(gain); gain.connect(_gameSfx.destination);
     osc.start(now); osc.stop(now + 0.09);
 
   } else if (type === 'pop') {
-    const baseFreq = 420 + Math.min(combo, 8) * 65;
-    const osc = _sfxCtx.createOscillator();
-    const gain = _sfxCtx.createGain();
+    const baseFreq = 440 + Math.min(combo, 8) * 65;
+    const osc = _gameSfx.createOscillator();
+    const gain = _gameSfx.createGain();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(baseFreq, now);
     osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, now + 0.13);
-    gain.gain.setValueAtTime(0.24, now);
+    gain.gain.setValueAtTime(0.35, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-    osc.connect(gain); gain.connect(_sfxCtx.destination);
+    osc.connect(gain); gain.connect(_gameSfx.destination);
     osc.start(now); osc.stop(now + 0.14);
 
   } else if (type === 'rocket') {
-    const osc = _sfxCtx.createOscillator();
-    const gain = _sfxCtx.createGain();
+    const osc = _gameSfx.createOscillator();
+    const gain = _gameSfx.createGain();
     osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(220, now);
-    osc.frequency.exponentialRampToValueAtTime(880, now + 0.42);
-    gain.gain.setValueAtTime(0.14, now);
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.exponentialRampToValueAtTime(920, now + 0.42);
+    gain.gain.setValueAtTime(0.22, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-    osc.connect(gain); gain.connect(_sfxCtx.destination);
+    osc.connect(gain); gain.connect(_gameSfx.destination);
     osc.start(now); osc.stop(now + 0.45);
 
   } else if (type === 'bomb') {
-    const osc = _sfxCtx.createOscillator();
-    const gain = _sfxCtx.createGain();
+    const osc = _gameSfx.createOscillator();
+    const gain = _gameSfx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(160, now);
-    osc.frequency.exponentialRampToValueAtTime(38, now + 0.38);
-    gain.gain.setValueAtTime(0.38, now);
+    osc.frequency.setValueAtTime(170, now);
+    osc.frequency.exponentialRampToValueAtTime(40, now + 0.38);
+    gain.gain.setValueAtTime(0.45, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-    osc.connect(gain); gain.connect(_sfxCtx.destination);
+    osc.connect(gain); gain.connect(_gameSfx.destination);
     osc.start(now); osc.stop(now + 0.4);
 
   } else if (type === 'laser') {
-    const osc = _sfxCtx.createOscillator();
-    const gain = _sfxCtx.createGain();
+    const osc = _gameSfx.createOscillator();
+    const gain = _gameSfx.createGain();
     osc.type = 'square';
-    osc.frequency.setValueAtTime(980, now);
-    osc.frequency.exponentialRampToValueAtTime(320, now + 0.18);
-    gain.gain.setValueAtTime(0.11, now);
+    osc.frequency.setValueAtTime(1020, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.18);
+    gain.gain.setValueAtTime(0.18, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
-    osc.connect(gain); gain.connect(_sfxCtx.destination);
+    osc.connect(gain); gain.connect(_gameSfx.destination);
     osc.start(now); osc.stop(now + 0.19);
 
   } else if (type === 'star' || type === 'win') {
     [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-      const osc = _sfxCtx.createOscillator();
-      const gain = _sfxCtx.createGain();
+      const osc = _gameSfx.createOscillator();
+      const gain = _gameSfx.createGain();
       osc.type = 'sine';
       const t = now + idx * 0.08;
       osc.frequency.setValueAtTime(freq, t);
-      gain.gain.setValueAtTime(0.22, t);
+      gain.gain.setValueAtTime(0.32, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-      osc.connect(gain); gain.connect(_sfxCtx.destination);
+      osc.connect(gain); gain.connect(_gameSfx.destination);
       osc.start(t); osc.stop(t + 0.36);
     });
   }
-}
+};
