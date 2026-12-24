@@ -3142,3 +3142,20 @@ function playChipsBagBlast(cellEl) {
   document.body.append(vBeam, hBeam);
   setTimeout(() => { vBeam.remove(); hBeam.remove(); }, 980);
 }
+// ব্যাক বাটনে ক্লিক করলে লোডিং পেজে না গিয়ে সরাসরি ম্যাপ পেজে যাওয়া
+document.addEventListener('click', (e) => {
+  const backBtn = e.target.closest('#backBtn, #back-btn, .back-btn, [onclick*="reload"]');
+  if (backBtn && document.getElementById('board')?.offsetParent !== null) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const gameScreen = document.getElementById('game-screen') || document.getElementById('gameScreen') || document.getElementById('game-container');
+    const mapScreen = document.getElementById('map-screen') || document.getElementById('mapScreen') || document.getElementById('map-container') || document.getElementById('map');
+
+    if (gameScreen) gameScreen.style.display = 'none';
+    if (mapScreen) {
+      mapScreen.style.display = 'block';
+      if (typeof renderMap === 'function') renderMap();
+    }
+  }
+}, true);
