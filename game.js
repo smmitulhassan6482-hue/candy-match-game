@@ -3359,3 +3359,20 @@ if (boardElTarget) {
   new MutationObserver(applySmoothBoardCorners).observe(boardElTarget, { childList: true });
 }
 setInterval(applySmoothBoardCorners, 400);
+// টার্গেট ফলের পাশে সংখ্যাটি (frostLeft) নিশ্চিতভাবে দেখানোর কোড
+setInterval(() => {
+  const tEl = document.getElementById('target');
+  if (!tEl || typeof frostLeft === 'undefined') return;
+  const rem = Math.max(0, frostLeft);
+
+  let countSpan = tEl.querySelector('.custom-target-count');
+  if (!countSpan) {
+    countSpan = document.createElement('span');
+    countSpan.className = 'custom-target-count';
+    countSpan.style.cssText = 'font-size:24px !important;font-weight:900 !important;color:#ffffff !important;text-shadow:0 2px 3px rgba(0,0,0,0.7) !important;margin-left:8px !important;display:inline-block !important;';
+    tEl.appendChild(countSpan);
+  }
+  if (countSpan.textContent !== String(rem)) {
+    countSpan.textContent = rem;
+  }
+}, 200);
