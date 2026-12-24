@@ -3196,3 +3196,95 @@ function goToMapDirect(e) {
     }
   }, true);
 });
+// ব্যাকগ্রাউন্ড মিউজিক ছাড়াই গেমের সব অ্যাকশনের জন্য প্রাকৃতিক সাউন্ড ইফেক্ট ইঞ্জিন
+const _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playSound(type, combo = 1) {
+  const sndToggle = document.getElementById('snd-toggle');
+  if (sndToggle && !sndToggle.checked) return;
+  if (_audioCtx.state === 'suspended') _audioCtx.resume();
+
+  const now = _audioCtx.currentTime;
+
+  if (type === 'swap' || type === 'click') {
+    // নরম ও মিষ্টি সোয়াপ/ক্লিক সাউন্ড
+    const osc = _audioCtx.createOscillator();
+    const gain = _audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(360, now);
+    osc.frequency.exponentialRampToValueAtTime(580, now + 0.08);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(gain); gain.connect(_audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.09);
+
+  } else if (type === 'pop') {
+    // কম্বো অনুযায়ী মিষ্টি বাবল পপ সাউন্ড
+    const baseFreq = 420 + Math.min(combo, 8) * 65;
+    const osc = _audioCtx.createOscillator();
+    const gain = _audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.65, now + 0.13);
+    gain.gain.setValueAtTime(0.24, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.connect(gain); gain.connect(_audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.14);
+
+  } else if (type === 'rocket') {
+    // রকেট ওড়ার শোঁ-ও-ও (Whoosh) সাউন্ড
+    const osc = _audioCtx.createOscillator();
+    const gain = _audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.42);
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    osc.connect(gain); gain.connect(_audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.45);
+
+  } else if (type === 'bomb') {
+    // চিপস বা বোমা ব্লাস্টের গম্ভীর ধাক্কা (Deep Boom)
+    const osc = _audioCtx.createOscillator();
+    const gain = _audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.exponentialRampToValueAtTime(38, now + 0.38);
+    gain.gain.setValueAtTime(0.38, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+    osc.connect(gain); gain.connect(_audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.4);
+
+  } else if (type === 'laser') {
+    // সুপার ব্লাস্ট বিদ্যুতের ঝলকানির সাউন্ড
+    const osc = _audioCtx.createOscillator();
+    const gain = _audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(980, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.18);
+    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+    osc.connect(gain); gain.connect(_audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.19);
+
+  } else if (type === 'star' || type === 'win') {
+    // তারা জ্বলা বা লেভেল জেতার ঝলমলে সুর (Chime Arpeggio)
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+      const osc = _audioCtx.createOscillator();
+      const gain = _audioCtx.createGain();
+      osc.type = 'sine';
+      const t = now + idx * 0.08;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.22, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+      osc.connect(gain); gain.connect(_audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.36);
+    });
+  }
+}
+
+// ব্যাকগ্রাউন্ড মিউজিক সম্পূর্ণ বন্ধ রাখা
+window.addEventListener('DOMContentLoaded', () => {
+  const bgm = document.getElementById('bg-music');
+  if (bgm) { bgm.pause(); bgm.src = ''; }
+});
