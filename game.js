@@ -3359,13 +3359,15 @@ if (boardElTarget) {
   new MutationObserver(applySmoothBoardCorners).observe(boardElTarget, { childList: true });
 }
 setInterval(applySmoothBoardCorners, 400);
-// অদৃশ্য হয়ে থাকা আসল সংখ্যাটিকে জোর করে দৃশ্যমান করা এবং ডাবল হলে দ্বিতীয়টি মোছা
+// ১. আসল updUI ও applyTrueMissionUI ফাংশনের সাথে মিল রেখে একটিমাত্র স্থির সংখ্যা ও আইকন দেখানো
 setInterval(function() {
   var t = document.getElementById('target');
   if (!t || typeof frostLeft === 'undefined') return;
   var rem = String(Math.max(0, frostLeft));
 
-  var numSpans = Array.from(t.querySelectorAll('span')).filter(function(sp) {
+  // ভেতরে থাকা সব টেক্সট/স্প্যান চেক করে শুধুমাত্র একটি সংখ্যা দৃশ্যমান রাখা
+  var spans = Array.from(t.querySelectorAll('span'));
+  var numSpans = spans.filter(function(sp) {
     return /^\d+$/.test(sp.textContent.trim());
   });
 
@@ -3375,13 +3377,18 @@ setInterval(function() {
     s.style.cssText = 'display:inline-block !important;visibility:visible !important;opacity:1 !important;color:#ffffff !important;font-size:24px !important;font-weight:900 !important;margin-left:8px !important;text-shadow:0 2px 3px rgba(0,0,0,0.8) !important;';
     t.appendChild(s);
   } else {
-    // প্রথম সংখ্যাটিকে জোর করে দৃশ্যমান করা
-    var first = numSpans[0];
-    if (first.textContent !== rem) first.textContent = rem;
-    first.style.cssText = 'display:inline-block !important;visibility:visible !important;opacity:1 !important;color:#ffffff !important;font-size:24px !important;font-weight:900 !important;margin-left:8px !important;text-shadow:0 2px 3px rgba(0,0,0,0.8) !important;';
-    // দ্বিতীয় কোনো সংখ্যা থাকলে তা মুছে ফেলা
+    numSpans[0].textContent = rem;
+    numSpans[0].style.cssText = 'display:inline-block !important;visibility:visible !important;opacity:1 !important;color:#ffffff !important;font-size:24px !important;font-weight:900 !important;margin-left:8px !important;text-shadow:0 2px 3px rgba(0,0,0,0.8) !important;';
     for (var i = 1; i < numSpans.length; i++) {
       numSpans[i].remove();
     }
   }
 }, 150);
+
+// ২. লেভেল ৫-এ বরফ ভাঙার সময় বোর্ডের কাঁপুনি (Shake) বন্ধ করা
+['board', 'game-screen'].forEach(function(id) {
+  var el = document.getElementById(id);
+  if (el) {
+    el.animate = function() { return { finished: Promise.resolve(), cancel: function() {} }; };
+  }
+});
