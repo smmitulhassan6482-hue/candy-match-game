@@ -1626,3 +1626,19 @@ if (!b.isRkt || Math.random() > 0.4) {
   top: 108px !important;
   margin-top: 14px !important;
 }
+/* টার্গেট ফলের পাশে সংখ্যাটি স্পষ্টভাবে দেখানোর জন্য */
+.hud #target span,
+#hud #target span,
+#target span {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  font-size: 24px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.7) !important;
+  margin-left: 6px !important;
+}
