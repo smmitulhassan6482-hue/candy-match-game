@@ -4179,3 +4179,67 @@ if (_origStartLvlFix) {
     }
   }, 700);
 })();
+// ১. লেভেল শুরু হওয়ার সাথে সাথেই (সোয়াইপ করার আগেই) সব বরফ/বক্সে স্টিকার বসানো
+// ২. ফল ফাটার পর খালি ঘরে সাথে সাথেই নতুন ফল নামানো ও cell.firstChild.dataset এরর বন্ধ করা
+(function() {
+  const STICKER_LIST = ['💎', '⚽️', '💐', '🎾', '🦆', '🦄', '🍫', '🤡'];
+
+  // লেভেল শুরু হওয়ার সাথে সাথেই সব বরফে স্টিকার দেখানো
+  const _origStartImmediate = typeof startLevel === 'function' ? startLevel : null;
+  if (_origStartImmediate) {
+    startLevel = function(lvl) {
+      _origStartImmediate.apply(this, arguments);
+      setTimeout(() => {
+        if (typeof missionType !== 'undefined' && missionType === 'toy') {
+          const st = (typeof currentToy !== 'undefined' && STICKER_LIST.includes(currentToy))
+            ? currentToy
+            : STICKER_LIST[(lvl - 1) % STICKER_LIST.length];
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              if ((crates[r]?.[c] > 0 || jelly[r]?.[c] > 0 || cement[r]?.[c] > 0) && !hiddenToys[r][c]) {
+                hiddenToys[r][c] = st;
+              }
+            }
+          }
+          if (typeof drawBoard === 'function') drawBoard();
+          if (typeof updUI === 'function') updUI();
+        }
+      }, 60);
+    };
+  }
+
+  // খালি হয়ে যাওয়া ঘরে সাথে সাথেই নতুন ফল ভরা এবং প্রতিটি সেলে firstChild.dataset সুরক্ষিত রাখা
+  setInterval(() => {
+    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
+
+    let needRedraw = false;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const cell = boardEl.children[r * COLS + c];
+        if (!cell) continue;
+
+        const isVoid = cell.classList.contains('void') || cell.classList.contains('hole') || grid[r][c] === -2;
+        if (isVoid) continue;
+
+        // যদি ফল ফাটার পর ঘরটি খালি (-1) পড়ে থাকে এবং গেম ব্যস্ত না থাকে, তবে নতুন ফল দেওয়া
+        if ((typeof busy === 'undefined' || !busy) && grid[r][c] < 0 && !crates[r]?.[c] && !cement[r]?.[c]) {
+          grid[r][c] = Math.floor(Math.random() * activeTypes);
+          needRedraw = true;
+        }
+
+        // প্রতিটি খেলার সেলে যেন অবশ্যই firstChild থাকে (যাতে swap-এ null এরর না আসে)
+        if (!cell.firstChild) {
+          const wrap = document.createElement('div');
+          wrap.className = 'fruit-wrap';
+          wrap.dataset.r = r;
+          wrap.dataset.c = c;
+          cell.appendChild(wrap);
+        }
+      }
+    }
+
+    if (needRedraw && typeof drawBoard === 'function') {
+      drawBoard();
+    }
+  }, 200);
+})();
