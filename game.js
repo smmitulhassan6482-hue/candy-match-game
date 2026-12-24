@@ -3314,3 +3314,58 @@ window.playSound = function(type, combo = 1) {
     });
   }
 };
+// প্রথম ছবির মতো বোর্ডের বাইরের কোণাগুলো মসৃণভাবে গোল করা
+function roundBoardOuterCorners() {
+  const b = document.getElementById('board');
+  if (!b) return;
+  const cells = b.children;
+  const R = typeof ROWS !== 'undefined' ? ROWS : 7;
+  const C = typeof COLS !== 'undefined' ? COLS : 7;
+  if (cells.length < R * C) return;
+
+  const isPlayable = (r, c) => {
+    if (r < 0 || r >= R || c < 0 || c >= C) return false;
+    const el = cells[r * C + c];
+    return el && !el.classList.contains('hole') && !el.classList.contains('void');
+  };
+
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      const cell = cells[r * C + c];
+      if (!cell) continue;
+      if (!isPlayable(r, c)) {
+        cell.style.borderRadius = '0px';
+        continue;
+      }
+
+      const top = isPlayable(r - 1, c);
+      const bottom = isPlayable(r + 1, c);
+      const left = isPlayable(r, c - 1);
+      const right = isPlayable(r, c + 1);
+
+      const tl = (!top && !left) ? '16px' : '0px';
+      const tr = (!top && !right) ? '16px' : '0px';
+      const br = (!bottom && !right) ? '16px' : '0px';
+      const bl = (!bottom && !left) ? '16px' : '0px';
+
+      cell.style.setProperty('border-radius', `${tl} ${tr} ${br} ${bl}`, 'important');
+    }
+  }
+}
+
+// বোর্ড তৈরি বা আপডেট হওয়ার সাথে সাথে স্বয়ংক্রিয়ভাবে কোণা গোল হবে
+const _origBuildDOM = typeof buildBoardDOM === 'function' ? buildBoardDOM : null;
+if (_origBuildDOM) {
+  buildBoardDOM = function() {
+    _origBuildDOM.apply(this, arguments);
+    roundBoardOuterCorners();
+  };
+}
+const _origDrawBoard = typeof drawBoard === 'function' ? drawBoard : null;
+if (_origDrawBoard) {
+  drawBoard = function() {
+    _origDrawBoard.apply(this, arguments);
+    roundBoardOuterCorners();
+  };
+}
+setTimeout(roundBoardOuterCorners, 300);
