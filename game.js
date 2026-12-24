@@ -3360,61 +3360,20 @@ if (boardElTarget) {
 }
 setInterval(applySmoothBoardCorners, 400);
 
-// নিচের দিকের দ্বিতীয় updUI() ফাংশনকে ঠিক করে একটিমাত্র আইকন ও একটিমাত্র সংখ্যা দেখানো
-updUI = function() {
-  const mEl = document.getElementById('moves');
-  if (mEl && typeof moves !== 'undefined') mEl.innerText = Math.max(0, moves);
-
-  const sEl = document.getElementById('score');
-  if (sEl && typeof score !== 'undefined') sEl.innerText = score.toLocaleString();
-
-  const lvlEl = document.getElementById('lvl-badge');
-  if (lvlEl && typeof selLvl !== 'undefined') lvlEl.innerText = 'LEVEL ' + selLvl;
-
-  const tEl = document.getElementById('target');
-  if (tEl && typeof frostLeft !== 'undefined') {
-    const rem = Math.max(0, frostLeft);
-    const mType = typeof missionType !== 'undefined' ? missionType : 'fruit';
-    if (mType === 'fruit' && typeof RAW_FRUITS !== 'undefined' && typeof targetFruitId !== 'undefined' && RAW_FRUITS[targetFruitId]) {
-      tEl.innerHTML = `<img src="${RAW_FRUITS[targetFruitId]}" style="width:36px;height:36px;object-fit:contain;"> <span>${rem}</span>`;
-    } else if (mType === 'box') {
-      tEl.innerHTML = `<span style="font-size:26px;">📦</span> <span>${rem}</span>`;
-    } else if (mType === 'juice') {
-      tEl.innerHTML = `<span style="font-size:28px;">🍹</span> <span>${rem}</span>`;
-    } else {
-      tEl.innerHTML = `<span style="font-size:26px;">❄️</span> <span>${rem}</span>`;
-    }
+setInterval(function() {
+  var t = document.getElementById('target');
+  if (!t) return;
+  if (t.querySelector('.my-num')) return;
+  
+  var val = (typeof frostLeft !== 'undefined') ? frostLeft : 
+            (typeof targetCount !== 'undefined') ? targetCount : 
+            (typeof rem !== 'undefined') ? rem : '';
+            
+  if (val !== '' && !/\d/.test(t.innerText)) {
+    var s = document.createElement('span');
+    s.className = 'my-num';
+    s.innerText = val;
+    s.style.cssText = 'color:#fff !important;font-size:24px !important;font-weight:900 !important;margin-left:8px !important;display:inline-block !important;';
+    t.appendChild(s);
   }
-};
-if (typeof updUI === 'function') updUI();
-// সব লেভেলে (ফল, জুস, বরফ, বক্স) টার্গেট আইকনের পাশে একটিমাত্র স্থির সংখ্যা নিশ্চিত করা
-(function() {
-  const fixTargetDisplay = () => {
-    const tEl = document.getElementById('target');
-    if (!tEl || typeof frostLeft === 'undefined') return;
-    
-    const rem = String(Math.max(0, frostLeft));
-    const currentText = tEl.textContent.trim();
-    
-    // যদি বক্সের ভেতরে কোনো সংখ্যা না থাকে, তবে একটিমাত্র সংখ্যা বসাবে
-    if (!/\d/.test(currentText)) {
-      let numSpan = tEl.querySelector('.final-target-count');
-      if (!numSpan) {
-        numSpan = document.createElement('span');
-        numSpan.className = 'final-target-count';
-        numSpan.style.cssText = 'display:inline-block !important;font-size:25px !important;font-weight:900 !important;color:#ffffff !important;text-shadow:0 2px 3px rgba(0,0,0,0.8) !important;margin-left:8px !important;line-height:1 !important;';
-        tEl.appendChild(numSpan);
-      }
-      numSpan.textContent = rem;
-    } else {
-      // যদি ইতিমধ্যে সংখ্যা থাকে (যেমন updUI কাজ করলে), তবে আমাদের বাড়তি স্প্যান থাকলে তা আপডেট বা রিমুভ করবে
-      const numSpan = tEl.querySelector('.final-target-count');
-      if (numSpan && numSpan.textContent !== rem) {
-        numSpan.textContent = rem;
-      }
-    }
-  };
-
-  // প্রতি ১০০ মিলিসেকেন্ডে চেক করবে যাতে সংখ্যা কখনোই গায়েব না হয় এবং ডাবল না হয়
-  setInterval(fixTargetDisplay, 100);
-})();
+}, 300);
