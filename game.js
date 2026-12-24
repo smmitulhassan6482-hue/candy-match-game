@@ -3572,39 +3572,106 @@ if (_origStartLvlFix) {
   };
 
   // প্রতি ১ সেকেন্ড পরপর চেক করবে বোর্ডে মেলানোর মতো কোনো অপশন আছে কি না
+  // বরফ ও বক্সের বাধা হিসাব করে সত্যিকারের খেলার মতো বৈধ মুভ যাচাই এবং নিশ্চিত অটো-শাফেল
+(function() {
+  // শুধুমাত্র যে ফলগুলো আসলেই সোয়াইপ করা যায়, সেগুলো দিয়ে ৩টি মিলবে কি না তা চেক করা
+  window.hasValidMove = function() {
+    if (typeof grid === 'undefined') return true;
+    const isMovable = (r, c) => {
+      if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return false;
+      if (grid[r][c] < 0 || grid[r][c] === 88) return false;
+      if (crates[r]?.[c] > 0 || cement[r]?.[c] > 0 || jelly[r]?.[c] > 0) return false;
+      return true;
+    };
+    const isMatchable = (r, c) => {
+      if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return false;
+      if (grid[r][c] < 0 || grid[r][c] >= activeTypes) return false;
+      if (crates[r]?.[c] > 0 || cement[r]?.[c] > 0) return false;
+      return true;
+    };
+
+    const checkSwapCreatesMatch = (r1, c1, r2, c2) => {
+      if (!isMovable(r1, c1) || !isMovable(r2, c2)) return false;
+      if (specials[r1]?.[c1] > 0 || specials[r2]?.[c2] > 0) return true;
+
+      [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
+      let matched = false;
+
+      for (let r = 0; r < ROWS && !matched; r++) {
+        for (let c = 0; c < COLS && !matched; c++) {
+          const v = grid[r][c];
+          if (!isMatchable(r, c)) continue;
+          if (c + 2 < COLS && isMatchable(r, c + 1) && isMatchable(r, c + 2) && grid[r][c + 1] === v && grid[r][c + 2] === v) {
+            matched = true;
+          }
+          if (r + 2 < ROWS && isMatchable(r + 1, c) && isMatchable(r + 2, c) && grid[r + 1][c] === v && grid[r + 2][c] === v) {
+            matched = true;
+          }
+        }
+      }
+
+      [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
+      return matched;
+    };
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (checkSwapCreatesMatch(r, c, r, c + 1) || checkSwapCreatesMatch(r, c, r + 1, c)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+
+  // যদি লেভেল শুরুতে বা খেলার মাঝে সত্যিকারের কোনো মুভ না থাকে, তবে জোর করে পাশের মুক্ত ফল মিলিয়ে দেওয়া
+  window.forceGuaranteedMove = function() {
+    if (typeof grid === 'undefined') return;
+    const isMovable = (r, c) => (
+      r >= 0 && r < ROWS && c >= 0 && c < COLS &&
+      grid[r][c] >= 0 && grid[r][c] < activeTypes &&
+      !crates[r]?.[c] && !cement[r]?.[c] && !jelly[r]?.[c] && !specials[r]?.[c]
+    );
+
+    // পাশাপাশি থাকা যেকোনো ৩টি বা এল-শেপের মুক্ত ঘরে একই ফল বসিয়ে সোয়াইপের সুযোগ তৈরি করা
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS - 2; c++) {
+        if (isMovable(r, c) && isMovable(r, c + 1) && isMovable(r, c + 2)) {
+          const f = grid[r][c];
+          grid[r][c + 1] = f;
+          // মাঝের বা পরের ঘরে অন্য ফল রেখে তার পাশের মুক্ত ঘরে f বসানো যাতে সোয়াইপ করা যায়
+          if (r > 0 && isMovable(r - 1, c + 2)) {
+            grid[r - 1][c + 2] = f;
+            grid[r][c + 2] = (f + 1) % activeTypes;
+            return;
+          } else if (r + 1 < ROWS && isMovable(r + 1, c + 2)) {
+            grid[r + 1][c + 2] = f;
+            grid[r][c + 2] = (f + 1) % activeTypes;
+            return;
+          }
+        }
+      }
+    }
+  };
+
+  // প্রতি ০.৮ সেকেন্ডে চেক করবে: সত্যিকারের মুভ না থাকলে অটো-শাফেল চালাবে
   setInterval(() => {
     const gScr = document.getElementById('game-screen');
     const isGameActive = gScr && (gScr.classList.contains('active') || gScr.style.display === 'flex');
-    if (!isGameActive || isShuffling || (typeof busy !== 'undefined' && busy)) return;
+    if (!isGameActive || (typeof busy !== 'undefined' && busy)) return;
 
-    if (typeof hasValidMove === 'function' && !hasValidMove()) {
-      window.shuffleBoard();
-    }
-  }, 1000);
-
-  // লেভেল শুরু হওয়ার সাথে সাথেই যেন এমনভাবে বক্স না বসে যাতে কোনো মুভই করা যায় না
-  const _origInitBoard = typeof initBoardData === 'function' ? initBoardData : null;
-  if (_origInitBoard) {
-    initBoardData = function(lvl) {
-      _origInitBoard.apply(this, arguments);
-      // যদি শুরুতেই কোনো বৈধ মুভ না থাকে (যেমন লেভেল ৬-এ বক্সের চাপে), তবে মাঝখানের ২-৩টি বক্স খুলে মুভের জায়গা করে দেবে
-      let safety = 0;
-      while (typeof hasValidMove === 'function' && !hasValidMove() && safety < 15) {
-        let opened = false;
-        for (let r = 1; r < ROWS - 1 && !opened; r++) {
-          for (let c = 1; c < COLS - 1 && !opened; c++) {
-            if (crates[r]?.[c] > 0) {
-              crates[r][c] = 0;
-              if (missionType === 'box' && frostLeft > 0) frostLeft--;
-              opened = true;
-            }
+    if (!window.hasValidMove()) {
+      if (typeof window.shuffleBoard === 'function') {
+        window.shuffleBoard().then(() => {
+          if (!window.hasValidMove()) {
+            window.forceGuaranteedMove();
+            if (typeof drawBoard === 'function') drawBoard();
           }
-        }
-        if (typeof ensureValidMove === 'function') ensureValidMove();
-        safety++;
+        });
+      } else {
+        window.forceGuaranteedMove();
+        if (typeof drawBoard === 'function') drawBoard();
       }
-      if (typeof drawBoard === 'function') drawBoard();
-      if (typeof updUI === 'function') updUI();
-    };
-  }
+    }
+  }, 800);
 })();
