@@ -1657,34 +1657,21 @@ if (!b.isRkt || Math.random() > 0.4) {
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.7) !important;
   margin-left: 0 !important;
 }
-/* মাঝখানের খয়েরি বক্সটি সবসময় একদম স্থির থাকবে, কখনো লাফাবে না */
-.hud-center,
-#target {
-  transform: none !important;
-  animation: none !important;
-  transition: none !important;
-}
-
-/* শুধুমাত্র টার্গেট ফলের ছবি ও সংখ্যাটি লাফাবে */
-#target img.only-target-bounce,
-#target span.only-target-bounce {
-  display: inline-block !important;
-  animation: onlyFruitNumPop 0.28s ease-out !important;
-}
-
-@keyframes onlyFruitNumPop {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.4); }
-  100% { transform: scale(1); }
-}
-/* টার্গেট বক্স, ছবি এবং সংখ্যার সব ধরনের লাফানো বা অ্যানিমেশন সম্পূর্ণ বন্ধ */
+/* টার্গেট বক্স, ছবি এবং গ্লাস আইকন স্থির ও স্পষ্ট রাখা */
 .hud-center,
 .hud-center *,
 #target,
-#target *,
-.target-shock,
-.only-target-bounce {
+#target * {
   animation: none !important;
   transition: none !important;
   transform: none !important;
+}
+
+#target {
+  font-size: 26px !important;
+  color: #ffffff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
 }
