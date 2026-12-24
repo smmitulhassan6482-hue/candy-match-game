@@ -3359,3 +3359,21 @@ if (boardElTarget) {
   new MutationObserver(applySmoothBoardCorners).observe(boardElTarget, { childList: true });
 }
 setInterval(applySmoothBoardCorners, 400);
+// টার্গেট ফলের পাশে একটিমাত্র সংখ্যা দেখানোর নিরাপদ কোড
+setInterval(() => {
+  const tEl = document.getElementById('target');
+  if (!tEl || typeof frostLeft === 'undefined') return;
+  const rem = String(Math.max(0, frostLeft));
+
+  let countSpan = tEl.querySelector('.custom-target-count');
+  if (!countSpan) {
+    if (tEl.textContent.trim() !== '') return;
+    countSpan = document.createElement('span');
+    countSpan.className = 'custom-target-count';
+    tEl.appendChild(countSpan);
+  }
+
+  if (countSpan.textContent !== rem) {
+    countSpan.textContent = rem;
+  }
+}, 200);
