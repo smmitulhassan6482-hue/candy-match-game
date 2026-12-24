@@ -4222,7 +4222,7 @@ if (_origStartLvlFix) {
         if (isVoid) continue;
 
         // যদি ফল ফাটার পর ঘরটি খালি (-1) পড়ে থাকে এবং গেম ব্যস্ত না থাকে, তবে নতুন ফল দেওয়া
-        if ((typeof busy === 'undefined' || !busy) && grid[r][c] < 0 && !crates[r]?.[c] && !cement[r]?.[c]) {
+                if ((typeof busy === 'undefined' || !busy) && (typeof frostLeft === 'undefined' || frostLeft > 0) && grid[r][c] < 0 && !crates[r]?.[c] && !cement[r]?.[c]) {
           grid[r][c] = Math.floor(Math.random() * activeTypes);
           needRedraw = true;
         }
