@@ -3387,3 +3387,34 @@ updUI = function() {
   }
 };
 if (typeof updUI === 'function') updUI();
+// সব লেভেলে (ফল, জুস, বরফ, বক্স) টার্গেট আইকনের পাশে একটিমাত্র স্থির সংখ্যা নিশ্চিত করা
+(function() {
+  const fixTargetDisplay = () => {
+    const tEl = document.getElementById('target');
+    if (!tEl || typeof frostLeft === 'undefined') return;
+    
+    const rem = String(Math.max(0, frostLeft));
+    const currentText = tEl.textContent.trim();
+    
+    // যদি বক্সের ভেতরে কোনো সংখ্যা না থাকে, তবে একটিমাত্র সংখ্যা বসাবে
+    if (!/\d/.test(currentText)) {
+      let numSpan = tEl.querySelector('.final-target-count');
+      if (!numSpan) {
+        numSpan = document.createElement('span');
+        numSpan.className = 'final-target-count';
+        numSpan.style.cssText = 'display:inline-block !important;font-size:25px !important;font-weight:900 !important;color:#ffffff !important;text-shadow:0 2px 3px rgba(0,0,0,0.8) !important;margin-left:8px !important;line-height:1 !important;';
+        tEl.appendChild(numSpan);
+      }
+      numSpan.textContent = rem;
+    } else {
+      // যদি ইতিমধ্যে সংখ্যা থাকে (যেমন updUI কাজ করলে), তবে আমাদের বাড়তি স্প্যান থাকলে তা আপডেট বা রিমুভ করবে
+      const numSpan = tEl.querySelector('.final-target-count');
+      if (numSpan && numSpan.textContent !== rem) {
+        numSpan.textContent = rem;
+      }
+    }
+  };
+
+  // প্রতি ১০০ মিলিসেকেন্ডে চেক করবে যাতে সংখ্যা কখনোই গায়েব না হয় এবং ডাবল না হয়
+  setInterval(fixTargetDisplay, 100);
+})();
