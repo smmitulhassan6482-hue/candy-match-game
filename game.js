@@ -3360,13 +3360,10 @@ if (boardElTarget) {
 }
 setInterval(applySmoothBoardCorners, 400);
 
-// লাফানো ও ডাবল ছাড়া একক টার্গেট সংখ্যা (এবং গ্লাস আইকন) দেখানো
+// শুধুমাত্র জুস লেভেলে ছবি না থাকলে গ্লাসের আইকন দেখানো
 setInterval(() => {
   const tEl = document.getElementById('target');
-  if (!tEl || typeof frostLeft === 'undefined') return;
-  const rem = String(Math.max(0, frostLeft));
-
-  // ছবি না থাকলে (যেমন জুস লেভেলে) গ্লাসের আইকন বসানো
+  if (!tEl) return;
   const hasImg = tEl.querySelector('img');
   let iconEl = tEl.querySelector('.stable-target-icon');
   if (!hasImg && !iconEl) {
@@ -3378,4 +3375,4 @@ setInterval(() => {
   } else if (hasImg && iconEl) {
     iconEl.remove();
   }
-
+}, 200);
