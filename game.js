@@ -4467,3 +4467,66 @@ setInterval(function() {
     };
   }
 })();
+// টার্গেট ০ হয়ে গেলে (লেভেল জেতার পর বোনাস চলার সময়) বোর্ডে আর নতুন ফল না বসানো
+(function() {
+  const _origDrawBonusStop = typeof drawBoard === 'function' ? drawBoard : null;
+  if (_origDrawBonusStop) {
+    drawBoard = function() {
+      // যদি টার্গেট ০ হয়ে যায়, তবে ফাটা ঘরগুলোতে (-1) নতুন ফল আঁকা বন্ধ রাখা
+      if (typeof frostLeft !== 'undefined' && frostLeft <= 0 && typeof grid !== 'undefined') {
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (grid[r][c] === -1) {
+              const cell = boardEl?.children[r * COLS + c];
+              if (cell) {
+                cell.querySelectorAll('.fruit-img, .booster-img').forEach(el => el.remove());
+              }
+            }
+          }
+        }
+      }
+      _origDrawBonusStop.apply(this, arguments);
+      if (typeof frostLeft !== 'undefined' && frostLeft <= 0 && typeof grid !== 'undefined') {
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (grid[r][c] === -1) {
+              const cell = boardEl?.children[r * COLS + c];
+              if (cell) {
+                cell.querySelectorAll('.fruit-img, .booster-img').forEach(el => el.remove());
+              }
+            }
+          }
+        }
+      }
+    };
+  }
+
+  // খালি ঘর ভরার পুরোনো লুপকে টার্গেট ০ হওয়ার পর থামিয়ে দেওয়া
+  setInterval(function() {
+    if (typeof frostLeft !== 'undefined' && frostLeft <= 0 && typeof grid !== 'undefined' && typeof boardEl !== 'undefined' && boardEl) {
+      // যে ঘরগুলোতে বোনাস বুস্টার আঘাত করেছে বা ফাটিয়েছে, সেগুলো খালি রাখা
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = boardEl.children[r * COLS + c];
+          if (cell && cell.dataset.busted === '1') {
+            grid[r][c] = -1;
+            cell.querySelectorAll('.fruit-img, .booster-img').forEach(el => el.remove());
+          }
+        }
+      }
+    }
+  }, 50);
+
+  // বোনাস বুস্টার ঘোরার সময় যে ফলের উপর দিয়ে যাবে সেটিকে busted চিহ্নিত করা
+  const _origCheckWin = typeof checkWinLose === 'function' ? checkWinLose : null;
+  if (_origCheckWin) {
+    checkWinLose = function() {
+      if (typeof frostLeft !== 'undefined' && frostLeft <= 0 && typeof boardEl !== 'undefined' && boardEl) {
+        Array.from(boardEl.children).forEach(c => {
+          if (!c.querySelector('.fruit-img')) c.dataset.busted = '1';
+        });
+      }
+      return _origCheckWin.apply(this, arguments);
+    };
+  }
+})();
