@@ -1677,3 +1677,14 @@ if (!b.isRkt || Math.random() > 0.4) {
   50% { transform: scale(1.4); }
   100% { transform: scale(1); }
 }
+/* টার্গেট বক্স, ছবি এবং সংখ্যার সব ধরনের লাফানো বা অ্যানিমেশন সম্পূর্ণ বন্ধ */
+.hud-center,
+.hud-center *,
+#target,
+#target *,
+.target-shock,
+.only-target-bounce {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
