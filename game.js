@@ -3359,34 +3359,8 @@ if (boardElTarget) {
   new MutationObserver(applySmoothBoardCorners).observe(boardElTarget, { childList: true });
 }
 setInterval(applySmoothBoardCorners, 400);
-// লাফানো ছাড়াই টার্গেট আইকন (ফল বা জুসের গ্লাস) ও সংখ্যা পরিষ্কার দেখানোর কোড
-setInterval(() => {
-  const tEl = document.getElementById('target');
-  if (!tEl || typeof frostLeft === 'undefined') return;
-  const remStr = String(Math.max(0, frostLeft));
-
-  // যদি লেভেল ৪-এর মতো জুস/গ্লাস টার্গেট হয় এবং ছবি না থাকে, তবে গ্লাস আইকন বসানো
-  const hasImg = tEl.querySelector('img');
-  let iconSpan = tEl.querySelector('.custom-target-icon');
-  if (!hasImg && !iconSpan) {
-    iconSpan = document.createElement('span');
-    iconSpan.className = 'custom-target-icon';
-    iconSpan.textContent = '🍹';
-    iconSpan.style.cssText = 'font-size:28px !important;line-height:1 !important;margin-right:4px !important;display:inline-block !important;';
-    tEl.prepend(iconSpan);
-  } else if (hasImg && iconSpan) {
-    iconSpan.remove();
-  }
-
-  let numEl = tEl.querySelector('.force-target-num');
-  if (!numEl) {
-    numEl = document.createElement('span');
-    numEl.className = 'force-target-num';
-    numEl.style.cssText = 'display:inline-block !important;font-size:24px !important;font-weight:900 !important;color:#ffffff !important;text-shadow:0 2px 3px rgba(0,0,0,0.75) !important;margin-left:6px !important;line-height:1 !important;';
-    tEl.appendChild(numEl);
-  }
-
-  if (numEl.textContent !== remStr) {
-    numEl.textContent = remStr;
-  }
-}, 200);
+// টার্গেট বক্সের জাভাস্ক্রিপ্ট অ্যানিমেশন (লাফানো) স্থায়ীভাবে বন্ধ করা
+const targetBoxEl = document.getElementById('target');
+if (targetBoxEl) {
+  targetBoxEl.animate = () => ({ finished: Promise.resolve(), cancel: () => {} });
+}
