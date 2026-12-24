@@ -3407,3 +3407,116 @@ if (_origStartLvlFix) {
     _origStartLvlFix.apply(this, arguments);
   };
 }
+// ভিডিওর মতো মিষ্টি মারিম্বা পপ, স্কোর বেল, বুস্টার হুশ এবং ব্যাকগ্রাউন্ড মিউজিক ইঞ্জিন
+(function() {
+  const actx = new (window.AudioContext || window.webkitAudioContext)();
+  let bgmTimer = null;
+
+  function resumeAudio() {
+    if (actx.state === 'suspended') actx.resume();
+  }
+  ['touchstart', 'pointerdown', 'click'].forEach(ev => window.addEventListener(ev, resumeAudio, { passive: true }));
+
+  // ভিডিওর মতো মিষ্টি মেলোডিক সাউন্ড ইফেক্ট
+  window.playSound = function(type, combo = 1) {
+    if (window.sfxMuted || (typeof setSfxOn !== 'undefined' && !setSfxOn)) return;
+    resumeAudio();
+    const now = actx.currentTime;
+
+    if (type === 'swap' || type === 'click') {
+      // নরম বাবল ক্লিক/সোয়াইপ সাউন্ড
+      const osc = actx.createOscillator();
+      const gain = actx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.07);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(gain); gain.connect(actx.destination);
+      osc.start(now); osc.stop(now + 0.08);
+
+    } else if (type === 'pop' || type === 'fruitBlast') {
+      // ভিডিওর মতো মিষ্টি মারিম্বা/জাইলোফোন পপ (কম্বো অনুযায়ী সুর উপরে উঠবে)
+      const notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
+      const freq = notes[Math.min(combo - 1, notes.length - 1)] || 523.25;
+      const osc = actx.createOscillator();
+      const gain = actx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.12, now + 0.14);
+      gain.gain.setValueAtTime(0.32, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(gain); gain.connect(actx.destination);
+      osc.start(now); osc.stop(now + 0.16);
+
+    } else if (type === 'collectTop' || type === 'star') {
+      // ফল উড়ে গিয়ে স্কোর বোর্ডে যোগ হওয়ার ঝলমলে ম্যাজিকাল বেল সাউন্ড
+      [1046.5, 1318.5, 1567.98].forEach((f, idx) => {
+        const osc = actx.createOscillator();
+        const gain = actx.createGain();
+        osc.type = 'sine';
+        const t = now + idx * 0.045;
+        osc.frequency.setValueAtTime(f, t);
+        gain.gain.setValueAtTime(0.25, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        osc.connect(gain); gain.connect(actx.destination);
+        osc.start(t); osc.stop(t + 0.26);
+      });
+
+    } else if (type === 'rocket' || type === 'line' || type === 'laser') {
+      // ভিডিওর মতো মসৃণ বাতাস কাটার শাঁ শাঁ (Whoosh) বুস্টার সাউন্ড
+      const osc = actx.createOscillator();
+      const gain = actx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(1150, now + 0.28);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+      osc.connect(gain); gain.connect(actx.destination);
+      osc.start(now); osc.stop(now + 0.30);
+
+    } else if (type === 'bomb' || type === 'superBlast') {
+      // গভীর ও নরম বম্ব ব্লাস্ট সাউন্ড
+      const osc = actx.createOscillator();
+      const gain = actx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(45, now + 0.35);
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+      osc.connect(gain); gain.connect(actx.destination);
+      osc.start(now); osc.stop(now + 0.38);
+    }
+  };
+
+  // ভিডিওর মতো হালকা ও মিষ্টি ব্যাকগ্রাউন্ড মিউজিক লুপ
+  const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46];
+  let step = 0;
+  bgmTimer = setInterval(() => {
+    const gScr = document.getElementById('game-screen');
+    const isGameVisible = gScr && (gScr.classList.contains('active') || gScr.style.display === 'flex');
+    const bgmAllowed = typeof setBgmOn !== 'undefined' ? setBgmOn : true;
+    if (!isGameVisible || !bgmAllowed || document.hidden || actx.state !== 'running') return;
+
+    const now = actx.currentTime;
+    const osc = actx.createOscillator();
+    const gain = actx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(melody[step % melody.length], now);
+    gain.gain.setValueAtTime(0.045, now); // একদম হালকা ভলিউম যাতে ইফেক্ট স্পষ্ট শোনা যায়
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.35);
+    osc.connect(gain); gain.connect(actx.destination);
+    osc.start(now); osc.stop(now + 0.36);
+    step++;
+  }, 420);
+})();
+// টার্গেট ফল স্কোর বোর্ডে পৌঁছানোর মুহূর্তে বেল সাউন্ড বাজানো
+const _origFlySound = typeof flyToTarget === 'function' ? flyToTarget : null;
+if (_origFlySound) {
+  window.flyToTarget = function(cell, fldx, iconStr) {
+    _origFlySound.apply(this, arguments);
+    setTimeout(() => {
+      if (typeof playSound === 'function') playSound('collectTop');
+    }, 450);
+  };
+}
