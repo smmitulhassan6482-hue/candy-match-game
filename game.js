@@ -3675,3 +3675,131 @@ if (_origStartLvlFix) {
     }
   }, 800);
 })();
+// টাইলস (বরফ), সিমেন্ট ও কাঠের বক্স ভাঙলে ৮টি নতুন স্টিকার (💎⚽️💐🎾🦆🦄🍫🤡) বের হয়ে স্কোর বোর্ডে উড়ে যাওয়া
+(function() {
+  const NEW_STICKERS = ['💎', '⚽️', '💐', '🎾', '🦆', '🦄', '🍫', '🤡'];
+
+  // লেভেল শুরুতে টাইলস (বরফ), সিমেন্ট ও কাঠের বক্সের নিচে এই স্টিকারগুলো লুকিয়ে রাখা
+  const _origInitStickerHook = typeof initBoardData === 'function' ? initBoardData : null;
+  if (_origInitStickerHook) {
+    initBoardData = function(lvl) {
+      _origInitStickerHook.apply(this, arguments);
+
+      // লেভেল অনুযায়ী ৮টি স্টিকার থেকে একটি স্টিকার বেছে নেওয়া
+      const chosenSticker = NEW_STICKERS[(lvl - 1) % NEW_STICKERS.length];
+      if (typeof currentToy !== 'undefined') currentToy = chosenSticker;
+
+      // যদি মিশন 'box', 'ice' বা 'cement' হয়, তবে সেটিকে স্টিকার কালেকশন মিশনে রূপান্তর করা
+      if (typeof missionType !== 'undefined' && (missionType === 'box' || missionType === 'ice' || missionType === 'cement')) {
+        let blockerCells = [];
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (crates[r]?.[c] > 0 || jelly[r]?.[c] > 0 || cement[r]?.[c] > 0) {
+              blockerCells.push([r, c]);
+            }
+          }
+        }
+
+        if (blockerCells.length > 0) {
+          missionType = 'toy';
+          // সব বাধার নিচে বা নির্দিষ্ট সংখ্যক বাধার নিচে স্টিকার বসানো
+          blockerCells.sort(() => Math.random() - 0.5);
+          const count = Math.min(blockerCells.length, Math.max(4, Math.ceil(blockerCells.length * 0.7)));
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              hiddenToys[r][c] = '';
+            }
+          }
+          for (let i = 0; i < count; i++) {
+            const [br, bc] = blockerCells[i];
+            hiddenToys[br][bc] = chosenSticker;
+          }
+          frostLeft = count;
+          if (typeof drawBoard === 'function') drawBoard();
+          if (typeof updUI === 'function') updUI();
+        }
+      }
+    };
+  }
+
+  // সিমেন্ট বা বরফ (টাইলস) ভাঙার সময়ও ভেতরের স্টিকার বের হয়ে উপরের স্কোর বোর্ডে উড়ে যাওয়া
+  const _origDrawStickerHook = typeof drawBoard === 'function' ? drawBoard : null;
+  if (_origDrawStickerHook) {
+    drawBoard = function() {
+      _origDrawStickerHook.apply(this, arguments);
+      if (typeof grid === 'undefined' || typeof hiddenToys === 'undefined') return;
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          // যদি ওই ঘরে আর কোনো বাধা (বক্স, বরফ বা সিমেন্ট) না থাকে এবং সেখানে স্টিকার লুকানো থাকে
+          const noBlockerLeft = (!crates[r]?.[c] || crates[r][c] <= 0) &&
+                                (!jelly[r]?.[c] || jelly[r][c] <= 0) &&
+                                (!cement[r]?.[c] || cement[r][c] <= 0);
+          if (noBlockerLeft && hiddenToys[r]?.[c]) {
+            const stIcon = hiddenToys[r][c];
+            hiddenToys[r][c] = '';
+            const cellEl = boardEl?.children[r * COLS + c];
+
+            // স্টিকারটি উড়ে গিয়ে উপরের স্কোর বোর্ডে জমা হওয়া
+            if (typeof window.flyToTarget === 'function' && cellEl) {
+              window.flyToTarget(cellEl, stIcon, stIcon);
+            }
+            if (typeof missionType !== 'undefined' && missionType === 'toy' && typeof frostLeft !== 'undefined' && frostLeft > 0) {
+              frostLeft--;
+              if (typeof updUI === 'function') updUI();
+            }
+          }
+        }
+      }
+    };
+  }
+
+  // উপরের স্কোর বোর্ড ও উড়ে যাওয়ার অ্যানিমেশনে আসল স্টিকার ইমোজি দেখানো
+  setInterval(() => {
+    if (typeof missionType !== 'undefined' && missionType === 'toy' && typeof currentToy !== 'undefined') {
+      const iconBadge = document.getElementById('mission-icon-badge');
+      if (iconBadge && iconBadge.textContent.trim() !== currentToy) {
+        iconBadge.innerHTML = `<span style="font-size:30px;line-height:1;">${currentToy}</span>`;
+      }
+      const tEl = document.getElementById('target');
+      if (tEl && !tEl.querySelector('img')) {
+        const firstChild = tEl.firstElementChild;
+        if (firstChild && !/^\d+$/.test(firstChild.textContent.trim()) && firstChild.textContent.trim() !== currentToy) {
+          firstChild.textContent = currentToy;
+          firstChild.style.fontSize = '28px';
+        }
+      }
+    }
+  }, 150);
+
+  // flyToTarget ফাংশনে স্টিকার ইমোজি উড়ে যাওয়া নিশ্চিত করা
+  const _origFlySticker = typeof window.flyToTarget === 'function' ? window.flyToTarget : null;
+  if (_origFlySticker) {
+    window.flyToTarget = function(cell, fldx, iconStr) {
+      if (typeof fldx === 'string' && NEW_STICKERS.includes(fldx)) {
+        const iconEl = document.getElementById('mission-icon-badge') || document.getElementById('target');
+        if (!cell || !iconEl) return;
+        const s = cell.getBoundingClientRect();
+        const d = iconEl.getBoundingClientRect();
+        const sx = s.left + s.width / 2, sy = s.top + s.height / 2;
+        const ex = d.left + d.width / 2, ey = d.top + d.height / 2;
+
+        const fly = document.createElement('div');
+        fly.textContent = fldx;
+        fly.style.cssText = `position:fixed;left:${sx}px;top:${sy}px;font-size:32px;z-index:10010;pointer-events:none;transform:translate(-50%,-50%);`;
+        document.body.appendChild(fly);
+
+        fly.animate([
+          { transform: 'translate(-50%, -50%) scale(0.8)', offset: 0 },
+          { transform: 'translate(-50%, calc(-50% - 20px)) scale(1.3)', offset: 0.3 },
+          { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(0.9)`, offset: 1 }
+        ], { duration: 750, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => {
+          fly.remove();
+          if (typeof playSound === 'function') playSound('collectTop');
+        };
+        return;
+      }
+      _origFlySticker.apply(this, arguments);
+    };
+  }
+})();
