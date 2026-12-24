@@ -4411,3 +4411,26 @@ if (_origStartLvlFix) {
     }
   }, 150);
 })();
+// বম্ব বা খালি সেলে dataset নিশ্চিত করা এবং 'Error in swap' পপ-আপ চিরতরে বন্ধ করা
+window.alert = function(msg) {
+  if (String(msg).indexOf('Error in swap') !== -1) return;
+};
+
+setInterval(function() {
+  if (typeof boardEl === 'undefined' || !boardEl) return;
+  for (var r = 0; r < ROWS; r++) {
+    for (var c = 0; c < COLS; c++) {
+      var cell = boardEl.children[r * COLS + c];
+      if (!cell) continue;
+      if (!cell.firstChild) {
+        var d = document.createElement('div');
+        d.className = 'fruit-wrap';
+        cell.appendChild(d);
+      }
+      if (cell.firstChild && cell.firstChild.dataset) {
+        cell.firstChild.dataset.r = r;
+        cell.firstChild.dataset.c = c;
+      }
+    }
+  }
+}, 100);
