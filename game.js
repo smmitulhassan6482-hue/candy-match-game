@@ -3901,3 +3901,85 @@ if (_origStartLvlFix) {
     }
   }, 900);
 })();
+// ১. সব বরফ/টাইলস/বক্সে স্টিকার নিশ্চিত করা (কোনোটি খালি থাকবে না)
+// ২. লেভেল ১২-এর মতো বক্সে ঘেরা বোর্ডে লাফানো বন্ধ করে নিশ্চিত মুভ তৈরি করা
+(function() {
+  const NEW_STICKERS = ['💎', '⚽️', '💐', '🎾', '🦆', '🦄', '🍫', '🤡'];
+
+  // সব বাধা (বরফ, বক্স, সিমেন্ট) ঘরে স্টিকার বসানো যাতে কোনোটি ফাঁকা না থাকে
+  const fillAllBlockersWithStickers = () => {
+    if (typeof missionType === 'undefined' || missionType !== 'toy') return;
+    const sticker = (typeof currentToy !== 'undefined' && NEW_STICKERS.includes(currentToy))
+      ? currentToy
+      : NEW_STICKERS[((typeof selLvl !== 'undefined' ? selLvl : 1) - 1) % NEW_STICKERS.length];
+
+    let totalStickers = 0;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const hasBlocker = (crates[r]?.[c] > 0) || (jelly[r]?.[c] > 0) || (cement[r]?.[c] > 0);
+        if (hasBlocker) {
+          if (!hiddenToys[r][c]) hiddenToys[r][c] = sticker;
+          totalStickers++;
+        }
+      }
+    }
+    if (totalStickers > 0 && typeof frostLeft !== 'undefined' && frostLeft > totalStickers) {
+      frostLeft = totalStickers;
+      if (typeof updUI === 'function') updUI();
+    }
+  };
+
+  // বক্সে ঘেরা বোর্ডে (যেমন লেভেল ১২) লাফানো বন্ধ করে ৩টি পাশাপাশি খেলার জায়গা তৈরি করা
+  const ensureRealPlayableSpace = () => {
+    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
+    if (typeof window.hasValidMove === 'function' && window.hasValidMove()) return;
+
+    // পাশাপাশি থাকা ৩টি ঘর খুঁজব (যার মধ্যে বক্স থাকলেও ১-২টি সরিয়ে জায়গা করে দেওয়া হবে)
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS - 2; c++) {
+        if (grid[r][c] >= 0 && grid[r][c + 1] >= 0 && grid[r][c + 2] >= 0) {
+          // ওপরে বা নিচে সোয়াইপ করার জন্য ১টি ঘর আছে কি না দেখা
+          const rSwap = (r > 0 && grid[r - 1][c + 2] >= 0) ? r - 1 :
+                        (r + 1 < ROWS && grid[r + 1][c + 2] >= 0) ? r + 1 : -1;
+
+          if (rSwap !== -1) {
+            const cellsToOpen = [[r, c], [r, c + 1], [r, c + 2], [rSwap, c + 2]];
+            let removedBlockers = 0;
+
+            cellsToOpen.forEach(([rr, cc]) => {
+              if (crates[rr]?.[cc] > 0) { crates[rr][cc] = 0; removedBlockers++; }
+              if (cement[rr]?.[cc] > 0) { cement[rr][cc] = 0; removedBlockers++; }
+              if (jelly[rr]?.[cc] > 0) { jelly[rr][cc] = 0; removedBlockers++; }
+              if (hiddenToys[rr]?.[cc]) { hiddenToys[rr][cc] = ''; }
+            });
+
+            if (removedBlockers > 0 && typeof frostLeft !== 'undefined') {
+              frostLeft = Math.max(1, frostLeft - removedBlockers);
+            }
+
+            // নিশ্চিত ১টি ম্যাচিং সেট বসিয়ে দেওয়া যাতে কোনোভাবেই আর না লাফায়
+            const f = Math.floor(Math.random() * activeTypes);
+            grid[r][c] = f;
+            grid[r][c + 1] = f;
+            grid[rSwap][c + 2] = f;
+            grid[r][c + 2] = (f + 1) % activeTypes;
+
+            if (typeof drawBoard === 'function') drawBoard();
+            if (typeof updUI === 'function') updUI();
+            return;
+          }
+        }
+      }
+    }
+  };
+
+  // প্রতি ০.৫ সেকেন্ডে চেক করে সব বরফে স্টিকার রাখবে এবং মুভ না থাকলে জায়গা খুলে দেবে
+  setInterval(() => {
+    const gScr = document.getElementById('game-screen');
+    const isGameActive = gScr && (gScr.classList.contains('active') || gScr.style.display === 'flex');
+    if (!isGameActive || (typeof busy !== 'undefined' && busy)) return;
+
+    fillAllBlockersWithStickers();
+    ensureRealPlayableSpace();
+  }, 500);
+})();
