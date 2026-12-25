@@ -2560,7 +2560,7 @@ function claimDailyBoosterGift() {
     openSpaceAndGuaranteeMove();
   }, 700);
 })();
-// === নতুন ভিডিওর মতো উজ্জ্বল জুস স্প্ল্যাশ, চকচকে ফোঁটা ও কাঠের টুকরো ইফেক্ট ===
+// === বড় গোল বৃত্ত ছাড়াই শুধু স্পষ্ট ফলের ভাঙা টুকরো ও রসালো কণা ===
 window.blastFX = function(cell, fIdx, pts = 10) {
   if (!cell) return;
 
@@ -2585,25 +2585,25 @@ window.blastFX = function(cell, fIdx, pts = 10) {
     { transform: 'translate(-50%,-155%) scale(1.15)', opacity: 0 }
   ], { duration: 520, easing: 'ease-out' }).onfinish = () => tx.remove();
 
-  // ২. যদি কাঠের বক্স বা বাধা ভাঙে (fIdx === -1): কাঠের ছোট তক্তার টুকরো ছিটকে পড়া
+  // ২. কাঠের বক্স ভাঙলে বাদামি কাঠের টুকরো ছিটকে পড়া
   if (fIdx < 0) {
     for (let i = 0; i < 6; i++) {
       const wood = document.createElement('div');
       const ang = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.5;
-      const dist = 26 + Math.random() * 24;
+      const dist = 28 + Math.random() * 24;
       const dx = Math.cos(ang) * dist;
-      const peakY = Math.sin(ang) * 18 - 16;
+      const peakY = Math.sin(ang) * 18 - 18;
       const spin = (Math.random() > 0.5 ? 1 : -1) * (160 + Math.random() * 180);
 
       wood.style.cssText = `
         position: fixed;
         left: ${cx}px;
         top: ${cy}px;
-        width: ${12 + Math.random() * 6}px;
-        height: ${6 + Math.random() * 4}px;
+        width: ${14 + Math.random() * 6}px;
+        height: ${8 + Math.random() * 4}px;
         background: linear-gradient(180deg, #d97706, #92400e);
-        border: 1px solid #451a03;
-        border-radius: 2px;
+        border: 1.5px solid #451a03;
+        border-radius: 3px;
         pointer-events: none;
         z-index: 10014;
       `;
@@ -2611,75 +2611,98 @@ window.blastFX = function(cell, fIdx, pts = 10) {
 
       wood.animate([
         { transform: 'translate(-50%,-50%) scale(1) rotate(0deg)', opacity: 1, offset: 0 },
-        { transform: `translate(calc(-50% + ${dx * 0.6}px), calc(-50% + ${peakY}px)) scale(1.05) rotate(${spin * 0.5}deg)`, opacity: 1, offset: 0.4 },
-        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${peakY + 46}px)) scale(0.65) rotate(${spin}deg)`, opacity: 0, offset: 1 }
+        { transform: `translate(calc(-50% + ${dx * 0.6}px), calc(-50% + ${peakY}px)) scale(1.1) rotate(${spin * 0.5}deg)`, opacity: 1, offset: 0.4 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${peakY + 48}px)) scale(0.65) rotate(${spin}deg)`, opacity: 0, offset: 1 }
       ], { duration: 540, easing: 'ease-out' }).onfinish = () => wood.remove();
     }
     return;
   }
 
-  // ৩. ফলের রঙ অনুযায়ী উজ্জ্বল জুস স্প্ল্যাশ ও চকচকে গোল ফোঁটা
-  const themes = [
-    { glow: 'rgba(255, 30, 66, 0.85)', core: '#fda4af', dots: ['#ff1e42', '#e11d48', '#fb7185'] }, // 0: স্ট্রবেরি
-    { glow: 'rgba(249, 115, 22, 0.85)', core: '#fed7aa', dots: ['#f97316', '#fb923c', '#facc15'] }, // 1: কমলা
-    { glow: 'rgba(37, 99, 235, 0.85)', core: '#93c5fd', dots: ['#1d4ed8', '#3b82f6', '#60a5fa'] }, // 2: ব্লুবেরি
-    { glow: 'rgba(34, 197, 94, 0.85)', core: '#bbf7d0', dots: ['#16a34a', '#22c55e', '#84cc16'] }  // 3: সবুজ আপেল
-  ];
-  const theme = themes[fIdx] || themes[0];
+  // ৩. ফলের আসল ছবি থেকে বড় ও স্পষ্ট ৩টি কাটা ফালি ছিটকে পড়া (বড় গোল ছায়া ছাড়াই)
+  if (fIdx >= 0 && fIdx < RAW_FRUITS.length) {
+    const fruitSrc = RAW_FRUITS[fIdx];
+    const size = r.width * 1.05;
 
-  // কেন্দ্রের উজ্জ্বল জুস স্প্ল্যাশ ক্লাউড
-  const splash = document.createElement('div');
-  splash.style.cssText = `
-    position: fixed;
-    left: ${cx}px;
-    top: ${cy}px;
-    width: ${r.width * 1.15}px;
-    height: ${r.height * 1.15}px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #ffffff 12%, ${theme.core} 38%, ${theme.glow} 68%, transparent 100%);
-    pointer-events: none;
-    z-index: 10012;
-  `;
-  document.body.appendChild(splash);
-  splash.animate([
-    { transform: 'translate(-50%, -50%) scale(0.35)', opacity: 1 },
-    { transform: 'translate(-50%, -50%) scale(1.25)', opacity: 0.9, offset: 0.45 },
-    { transform: 'translate(-50%, -50%) scale(1.55)', opacity: 0 }
-  ], { duration: 360, easing: 'ease-out' }).onfinish = () => splash.remove();
+    const slices = [
+      { ox: 0, oy: 0, w: size * 0.55, h: size * 0.55, ix: 0, iy: 0, vx: -1.1, vy: -1.3 },
+      { ox: size * 0.45, oy: 0, w: size * 0.55, h: size * 0.55, ix: -size * 0.45, iy: 0, vx: 1.1, vy: -1.3 },
+      { ox: size * 0.2, oy: size * 0.45, w: size * 0.6, h: size * 0.55, ix: -size * 0.2, iy: -size * 0.45, vx: (Math.random() > 0.5 ? 0.7 : -0.7), vy: 0.3 }
+    ];
 
-  // ৯টি চকচকে গোল ফলের ফোঁটা (গ্লসি হাইলাইটসহ) চারদিকে ছিটকে নিচে পড়া
-  const totalDrops = 9;
-  for (let i = 0; i < totalDrops; i++) {
-    const drop = document.createElement('div');
-    const dropSize = 7 + Math.random() * 5;
-    const ang = (Math.PI * 2 * i) / totalDrops + (Math.random() - 0.5) * 0.45;
-    const dist = 28 + Math.random() * 26;
-    const dx = Math.cos(ang) * dist;
-    const peakY = Math.sin(ang) * (dist * 0.7) - 18;
-    const fallY = peakY + 42 + Math.random() * 18;
-    const col = theme.dots[i % theme.dots.length];
+    slices.forEach(s => {
+      const box = document.createElement('div');
+      box.style.cssText = `
+        position: fixed;
+        left: ${cx - size * 0.5 + s.ox}px;
+        top: ${cy - size * 0.5 + s.oy}px;
+        width: ${s.w}px;
+        height: ${s.h}px;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 10015;
+      `;
 
-    drop.style.cssText = `
-      position: fixed;
-      left: ${cx}px;
-      top: ${cy}px;
-      width: ${dropSize}px;
-      height: ${dropSize}px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 30%, #ffffff 18%, ${col} 55%);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.35);
-      pointer-events: none;
-      z-index: 10014;
-    `;
-    document.body.appendChild(drop);
+      const img = document.createElement('img');
+      img.src = fruitSrc;
+      img.style.cssText = `
+        position: absolute;
+        left: ${s.ix}px;
+        top: ${s.iy}px;
+        width: ${size}px;
+        height: ${size}px;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45));
+      `;
+      box.appendChild(img);
+      document.body.appendChild(box);
 
-    drop.animate([
-      { transform: 'translate(-50%, -50%) scale(0.9)', opacity: 1, offset: 0 },
-      { transform: `translate(calc(-50% + ${dx * 0.65}px), calc(-50% + ${peakY}px)) scale(1.15)`, opacity: 1, offset: 0.4 },
-      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${fallY}px)) scale(0.5)`, opacity: 0, offset: 1 }
-    ], {
-      duration: 500 + Math.random() * 120,
-      easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)'
-    }).onfinish = () => drop.remove();
+      const moveX = s.vx * (26 + Math.random() * 20);
+      const peakY = s.vy * (20 + Math.random() * 14) - 16;
+      const rot = s.vx * (150 + Math.random() * 140);
+
+      box.animate([
+        { transform: 'translate(0px, 0px) scale(1) rotate(0deg)', opacity: 1, offset: 0 },
+        { transform: `translate(${moveX * 0.65}px, ${peakY}px) scale(1.1) rotate(${rot * 0.5}deg)`, opacity: 1, offset: 0.42 },
+        { transform: `translate(${moveX}px, ${peakY + 50}px) scale(0.65) rotate(${rot}deg)`, opacity: 0, offset: 1 }
+      ], { duration: 560, easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)' }).onfinish = () => box.remove();
+    });
+
+    // ৪. ভিডিওর মতো বড় সাইজের চকচকে ফলের রসালো দানা (১২-১৬px)
+    const palette = [
+      ['#ff1e42', '#e11d48', '#fb7185'], // 0: স্ট্রবেরি
+      ['#f97316', '#fb923c', '#facc15'], // 1: কমলা
+      ['#1d4ed8', '#3b82f6', '#60a5fa'], // 2: ব্লুবেরি
+      ['#16a34a', '#22c55e', '#a3e635']  // 3: সবুজ আপেল
+    ][fIdx] || ['#fde047'];
+
+    for (let i = 0; i < 8; i++) {
+      const drop = document.createElement('div');
+      const dSize = 11 + Math.random() * 6;
+      const ang = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.45;
+      const dist = 30 + Math.random() * 26;
+      const dx = Math.cos(ang) * dist;
+      const peakY = Math.sin(ang) * (dist * 0.7) - 20;
+      const col = palette[i % palette.length];
+
+      drop.style.cssText = `
+        position: fixed;
+        left: ${cx}px;
+        top: ${cy}px;
+        width: ${dSize}px;
+        height: ${dSize}px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 32% 30%, #ffffff 20%, ${col} 55%);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        pointer-events: none;
+        z-index: 10014;
+      `;
+      document.body.appendChild(drop);
+
+      drop.animate([
+        { transform: 'translate(-50%, -50%) scale(0.95)', opacity: 1, offset: 0 },
+        { transform: `translate(calc(-50% + ${dx * 0.65}px), calc(-50% + ${peakY}px)) scale(1.15)`, opacity: 1, offset: 0.4 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${peakY + 46}px)) scale(0.55)`, opacity: 0, offset: 1 }
+      ], { duration: 520, easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)' }).onfinish = () => drop.remove();
+    }
   }
 };
