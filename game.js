@@ -4530,3 +4530,52 @@ setInterval(function() {
     };
   }
 })();
+// কাঠের বক্স বা বরফের নিচে ফল আটকে গিয়ে ঘর খালি থাকলে সাথে সাথেই নতুন ফল ভরে দেওয়া
+(function() {
+  setInterval(function() {
+    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
+    if (typeof busy !== 'undefined' && busy) return;
+    if (typeof frostLeft !== 'undefined' && frostLeft <= 0) return;
+
+    let filledAny = false;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const cell = boardEl.children[r * COLS + c];
+        if (!cell) continue;
+
+        const isVoid = cell.classList.contains('void') || cell.classList.contains('hole') || grid[r][c] === -2;
+        const isBlocker = (crates[r]?.[c] > 0) || (cement[r]?.[c] > 0);
+
+        // খেলার ঘর হওয়া সত্ত্বেও যদি ভেতরে কোনো ফল বা ফলের ছবি না থাকে
+        if (!isVoid && !isBlocker && (grid[r][c] < 0 || !cell.querySelector('.fruit-img'))) {
+          grid[r][c] = Math.floor(Math.random() * activeTypes);
+          filledAny = true;
+        }
+      }
+    }
+
+    if (filledAny && typeof drawBoard === 'function') {
+      drawBoard();
+    }
+  }, 150);
+})();
+// স্কোর বোর্ডে কখনোই ❄️ (বরফ) না দেখিয়ে সবসময় বর্তমান লেভেলের স্টিকার ধরে রাখা
+(function() {
+  const STICKER_SET = ['💎', '⚽️', '💐', '🎾', '🦆', '🦄', '🍫', '🤡'];
+
+  setInterval(function() {
+    const tEl = document.getElementById('target');
+    if (!tEl) return;
+
+    // স্কোর বোর্ডে ❄️ দেখা গেলে সাথে সাথেই বর্তমান লেভেলের স্টিকার দিয়ে বদলে দেওয়া
+    if (tEl.innerHTML.includes('❄️')) {
+      const lvl = typeof selLvl !== 'undefined' ? selLvl : 1;
+      const activeSticker = (typeof currentToy !== 'undefined' && STICKER_SET.includes(currentToy))
+        ? currentToy
+        : STICKER_SET[(lvl - 1) % STICKER_SET.length];
+
+      const rem = typeof frostLeft !== 'undefined' ? Math.max(0, frostLeft) : 0;
+      tEl.innerHTML = `<span style="font-size:28px;line-height:1;">${activeSticker}</span> <span>${rem}</span>`;
+    }
+  }, 80);
+})();
