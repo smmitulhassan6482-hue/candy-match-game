@@ -1786,11 +1786,14 @@ if (!b.isRkt || Math.random() > 0.4) {
   justify-content: center !important;
   line-height: 1 !important;
 }
-/* গ্লাস লেভেলে একই ঘরে গ্লাস ও ফলের লাফানো সম্পূর্ণ বন্ধ করা */
-.cell:has(.juice-item) .fruit-img,
+/* .fruit-wrap দৃশ্যমান রেখে শুধুমাত্র গ্লাসের ঘরের ফলের ছবি লুকানো */
 .cell:has(.juice-item) .fruit-wrap {
+  display: flex !important;
+  opacity: 1 !important;
+}
+
+.cell:has(.juice-item) .fruit-img {
   display: none !important;
-  opacity: 0 !important;
 }
 
 .juice-item {
@@ -1805,4 +1808,3 @@ if (!b.isRkt || Math.random() > 0.4) {
   animation: none !important;
   transform: none !important;
 }
-  
