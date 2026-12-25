@@ -1475,3 +1475,456 @@ function toggleSettingOpt(type) {
   else if (type === 'haptic') { setHapticOn = !setHapticOn; localStorage.setItem('candy_set_haptic', setHapticOn); if (setHapticOn && navigator.vibrate) navigator.vibrate(40); }
   openWoodSettings();
 }
+// ============================================================
+// PART 4: শপ, ইভেন্ট, ডেইলি রিওয়ার্ড, পিগি ব্যাংক, ফ্রি কয়েন ও সেভ পপ-আপ
+// ============================================================
+
+let shopAdCounts = JSON.parse(localStorage.getItem('candy_shop_ads') || '{}');
+
+function watchAd(amt) {
+  const AdMob = window.Capacitor?.Plugins?.AdMob;
+  if (AdMob && typeof AdMob.showRewardVideoAd === 'function') {
+    AdMob.showRewardVideoAd().catch(() => {});
+  }
+  if (amt > 0) {
+    gold += amt; coins += amt;
+    saveGame();
+    document.querySelectorAll('.g-val').forEach(e => e.innerText = gold);
+  }
+}
+
+// ১. নিচের মেনু ট্যাব পরিবর্তন (Shop, Home, Events)
+function switchBottomTab(tabName) {
+  const shopEl = document.getElementById('shop-screen');
+  const eventsEl = document.getElementById('events-screen');
+  const sideL = document.querySelector('.side-hud-left');
+  const sideR = document.querySelector('.side-hud-right');
+  const tabShop = document.getElementById('tab-shop');
+  const tabHome = document.getElementById('tab-home');
+  const tabEvents = document.getElementById('tab-events');
+
+  if (shopEl) shopEl.style.display = 'none';
+  if (eventsEl) eventsEl.style.display = 'none';
+  if (tabShop) tabShop.classList.remove('active-home');
+  if (tabHome) tabHome.classList.remove('active-home');
+  if (tabEvents) tabEvents.classList.remove('active-home');
+
+  if (tabName === 'shop') {
+    renderShopItems();
+    if (shopEl) shopEl.style.display = 'flex';
+    if (sideL) sideL.style.display = 'none';
+    if (sideR) sideR.style.display = 'none';
+    if (tabShop) tabShop.classList.add('active-home');
+  } else if (tabName === 'events') {
+    updateEventsStatus();
+    if (eventsEl) eventsEl.style.display = 'flex';
+    if (sideL) sideL.style.display = 'none';
+    if (sideR) sideR.style.display = 'none';
+    if (tabEvents) tabEvents.classList.add('active-home');
+  } else {
+    if (sideL) sideL.style.display = 'flex';
+    if (sideR) sideR.style.display = 'flex';
+    if (tabHome) tabHome.classList.add('active-home');
+  }
+}
+
+function showLockBubble(cardEl, reqLvl) {
+  document.querySelectorAll('.ev-speech-bubble').forEach(b => b.remove());
+  const bubble = document.createElement('div');
+  bubble.className = 'ev-speech-bubble';
+  bubble.innerHTML = 'Unlock at level<br><span style="font-size:17px;color:#b45309;">' + reqLvl + ' and higher</span>';
+  cardEl.appendChild(bubble);
+  setTimeout(() => { if (bubble) bubble.remove(); }, 2500);
+}
+
+function updateEventsStatus() {
+  if (unlockedLvl >= 30) {
+    const st1 = document.getElementById('fruits-day-status');
+    const btn1 = document.getElementById('fruits-day-btn');
+    if (st1) st1.textContent = 'Event Unlocked! Collect fruits';
+    if (btn1) btn1.className = 'btn-ev-open-green';
+  }
+  if (unlockedLvl >= 50) {
+    const st2 = document.getElementById('daily-quest-status');
+    const btn2 = document.getElementById('daily-quest-btn');
+    if (st2) st2.textContent = 'Quest Unlocked! Claim boosters';
+    if (btn2) btn2.className = 'btn-ev-open-green';
+  }
+}
+
+// ২. Daily Reward পপ-আপ
+function claimDailyEventReward() {
+  const dayCount = parseInt(localStorage.getItem('candy_daily_day') || '1', 10);
+  const todayStr = new Date().toDateString();
+  const claimedToday = localStorage.getItem('candy_daily_claim') === todayStr;
+
+  const dayBoosters = [
+    { day: 1, icon: '✂️', name: 'Scissors' },
+    { day: 2, icon: '🚀', name: 'Rocket' },
+    { day: 3, icon: '💣', name: 'Bomb' },
+    { day: 4, icon: '🍟', name: 'Chips' },
+    { day: 5, icon: '🔄', name: 'Repeat' },
+    { day: 6, icon: '🌈', name: '5-Color' }
+  ];
+
+  let gridHtml = '';
+  dayBoosters.forEach(d => {
+    const isDone = d.day < dayCount || (d.day === dayCount && claimedToday);
+    gridHtml += '<div class="ev-day-box' + (isDone ? ' claimed' : '') + '">' +
+      '<div style="font-size:13px;color:#78350f;">Day ' + d.day + '</div>' +
+      '<div style="font-size:32px;margin:4px 0;">' + (isDone ? '✅' : '🎁') + '</div>' +
+      '<div style="font-size:11px;color:#92400e;">' + d.icon + ' ' + d.name + '</div>' +
+      '</div>';
+  });
+
+  const todayReward = dayBoosters[(dayCount - 1) % 6];
+  const modal = document.getElementById('ev-modal-content');
+  if (!modal) return;
+
+  modal.innerHTML =
+    '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+    '<div class="ev-modal-header">Daily Reward</div>' +
+    '<div style="color:#451a03;font-size:14px;">Play everyday to earn 1 Booster daily!</div>' +
+    '<div class="ev-days-grid">' + gridHtml + '</div>' +
+    '<div class="ev-today-box">' +
+      '<div style="text-align:left;"><div style="font-size:16px;color:#78350f;">Today (Day ' + dayCount + ')</div><div style="font-size:13px;color:#b45309;">Reward: ' + todayReward.icon + ' 1x ' + todayReward.name + '</div></div>' +
+      '<div style="font-size:40px;">🎁</div>' +
+    '</div>' +
+    (claimedToday
+      ? '<button class="btn-ev-open-grey" style="width:100%;padding:10px;font-size:18px;" onclick="alert(\'⏳ আগামীকাল পরের বক্সটি খুলবে!\')">Claimed Today</button>'
+      : '<button class="btn-ev-open-green" style="width:100%;padding:10px;font-size:20px;" onclick="collectDailyBox(\'' + todayReward.name + '\')">🎁 Open Box</button>'
+    );
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
+}
+
+function collectDailyBox(boosterName) {
+  const todayStr = new Date().toDateString();
+  let dayCount = parseInt(localStorage.getItem('candy_daily_day') || '1', 10);
+  localStorage.setItem('candy_daily_claim', todayStr);
+  localStorage.setItem('candy_daily_day', dayCount >= 6 ? 1 : dayCount + 1);
+  alert('🎉 অভিনন্দন! আপনি আজকের গিফট বক্স থেকে 1x ' + boosterName + ' বুস্টার পেয়েছেন!');
+  claimDailyEventReward();
+}
+
+// ৩. Fruits Day (Level 30) এবং Daily Quest (Level 50)
+function openSpecialEvent(name, reqLvl) {
+  const btns = document.querySelectorAll('.ev-card');
+  const targetCard = reqLvl === 30 ? btns[1] : btns[2];
+  if (unlockedLvl < reqLvl) {
+    if (targetCard) showLockBubble(targetCard, reqLvl);
+    return;
+  }
+
+  const modal = document.getElementById('ev-modal-content');
+  if (!modal) return;
+
+  if (reqLvl === 30) {
+    const fruitCount = parseInt(localStorage.getItem('candy_fruits_collected') || '0', 10);
+    const todayStr = new Date().toDateString();
+    const collectedToday = localStorage.getItem('candy_fruit_daily_date') === todayStr;
+
+    modal.innerHTML =
+      '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+      '<div class="ev-modal-header">Fruits Day</div>' +
+      '<div style="color:#451a03;font-size:14px;margin-bottom:8px;">Collect 3 fruits daily! 100 fruits = 50 Coins</div>' +
+      '<div style="background:#fffbeb;border:2.5px solid #d97706;border-radius:16px;padding:14px;margin-bottom:12px;">' +
+        '<div style="display:flex;justify-content:space-around;font-size:48px;margin-bottom:8px;"><span>🍓</span><span>🍊</span><span>🍇</span></div>' +
+        '<div style="font-size:18px;color:#b45309;">Collected: <span id="fruit-prog-txt">' + fruitCount + '</span> / 100 🧺</div>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:8px;">' +
+        (collectedToday
+          ? '<button class="btn-ev-open-grey" style="flex:1;padding:11px;font-size:17px;" onclick="alert(\'⏳ আজকের ৩টি ফল সংগ্রহ করা হয়েছে! আগামীকাল আবার আসুন।\')">✅ Collected Today</button>'
+          : '<button id="fruit-collect-btn" class="btn-ev-open-green" style="flex:1;padding:11px;font-size:19px;" onclick="collectThreeFruits()">🍓 Collect (+3)</button>') +
+        '<button class="btn-free-blue" style="width:auto;padding:11px 16px;font-size:15px;" onclick="getFruitAdReward()">🎬 Get</button>' +
+      '</div>';
+  } else {
+    modal.innerHTML =
+      '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+      '<div class="ev-modal-header">Daily Quest</div>' +
+      '<div style="color:#451a03;font-size:14px;margin-bottom:10px;">Claim your unlocked Quest Boosters!</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;">' +
+        '<div class="ev-day-box"><div style="font-size:30px;">✂️</div><div>Scissors x1</div></div>' +
+        '<div class="ev-day-box"><div style="font-size:30px;">🚀</div><div>Rocket x1</div></div>' +
+        '<div class="ev-day-box"><div style="font-size:30px;">💣</div><div>Bomb x1</div></div>' +
+        '<div class="ev-day-box"><div style="font-size:30px;">🌈</div><div>5-Color x1</div></div>' +
+      '</div>' +
+      '<button class="btn-ev-open-green" style="width:100%;padding:11px;font-size:19px;" onclick="claimQuestBoosters()">🎁 Collect Boosters</button>';
+  }
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
+}
+
+function collectThreeFruits() {
+  const todayStr = new Date().toDateString();
+  if (localStorage.getItem('candy_fruit_daily_date') === todayStr) return;
+  localStorage.setItem('candy_fruit_daily_date', todayStr);
+  let fruitCount = parseInt(localStorage.getItem('candy_fruits_collected') || '0', 10) + 3;
+  if (fruitCount >= 100) {
+    fruitCount -= 100; gold += 50; coins += 50; saveGame();
+    document.querySelectorAll('.g-val').forEach(el => el.textContent = gold);
+    alert('🎉 অভিনন্দন! ১০০টি ফল পূর্ণ হয়েছে এবং আপনি ৫০ কয়েন পেয়েছেন!');
+  } else {
+    alert('🍓 আজকের ৩টি ফল সংগ্রহ হয়েছে! মোট ফল: ' + fruitCount + '/100');
+  }
+  localStorage.setItem('candy_fruits_collected', fruitCount);
+  openSpecialEvent('Fruits Day', 30);
+}
+
+function getFruitAdReward() {
+  watchAd(0);
+  let fruitCount = parseInt(localStorage.getItem('candy_fruits_collected') || '0', 10) + 3;
+  if (fruitCount >= 100) {
+    fruitCount -= 100; gold += 50; coins += 50; saveGame();
+    document.querySelectorAll('.g-val').forEach(el => el.textContent = gold);
+    alert('🎉 অ্যাড দেখে ১০০টি ফল পূর্ণ হয়েছে! আপনি ৫০ কয়েন পেয়েছেন!');
+  } else {
+    alert('🎬 অ্যাড দেখার জন্য ধন্যবাদ! বোনাস হিসেবে আরও +3 ফল পেয়েছেন (' + fruitCount + '/100)।');
+  }
+  localStorage.setItem('candy_fruits_collected', fruitCount);
+  openSpecialEvent('Fruits Day', 30);
+}
+
+function claimQuestBoosters() {
+  const todayStr = new Date().toDateString();
+  if (localStorage.getItem('candy_quest_claim') === todayStr) {
+    alert('⏳ আজকের Quest বুস্টার ইতিমধ্যেই নেওয়া হয়েছে!');
+    return;
+  }
+  localStorage.setItem('candy_quest_claim', todayStr);
+  alert('🎉 অভিনন্দন! আপনি সবগুলো Quest বুস্টার (✂️, 🚀, 💣, 🌈) সংগ্রহ করেছেন!');
+  closeEventModal();
+}
+
+// ৪. Shop স্ক্রিন ও রিওয়ার্ড
+function watchShopAdProgress(itemKey, targetAds, rewardCoins, label) {
+  watchAd(0);
+  shopAdCounts[itemKey] = (shopAdCounts[itemKey] || 0) + 1;
+  if (shopAdCounts[itemKey] >= targetAds) {
+    shopAdCounts[itemKey] = 0;
+    localStorage.setItem('candy_shop_ads', JSON.stringify(shopAdCounts));
+    gold += rewardCoins; coins += rewardCoins; saveGame();
+    document.querySelectorAll('.g-val').forEach(el => el.textContent = gold);
+    alert('🎉 অভিনন্দন! ' + targetAds + 'টি অ্যাড পূর্ণ হয়েছে! আপনি ' + label + ' (' + rewardCoins + ' Coins ও বুস্টার) পেয়েছেন!');
+  } else {
+    localStorage.setItem('candy_shop_ads', JSON.stringify(shopAdCounts));
+  }
+  const container = document.getElementById('shop-items-container');
+  if (container) { container.innerHTML = ''; renderShopItems(); }
+}
+
+function claimShopReward(coinsAmt, label) {
+  alert('💳 ' + label + ' (' + coinsAmt + ' Coins) কেনার জন্য পেমেন্ট গেটওয়ে প্রস্তুত হচ্ছে। আপাতত পাশের Free (Ads) বাটনে টার্গেট অ্যাড দেখে ফ্রিতে নিন!');
+}
+
+function renderShopItems() {
+  const container = document.getElementById('shop-items-container');
+  if (!container || container.innerHTML !== '') return;
+
+  const bundles = [
+    { key: "b_beg", name: "Beginner's Bundle", coins: 145, price: "$1.99", targetAds: 50, qty: 1, superQty: 2, pink: true, leftTag: "Only one chance!", rightTag: "560% UP!" },
+    { key: "b_fru", name: "Fruits Bundle", coins: 100, price: "$3.99", targetAds: 100, qty: 1, superQty: 1 },
+    { key: "b_jam", name: "Fruits Jam Bundle", coins: 330, price: "$7.99", targetAds: 200, qty: 1, superQty: 1 },
+    { key: "b_tar", name: "Fruits Tart Bundle", coins: 700, price: "$15.99", targetAds: 300, qty: 3, superQty: 3, rightTag: "Most Popular" },
+    { key: "b_box", name: "Fruits Box Bundle", coins: 1200, price: "$24.99", targetAds: 550, qty: 5, superQty: 5 },
+    { key: "b_gar", name: "Fruits Garden Bundle", coins: 2600, price: "$49.99", targetAds: 1000, qty: 12, superQty: 12 },
+    { key: "b_par", name: "Fruits Party Bundle", coins: 5500, price: "$99.99", targetAds: 1200, qty: 25, superQty: 25, rightTag: "Best Value" }
+  ];
+
+  let html = '';
+  bundles.forEach(b => {
+    const watched = shopAdCounts[b.key] || 0;
+    html += '<div class="shop-card' + (b.pink ? ' pink-card' : '') + '">' +
+      (b.leftTag ? '<div class="shop-ribbon-left">' + b.leftTag + '</div>' : '') +
+      (b.rightTag ? '<div class="shop-badge-right">' + b.rightTag + '</div>' : '') +
+      '<div class="shop-card-title">' + b.name + '</div>' +
+      '<div class="shop-card-body">' +
+        '<div class="shop-items-grid">' +
+          '<div class="shop-coin-row"><img src="Coin bar.PNG" style="width:24px;height:24px;"> ' + b.coins + '</div>' +
+          '<div>✂️ x' + b.qty + '</div><div>🍟 x' + b.qty + '</div>' +
+          '<div>🚀 x' + b.qty + '</div><div>💣 x' + b.qty + '</div>' +
+          '<div>🧨 x' + b.qty + '</div><div>🌈 x' + b.superQty + '</div>' +
+          '<div>🔄 x' + b.qty + '</div><div>🎁 x' + b.qty + '</div>' +
+        '</div>' +
+        '<div class="shop-btn-col">' +
+          '<img src="Gift.png" style="width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 4px 5px rgba(0,0,0,0.4));">' +
+          '<button class="btn-buy-green" onclick="claimShopReward(' + b.coins + ', \'' + b.name + '\')">' + b.price + '</button>' +
+          '<button class="btn-free-blue" onclick="watchShopAdProgress(\'' + b.key + '\', ' + b.targetAds + ', ' + b.coins + ', \'' + b.name + '\')">🎬 Free (' + watched + '/' + b.targetAds + ')</button>' +
+        '</div>' +
+      '</div></div>';
+  });
+
+  const coinPacks = [
+    { key: "c_8", coins: 8, price: "Free", targetAds: 3, onlyFree: true },
+    { key: "c_70", coins: 70, price: "$1.99", targetAds: 25 },
+    { key: "c_200", coins: 200, price: "$4.99", targetAds: 70 },
+    { key: "c_420", coins: 420, price: "$9.99", targetAds: 150 },
+    { key: "c_870", coins: 870, price: "$19.99", targetAds: 300 },
+    { key: "c_1800", coins: 1800, price: "$39.99", targetAds: 500 },
+    { key: "c_3800", coins: 3800, price: "$79.99", targetAds: 1000 }
+  ];
+
+  coinPacks.forEach(c => {
+    const watched = shopAdCounts[c.key] || 0;
+    html += '<div class="coin-strip-row">' +
+      '<div class="coin-strip-left"><img src="Coin bar.PNG" style="width:32px;height:32px;"> <span>' + c.coins + '</span></div>' +
+      '<div class="coin-strip-btns">' +
+        (c.onlyFree
+          ? '<button class="btn-free-blue" style="padding:8px 16px;" onclick="watchShopAdProgress(\'' + c.key + '\', ' + c.targetAds + ', ' + c.coins + ', \'' + c.coins + ' Coins\')">🎬 Free (' + watched + '/' + c.targetAds + ')</button>'
+          : '<button class="btn-buy-green" style="padding:7px 14px;" onclick="claimShopReward(' + c.coins + ', \'' + c.coins + ' Coins\')">' + c.price + '</button>' +
+            '<button class="btn-free-blue" style="padding:7px 12px;" onclick="watchShopAdProgress(\'' + c.key + '\', ' + c.targetAds + ', ' + c.coins + ', \'' + c.coins + ' Coins\')">🎬 Free (' + watched + '/' + c.targetAds + ')</button>') +
+      '</div></div>';
+  });
+  container.innerHTML = html;
+}
+
+// ৫. Save Progress, Follow, Beginner Bundle, Free Coins, Piggy Bank ও Gift Box পপ-আপ
+function openSaveModal() {
+  const savedProvider = localStorage.getItem('candy_linked_provider') || '';
+  const modal = document.getElementById('ev-modal-content');
+  if (!modal) return;
+
+  modal.innerHTML =
+    '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+    '<div class="ev-modal-header">Save your progress</div>' +
+    '<div style="background:#fffbeb;border:2.5px solid #c28549;border-radius:18px;padding:18px;margin:6px 0 14px 0;"><img src="Save 2.png" alt="Save" style="width:84px;height:84px;object-fit:contain;"></div>' +
+    '<div style="color:#ffffff;font-size:15px;line-height:1.4;text-shadow:0 2px 2px #3b1e06;margin-bottom:16px;">Sign in to save your progress and continue playing on any device!</div>' +
+    (savedProvider ? '<div style="background:#16a34a;color:#fff;padding:10px;border-radius:14px;border:2px solid #bbf7d0;margin-bottom:12px;font-size:14px;">✅ Linked with ' + savedProvider + ' (Level ' + unlockedLvl + ')</div>' : '') +
+    '<button onclick="linkGameAccount(\'Google\')" style="width:100%;padding:12px 16px;background:#ffffff;color:#1f2937;border:2.5px solid #e5e7eb;border-radius:28px;font-size:17px;margin-bottom:12px;font-weight:bold;">Sign in with Google</button>' +
+    '<button onclick="linkGameAccount(\'Facebook\')" style="width:100%;padding:12px 16px;background:#1877F2;color:#ffffff;border:2.5px solid #93c5fd;border-radius:28px;font-size:17px;font-weight:bold;">Sign in with Facebook</button>';
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
+}
+
+function linkGameAccount(provider) {
+  localStorage.setItem('candy_linked_provider', provider);
+  saveGame();
+  window.open(provider === 'Google' ? 'https://google.com' : 'https://facebook.com', '_blank');
+  openSaveModal();
+}
+
+function openFollowModal() {
+  const modal = document.getElementById('ev-modal-content');
+  if (!modal) return;
+  modal.innerHTML =
+    '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+    '<div class="ev-modal-header">Follow Us</div>' +
+    '<div style="background:#fffbeb;border:2.5px solid #c28549;border-radius:18px;padding:14px;margin:6px 0 14px 0;"><img src="Follow .png" alt="Follow" style="width:78px;height:78px;object-fit:contain;"><div style="color:#5c2d00;font-size:14px;margin-top:6px;">আমাদের অফিসিয়াল চ্যানেল ও পেজে যুক্ত থাকুন!</div></div>' +
+    '<a href="https://t.me" target="_blank" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#0284c7;color:#fff;text-decoration:none;border-radius:26px;padding:12px;font-size:17px;margin-bottom:10px;">✈️ Telegram Channel</a>' +
+    '<a href="https://facebook.com" target="_blank" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#1d4ed8;color:#fff;text-decoration:none;border-radius:26px;padding:12px;font-size:17px;margin-bottom:10px;">📘 Facebook Page</a>' +
+    '<a href="https://youtube.com" target="_blank" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#dc2626;color:#fff;text-decoration:none;border-radius:26px;padding:12px;font-size:17px;">▶️ YouTube Channel</a>';
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
+}
+
+function openBeginnerModal() {
+  const modal = document.getElementById('ev-modal-content');
+  if (!modal) return;
+  const watched = shopAdCounts['b_beg'] || 0;
+  modal.innerHTML =
+    '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+    '<div style="background:linear-gradient(180deg,#fce7f3,#f9a8d4);border:4px solid #f472b6;border-radius:20px;padding:14px 12px 16px 12px;position:relative;overflow:hidden;">' +
+      '<div style="font-size:23px;color:#6b21a8;margin-bottom:6px;">Beginner\'s Bundle</div>' +
+      '<div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;"><img src="Coin.png" style="width:58px;height:58px;object-fit:contain;"><div><div style="text-decoration:line-through;color:#dc2626;font-size:16px;">70</div><div style="font-size:30px;color:#451a03;">145</div></div></div>' +
+      '<div style="display:flex;gap:8px;"><button class="btn-buy-green" style="flex:1;font-size:20px;padding:10px;" onclick="claimShopReward(145, \'Beginner\\\'s Bundle\')">$1.99</button>' +
+      '<button class="btn-free-blue" style="flex:1;font-size:14px;padding:10px;" onclick="watchShopAdProgress(\'b_beg\', 50, 145, \'Beginner\\\'s Bundle\'); openBeginnerModal();">🎬 Free (' + watched + '/50)</button></div>' +
+    '</div>';
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
+}
+
+function openFreeCoinsModal() {
+  const modal = document.getElementById('ev-modal-content');
+  if (!modal) return;
+  const todayStr = new Date().toDateString();
+  let dailyAdData = JSON.parse(localStorage.getItem('candy_free_coin_ads') || '{"date":"","count":0}');
+  if (dailyAdData.date !== todayStr) dailyAdData = { date: todayStr, count: 0 };
+
+  modal.innerHTML =
+    '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+    '<div class="ev-modal-header">Get free coins!</div>' +
+    '<div style="background:#fffbeb;border:2.5px solid #c28549;border-radius:18px;padding:14px 12px;margin:6px 0 14px 0;">' +
+      '<img src="Coin.png" style="width:110px;height:85px;object-fit:contain;"><div style="font-size:28px;color:#b45309;">+8</div>' +
+      '<div style="font-size:13px;color:#5c2d00;">Receive 8 extra coins & 3 bonus boosters - 3 times a day!</div>' +
+    '</div>' +
+    (dailyAdData.count >= 3
+      ? '<button class="btn-ev-open-grey" style="width:100%;padding:12px;font-size:18px;" onclick="alert(\'⏳ আজকের ৩টি ফ্রি অ্যাড নেওয়া শেষ!\')">✅ Watch AD (3/3)</button>'
+      : '<button class="btn-free-blue" style="width:100%;padding:12px;font-size:19px;" onclick="claimDailyFreeCoinAd()">🎬 Watch AD (' + dailyAdData.count + '/3)</button>');
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
+}
+
+function claimDailyFreeCoinAd() {
+  const todayStr = new Date().toDateString();
+  let dailyAdData = JSON.parse(localStorage.getItem('candy_free_coin_ads') || '{"date":"","count":0}');
+  if (dailyAdData.date !== todayStr) dailyAdData = { date: todayStr, count: 0 };
+  if (dailyAdData.count >= 3) return;
+  watchAd(8);
+  dailyAdData.count += 1;
+  localStorage.setItem('candy_free_coin_ads', JSON.stringify(dailyAdData));
+  alert('🎉 অভিনন্দন! আপনি +8 Coins এবং ৩টি বোনাস বুস্টার পেয়েছেন!');
+  openFreeCoinsModal();
+}
+
+function openPiggyModal() {
+  const modal = document.getElementById('ev-modal-content');
+  if (!modal) return;
+  const piggyCoins = parseInt(localStorage.getItem('candy_piggy_coins') || '418', 10);
+  const piggyAds = parseInt(localStorage.getItem('candy_piggy_ads') || '0', 10);
+  const pct = Math.min(100, Math.round((piggyCoins / 420) * 100));
+
+  modal.innerHTML =
+    '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+    '<div class="ev-modal-header">Piggy Bank</div>' +
+    '<div style="background:#fffbeb;border:2.5px solid #c28549;border-radius:18px;padding:14px 12px;margin:6px 0 14px 0;">' +
+      '<div style="display:inline-flex;align-items:center;gap:6px;background:#78350f;color:#fff;padding:4px 16px;border-radius:16px;font-size:18px;"><img src="Coin bar.PNG" style="width:22px;height:22px;"> <span>' + piggyCoins + '</span></div>' +
+      '<div><img src="Piggy coin.png" style="width:125px;height:110px;object-fit:contain;"></div>' +
+      '<div style="background:#78350f;border-radius:12px;padding:3px;margin:8px 0;"><div style="width:' + pct + '%;height:14px;background:linear-gradient(90deg,#84cc16,#22c55e);border-radius:8px;"></div></div>' +
+      '<div style="font-size:13px;color:#5c2d00;">Watch 150 ads to break for FREE, or buy anytime!</div>' +
+    '</div>' +
+    '<div style="display:flex;gap:8px;"><button class="btn-buy-green" style="flex:1;font-size:20px;padding:10px;" onclick="alert(\'💳 পেমেন্ট গেটওয়ে প্রস্তুত হচ্ছে!\')">$4.99</button>' +
+    '<button class="btn-free-blue" style="flex:1;font-size:14px;padding:10px;" onclick="breakPiggyWithAd()">🎬 Free (' + piggyAds + '/150)</button></div>';
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
+}
+
+function breakPiggyWithAd() {
+  const piggyCoins = parseInt(localStorage.getItem('candy_piggy_coins') || '418', 10);
+  if (piggyCoins < 200) { alert('🔒 পিগি ব্যাংক ভাঙাতে কমপক্ষে ২০০ কয়েন জমা হতে হবে!'); return; }
+  watchAd(0);
+  let piggyAds = parseInt(localStorage.getItem('candy_piggy_ads') || '0', 10) + 1;
+  if (piggyAds >= 150) {
+    localStorage.setItem('candy_piggy_ads', '0');
+    localStorage.setItem('candy_piggy_coins', '0');
+    gold += piggyCoins; coins += piggyCoins; saveGame();
+    document.querySelectorAll('.g-val').forEach(el => el.textContent = gold);
+    alert('🐷🎉 অভিনন্দন! ১৫০টি অ্যাড পূর্ণ হয়েছে এবং আপনি পিগি ব্যাংক থেকে ' + piggyCoins + ' Coins সংগ্রহ করেছেন!');
+    closeEventModal();
+  } else {
+    localStorage.setItem('candy_piggy_ads', piggyAds);
+    openPiggyModal();
+  }
+}
+
+function openGiftBoxModal() {
+  const modal = document.getElementById('ev-modal-content');
+  if (!modal) return;
+  const todayStr = new Date().toDateString();
+  const claimedToday = localStorage.getItem('candy_gift_box_date') === todayStr;
+
+  modal.innerHTML =
+    '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+    '<div class="ev-modal-header">Daily Gift Box</div>' +
+    '<div style="background:#fffbeb;border:2.5px solid #c28549;border-radius:18px;padding:14px 12px;margin:6px 0 14px 0;">' +
+      '<img src="Gift.png" alt="Gift" style="width:82px;height:82px;object-fit:contain;margin-bottom:6px;">' +
+      '<div style="font-size:14px;color:#5c2d00;margin-bottom:10px;">Watch 1 short ad to claim 1 random Booster daily!</div>' +
+    '</div>' +
+    (claimedToday
+      ? '<button class="btn-ev-open-grey" style="width:100%;padding:12px;font-size:18px;" onclick="alert(\'⏳ আজকের গিফট বক্স নেওয়া হয়ে গেছে!\')">✅ Claimed Today</button>'
+      : '<button class="btn-ev-open-green" style="width:100%;padding:12px;font-size:20px;" onclick="claimDailyBoosterGift()">🎬 Claim (Watch Ad)</button>');
+  document.getElementById('ev-modal-overlay').style.display = 'flex';
+}
+
+function claimDailyBoosterGift() {
+  const todayStr = new Date().toDateString();
+  if (localStorage.getItem('candy_gift_box_date') === todayStr) return;
+  watchAd(0);
+  const allBoosters = ['✂️ Scissors', '🚀 Rocket', '💣 Bomb', '🍟 Chips Packet', '🔄 Repeat', '🌈 5-Color Super Booster'];
+  const won = allBoosters[Math.floor(Math.random() * allBoosters.length)];
+  localStorage.setItem('candy_gift_box_date', todayStr);
+  alert('🎁🎉 অভিনন্দন! আপনি গিফট বক্স থেকে 1x ' + won + ' জিতেছেন!');
+  openGiftBoxModal();
+}
