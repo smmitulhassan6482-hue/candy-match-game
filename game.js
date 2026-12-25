@@ -2196,3 +2196,125 @@ function claimDailyBoosterGift() {
     };
   };
 })();
+// === নিচের ৪টি বুস্টারের উড়ে যাওয়ার অ্যানিমেশন ও ইফেক্ট ===
+(function() {
+  function flyBottomToolToCell(btnId, targetCell, toolType) {
+    return new Promise(resolve => {
+      const btn = document.getElementById('bst-' + btnId);
+      if (!btn || !targetCell) return resolve();
+
+      const s = btn.getBoundingClientRect();
+      const e = targetCell.getBoundingClientRect();
+      const sx = s.left + s.width / 2, sy = s.top + s.height / 2;
+      const ex = e.left + e.width / 2, ey = e.top + e.height / 2;
+
+      const flyer = document.createElement('div');
+      flyer.style.cssText = `position:fixed;left:${sx}px;top:${sy}px;width:54px;height:54px;z-index:10015;pointer-events:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.6));`;
+
+      if (toolType === 'scissors') {
+        flyer.innerHTML = '<span style="font-size:44px;">✂️</span>';
+      } else if (toolType === 'updown') {
+        flyer.innerHTML = '<img src="Arrow flash up-down.PNG" style="width:54px;height:54px;object-fit:contain;">';
+      } else {
+        flyer.innerHTML = '<img src="Arrow flash left-right.PNG" style="width:54px;height:54px;object-fit:contain;">';
+      }
+
+      document.body.appendChild(flyer);
+
+      if (toolType === 'scissors') {
+        // কাঁচি উড়ে গিয়ে ফলের ওপর কাটার ভঙ্গিতে ঘুরে কাটবে
+        flyer.animate([
+          { transform: 'translate(-50%, -50%) scale(0.8) rotate(0deg)', offset: 0 },
+          { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1.25) rotate(-35deg)`, offset: 0.65 },
+          { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1.1) rotate(25deg)`, offset: 0.85 },
+          { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1.3) rotate(-15deg)`, opacity: 0.8, offset: 1 }
+        ], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => {
+          flyer.remove();
+          resolve();
+        };
+      } else {
+        // রকেট উড়ে গিয়ে টার্গেট ঘরের ওপর পৌঁছে ঝলকে উঠবে
+        flyer.animate([
+          { transform: 'translate(-50%, -50%) scale(0.85)', offset: 0 },
+          { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1.25)`, offset: 0.8 },
+          { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(1.5)`, opacity: 0.9, offset: 1 }
+        ], { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => {
+          flyer.remove();
+          resolve();
+        };
+      }
+    });
+  }
+
+  // শাফল (Repeat) বাটনের ঘূর্ণন অ্যানিমেশন আপগ্রেড
+  const _origShuffle = typeof shuffleBoard === 'function' ? shuffleBoard : null;
+  if (_origShuffle) {
+    shuffleBoard = async function() {
+      if (boardEl) {
+        Array.from(boardEl.children).forEach(cell => {
+          const wrap = cell.firstChild;
+          if (wrap) {
+            wrap.style.transition = 'transform 0.25s ease';
+            wrap.style.transform = 'scale(0.5) rotate(180deg)';
+          }
+        });
+        await wait(240);
+      }
+      await _origShuffle.apply(this, arguments);
+      if (boardEl) {
+        Array.from(boardEl.children).forEach(cell => {
+          const wrap = cell.firstChild;
+          if (wrap) {
+            wrap.style.transform = 'scale(1) rotate(0deg)';
+            setTimeout(() => { wrap.style.transition = ''; }, 250);
+          }
+        });
+      }
+    };
+  }
+
+  // বোর্ডে নিচের বুস্টার ট্যাপ করলে উড়ে যাওয়ার অ্যানিমেশনসহ চালানো
+  if (boardEl) {
+    boardEl.addEventListener('pointerdown', async function(e) {
+      if (!activeTool) return;
+      const cell = e.target.closest('.cell');
+      if (!cell || cell.classList.contains('hole')) return;
+
+      e.stopImmediatePropagation();
+      e.preventDefault();
+
+      const r = parseInt(cell.dataset.r, 10), c = parseInt(cell.dataset.c, 10);
+      const tool = activeTool;
+      activeTool = null;
+      const b = getDailyBoosters();
+      let matches = [], btnKey = '';
+
+      if (tool === 'scissors' && b.sc > 0) {
+        b.sc--; btnKey = 'sc';
+        matches.push({ r, c });
+      } else if (tool === 'updown' && b.ud > 0) {
+        b.ud--; btnKey = 'ud';
+        for (let rr = 0; rr < ROWS; rr++) if (grid[rr][c] !== -2) matches.push({ r: rr, c });
+      } else if (tool === 'leftright' && b.lr > 0) {
+        b.lr--; btnKey = 'lr';
+        for (let cc = 0; cc < COLS; cc++) if (grid[r][cc] !== -2) matches.push({ r, c: cc });
+      }
+
+      saveDailyBoosters(b);
+      if (matches.length > 0) {
+        busy = true;
+        try {
+          await flyBottomToolToCell(btnKey, cell, tool);
+          if (tool === 'updown') { playSound('rocket'); triggerLaserBeam(cell, false); }
+          else if (tool === 'leftright') { playSound('rocket'); triggerLaserBeam(cell, true); }
+          else { playSound('pop'); }
+
+          await runM({ matches, newSpecials: [] }, 1);
+          checkEnd();
+        } finally {
+          busy = false;
+        }
+      }
+    }, true);
+  }
+})();
