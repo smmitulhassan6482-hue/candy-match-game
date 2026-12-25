@@ -4891,75 +4891,76 @@ setInterval(function() {
   }, 100);
 })();
 
-// === গ্লাস লেভেল (Juice Mission) ফিক্স ===
+// === iPhone Safari গ্লাস লেভেল (SVG Juice Glass) ফাইনাল ফিক্স ===
 (function() {
-  const _origInitGlassFix = typeof initBoardData === 'function' ? initBoardData : null;
-  if (_origInitGlassFix) {
+  const GLASS_SVG = `
+    <div class="svg-glass-wrap" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none;">
+      <svg viewBox="0 0 64 64" width="84%" height="84%" style="filter:drop-shadow(0 3px 4px rgba(0,0,0,0.45));overflow:visible;">
+        <path d="M36 18 L46 4 L50 6 L40 20 Z" fill="#ff2a85"/>
+        <path d="M16 18 L48 18 L43 56 C42.5 59 40 60 37 60 L27 60 C24 60 21.5 59 21 56 Z" fill="rgba(255,255,255,0.35)" stroke="#ffffff" stroke-width="2.5"/>
+        <path d="M18.5 28 L45.5 28 L41.5 54 C41 56.5 39.5 57.5 37 57.5 L27 57.5 C24.5 57.5 23 56.5 22.5 54 Z" fill="#ff9f1c"/>
+        <ellipse cx="32" cy="28" rx="13.5" ry="3.5" fill="#ffbf69"/>
+        <circle cx="24" cy="18" r="8" fill="#ff9f1c" stroke="#fff" stroke-width="1.5"/>
+        <rect x="25" y="33" width="8" height="8" rx="2" fill="rgba(255,255,255,0.65)" transform="rotate(15 29 37)"/>
+      </svg>
+      <img class="fruit-img" src="" style="display:none !important;">
+    </div>
+  `;
+
+  // লেভেল শুরুর সময় সঠিক কলামে গ্লাস বসানো
+  const _origInitGlassSvg = typeof initBoardData === 'function' ? initBoardData : null;
+  if (_origInitGlassSvg) {
     initBoardData = function(lvl) {
-      _origInitGlassFix.apply(this, arguments);
-      
+      _origInitGlassSvg.apply(this, arguments);
       if (missionType === 'juice') {
-        let currentGlasses = 0;
-        // ১. বোর্ডের সব খোলা ঘর ঠিকমতো ফল দিয়ে ভরা এবং ভুল জায়গার গ্লাস রিসেট করা
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
             if (grid[r][c] === 88 || grid[r][c] === 99) {
               grid[r][c] = Math.floor(Math.random() * activeTypes);
             }
-            if (grid[r][c] !== -2 && (grid[r][c] < 0 || grid[r][c] >= activeTypes)) {
-              grid[r][c] = Math.floor(Math.random() * activeTypes);
-            }
           }
         }
-
-        // ২. উপরের সারির যেসব ঘর খোলা আছে (কাটা বা -2 নয়), সেখানে গ্লাস বসানো
-        const targetGlassCount = frostLeft > 0 ? frostLeft : 2;
-        const validTopCols = [];
-        for (let c = 0; c < COLS; c++) {
-          if (grid[0][c] !== -2) validTopCols.push(c);
-        }
-
-        // মাঝখানের খোলা কলামগুলোতে গ্লাস বসানো
-        validTopCols.sort(() => Math.random() - 0.5);
-        const chosenCols = validTopCols.slice(0, Math.min(targetGlassCount, validTopCols.length));
-        
-        chosenCols.forEach(c => {
-          grid[0][c] = 88;
-          crates[0][c] = 0;
-          jelly[0][c] = 0;
-          cement[0][c] = 0;
-          currentGlasses++;
+        let placed = 0;
+        [1, 3, 5].forEach(c => {
+          if (grid[0][c] !== -2) {
+            grid[0][c] = 88;
+            crates[0][c] = 0; jelly[0][c] = 0; cement[0][c] = 0;
+            placed++;
+          }
         });
-
-        frostLeft = currentGlasses;
+        frostLeft = placed;
         if (typeof drawBoard === 'function') drawBoard();
         if (typeof updUI === 'function') updUI();
       }
     };
   }
 
-  // ৩. গ্লাস সেলের ডিজাইন ও সাইজ ফলের মতো বড় ও স্পষ্ট রাখা এবং ফাঁকা ঘর বন্ধ করা
+  // প্রতি ১০০ms পরপর গ্লাস ও ফলের ঘর নিখুঁত রাখা
   setInterval(function() {
     if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
-
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const cell = boardEl.children[r * COLS + c];
-        if (!cell) continue;
+        if (!cell || grid[r][c] === -2) continue;
 
-        if (grid[r][c] === -2) continue;
-
-        // যদি গ্লাস (88) থাকে তবে সেটি বড় ও মাঝখানে দেখাবে
         if (grid[r][c] === 88) {
-          if (!cell.querySelector('.fixed-glass-icon')) {
-            cell.innerHTML = '<div class="cell-inner"><div class="fixed-glass-icon" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:38px;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.4));">🍹</div></div>';
+          const inner = cell.firstChild || cell;
+          if (!inner.querySelector('.svg-glass-wrap')) {
+            inner.innerHTML = GLASS_SVG;
           }
-        } 
-        // গ্লাস না থাকলে এবং ঘর ফাঁকা হয়ে গেলে সাথে সাথে ফল বসাবে
-        else if (grid[r][c] >= 0 && grid[r][c] < activeTypes && !cell.querySelector('.fruit-img') && !crates[r]?.[c] && !cement[r]?.[c]) {
-          if (typeof drawBoard === 'function') drawBoard();
+        } else {
+          // গ্লাস না থাকলে পুরনো গ্লাস মুছে ফল ফিরিয়ে আনা
+          if (cell.querySelector('.svg-glass-wrap') || cell.querySelector('.juice-item') || cell.querySelector('.glass-item')) {
+            if (!cell.firstChild || !cell.firstChild.classList?.contains('cell-inner')) {
+              cell.innerHTML = '<div class="cell-inner"></div>';
+            } else {
+              cell.firstChild.innerHTML = '';
+              cell.firstChild.dataset.k = '';
+            }
+            if (typeof drawBoard === 'function') drawBoard();
+          }
         }
       }
     }
-  }, 150);
+  }, 100);
 })();
