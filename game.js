@@ -2560,3 +2560,65 @@ function claimDailyBoosterGift() {
     openSpaceAndGuaranteeMove();
   }, 700);
 })();
+// === ভিডিওর মতো ফল ফাটলে আসল ফলের রসালো টুকরো ছিটকে পড়ার ইফেক্ট ===
+(function() {
+  const _prevBlastFX = typeof window.blastFX === 'function' ? window.blastFX : null;
+
+  window.blastFX = function(cell, fIdx, pts = 10) {
+    if (_prevBlastFX) _prevBlastFX(cell, fIdx, pts);
+    if (!cell || fIdx < 0 || fIdx >= RAW_FRUITS.length) return;
+
+    const r = cell.getBoundingClientRect();
+    if (!r.width) return;
+
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const fruitSrc = RAW_FRUITS[fIdx];
+
+    // ফলের আসল ছবিকে ৫টি আলাদা টুকরো (clip-path polygon) করে চারদিকে ছিটকে দেওয়া
+    const sliceShapes = [
+      'polygon(0% 0%, 55% 0%, 45% 52%, 0% 48%)',
+      'polygon(48% 0%, 100% 0%, 100% 52%, 45% 48%)',
+      'polygon(0% 45%, 52% 48%, 45% 100%, 0% 100%)',
+      'polygon(48% 48%, 100% 45%, 100% 100%, 45% 100%)',
+      'polygon(22% 22%, 78% 25%, 72% 78%, 25% 75%)'
+    ];
+
+    sliceShapes.forEach((poly, i) => {
+      const piece = document.createElement('div');
+      const size = r.width * 0.92;
+      const baseAngle = (Math.PI * 2 * i) / sliceShapes.length + (Math.random() - 0.5) * 0.45;
+      const pushX = Math.cos(baseAngle) * (34 + Math.random() * 28);
+      const peakY = Math.sin(baseAngle) * (26 + Math.random() * 22) - 18;
+      const dropY = peakY + 46 + Math.random() * 20;
+      const spin = (Math.random() > 0.5 ? 1 : -1) * (160 + Math.random() * 180);
+
+      piece.style.cssText = `
+        position: fixed;
+        left: ${cx}px;
+        top: ${cy}px;
+        width: ${size}px;
+        height: ${size}px;
+        background-image: url("${fruitSrc}");
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        clip-path: ${poly};
+        -webkit-clip-path: ${poly};
+        filter: drop-shadow(0 3px 4px rgba(0,0,0,0.35));
+        pointer-events: none;
+        z-index: 10012;
+      `;
+      document.body.appendChild(piece);
+
+      piece.animate([
+        { transform: 'translate(-50%, -50%) scale(0.95) rotate(0deg)', opacity: 1, offset: 0 },
+        { transform: `translate(calc(-50% + ${pushX * 0.65}px), calc(-50% + ${peakY}px)) scale(1.08) rotate(${spin * 0.5}deg)`, opacity: 1, offset: 0.42 },
+        { transform: `translate(calc(-50% + ${pushX}px), calc(-50% + ${dropY}px)) scale(0.45) rotate(${spin}deg)`, opacity: 0, offset: 1 }
+      ], {
+        duration: 540 + Math.random() * 120,
+        easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)'
+      }).onfinish = () => piece.remove();
+    });
+  };
+})();
