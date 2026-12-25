@@ -1808,3 +1808,24 @@ if (!b.isRkt || Math.random() > 0.4) {
   animation: none !important;
   transform: none !important;
 }
+/* === গ্লাস লেভেল (Juice Mission) ফিক্স CSS === */
+.glass-item,
+.juice-item {
+  position: relative !important;
+  z-index: 20 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 38px !important;
+  line-height: 1 !important;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)) !important;
+  animation: none !important;
+  transform: none !important;
+}
+
+.cell:has(.glass-item) .fruit-img,
+.cell:has(.juice-item) .fruit-img {
+  display: none !important;
+}
