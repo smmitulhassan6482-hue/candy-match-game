@@ -1763,3 +1763,22 @@ if (!b.isRkt || Math.random() > 0.4) {
   font-size: 26px !important;
   font-weight: 900 !important;
 }
+/* বোর্ডের ফলের নামার অ্যানিমেশন সচল করা (শুধুমাত্র উপরের স্কোর বার স্থির থাকবে) */
+#board .fruit-wrap {
+  animation: smoothFruitFall 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@keyframes smoothFruitFall {
+  0% {
+    transform: translateY(-48px) scale(0.88);
+    opacity: 0.6;
+  }
+  75% {
+    transform: translateY(4px) scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
