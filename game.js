@@ -2560,65 +2560,119 @@ function claimDailyBoosterGift() {
     openSpaceAndGuaranteeMove();
   }, 700);
 })();
-// === ভিডিওর মতো ফল ফাটলে আসল ফলের রসালো টুকরো ছিটকে পড়ার ইফেক্ট ===
-(function() {
-  const _prevBlastFX = typeof window.blastFX === 'function' ? window.blastFX : null;
+// === ঝিকিমিকি বাদ দিয়ে শুধু ফলের আসল ভাঙা অংশ ও রসালো টুকরো দেখানোর কোড ===
+window.blastFX = function(cell, fIdx, pts = 10) {
+  if (!cell) return;
 
-  window.blastFX = function(cell, fIdx, pts = 10) {
-    if (_prevBlastFX) _prevBlastFX(cell, fIdx, pts);
-    if (!cell || fIdx < 0 || fIdx >= RAW_FRUITS.length) return;
+  // যদি বম্ব বুস্টার হয় তবে বম্ব ব্লাস্ট চলবে
+  const imgSrc = cell.querySelector('img')?.src || '';
+  if (imgSrc.includes('Bomb') && typeof window.playBombBlast === 'function') {
+    window.playBombBlast(cell);
+  }
 
-    const r = cell.getBoundingClientRect();
-    if (!r.width) return;
+  const r = cell.getBoundingClientRect();
+  if (!r.width) return;
 
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+
+  // ১. পয়েন্ট ভেসে ওঠা (৫০ / ১০০)
+  const tx = document.createElement('div');
+  tx.textContent = pts;
+  tx.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;color:#fff;font-weight:900;font-size:15px;-webkit-text-stroke:1px #b91c1c;text-shadow:0 2px 3px rgba(0,0,0,0.6);pointer-events:none;z-index:10000;`;
+  document.body.appendChild(tx);
+  tx.animate([
+    { transform: 'translate(-50%,-50%) scale(0.7)', opacity: 1 },
+    { transform: 'translate(-50%,-160%) scale(1.15)', opacity: 0 }
+  ], { duration: 520, easing: 'ease-out' }).onfinish = () => tx.remove();
+
+  // ২. ফলের আসল ছবি ৪টি ভাঙা টুকরোয় ভাগ হয়ে ছিটকে পড়া (কোনো ঝিকিমিকি তারা ছাড়াই)
+  if (fIdx >= 0 && fIdx < RAW_FRUITS.length) {
     const fruitSrc = RAW_FRUITS[fIdx];
+    const size = r.width * 0.98;
 
-    // ফলের আসল ছবিকে ৫টি আলাদা টুকরো (clip-path polygon) করে চারদিকে ছিটকে দেওয়া
-    const sliceShapes = [
-      'polygon(0% 0%, 55% 0%, 45% 52%, 0% 48%)',
-      'polygon(48% 0%, 100% 0%, 100% 52%, 45% 48%)',
-      'polygon(0% 45%, 52% 48%, 45% 100%, 0% 100%)',
-      'polygon(48% 48%, 100% 45%, 100% 100%, 45% 100%)',
-      'polygon(22% 22%, 78% 25%, 72% 78%, 25% 75%)'
+    const quadrants = [
+      { ox: 0, oy: 0, ix: 0, iy: 0, vx: -1, vy: -1.2 },
+      { ox: size * 0.5, oy: 0, ix: -size * 0.5, iy: 0, vx: 1, vy: -1.2 },
+      { ox: 0, oy: size * 0.5, ix: 0, iy: -size * 0.5, vx: -1.1, vy: 0.4 },
+      { ox: size * 0.5, oy: size * 0.5, ix: -size * 0.5, iy: -size * 0.5, vx: 1.1, vy: 0.4 }
     ];
 
-    sliceShapes.forEach((poly, i) => {
-      const piece = document.createElement('div');
-      const size = r.width * 0.92;
-      const baseAngle = (Math.PI * 2 * i) / sliceShapes.length + (Math.random() - 0.5) * 0.45;
-      const pushX = Math.cos(baseAngle) * (34 + Math.random() * 28);
-      const peakY = Math.sin(baseAngle) * (26 + Math.random() * 22) - 18;
-      const dropY = peakY + 46 + Math.random() * 20;
-      const spin = (Math.random() > 0.5 ? 1 : -1) * (160 + Math.random() * 180);
+    quadrants.forEach(q => {
+      const box = document.createElement('div');
+      box.style.cssText = `
+        position: fixed;
+        left: ${cx - size * 0.5 + q.ox}px;
+        top: ${cy - size * 0.5 + q.oy}px;
+        width: ${size * 0.5}px;
+        height: ${size * 0.5}px;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 10014;
+      `;
 
-      piece.style.cssText = `
+      const img = document.createElement('img');
+      img.src = fruitSrc;
+      img.style.cssText = `
+        position: absolute;
+        left: ${q.ix}px;
+        top: ${q.iy}px;
+        width: ${size}px;
+        height: ${size}px;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45));
+      `;
+      box.appendChild(img);
+      document.body.appendChild(box);
+
+      const moveX = q.vx * (28 + Math.random() * 22);
+      const peakY = q.vy * (22 + Math.random() * 16) - 14;
+      const dropY = peakY + 52 + Math.random() * 20;
+      const rot = q.vx * (140 + Math.random() * 140);
+
+      box.animate([
+        { transform: 'translate(0px, 0px) scale(1) rotate(0deg)', opacity: 1, offset: 0 },
+        { transform: `translate(${moveX * 0.65}px, ${peakY}px) scale(1.06) rotate(${rot * 0.5}deg)`, opacity: 1, offset: 0.4 },
+        { transform: `translate(${moveX}px, ${dropY}px) scale(0.55) rotate(${rot}deg)`, opacity: 0, offset: 1 }
+      ], {
+        duration: 580 + Math.random() * 120,
+        easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)'
+      }).onfinish = () => box.remove();
+    });
+
+    // ৩. ফলের রঙের রসালো পাপড়ি ও টুকরো
+    const juiceColors = [
+      ['#ff1e42', '#ff6b81', '#e11d48'], // স্ট্রবেরি
+      ['#ff9f1c', '#ffbf69', '#f97316'], // কমলা
+      ['#1d4ed8', '#3b82f6', '#2563eb'], // ব্লুবেরি
+      ['#22c55e', '#86efac', '#16a34a']  // সবুজ আপেল
+    ][fIdx] || ['#fde047'];
+
+    for (let i = 0; i < 6; i++) {
+      const bit = document.createElement('div');
+      const ang = (Math.PI * 2 * i) / 6 + Math.random() * 0.5;
+      const dx = Math.cos(ang) * (34 + Math.random() * 24);
+      const dy = Math.sin(ang) * (24 + Math.random() * 20) - 14;
+      const col = juiceColors[i % juiceColors.length];
+
+      bit.style.cssText = `
         position: fixed;
         left: ${cx}px;
         top: ${cy}px;
-        width: ${size}px;
-        height: ${size}px;
-        background-image: url("${fruitSrc}");
-        background-size: contain;
-        background-repeat: no-repeat;
-        background-position: center;
-        clip-path: ${poly};
-        -webkit-clip-path: ${poly};
-        filter: drop-shadow(0 3px 4px rgba(0,0,0,0.35));
+        width: ${8 + Math.random() * 5}px;
+        height: ${6 + Math.random() * 4}px;
+        background: ${col};
+        border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         pointer-events: none;
-        z-index: 10012;
+        z-index: 10013;
       `;
-      document.body.appendChild(piece);
+      document.body.appendChild(bit);
 
-      piece.animate([
-        { transform: 'translate(-50%, -50%) scale(0.95) rotate(0deg)', opacity: 1, offset: 0 },
-        { transform: `translate(calc(-50% + ${pushX * 0.65}px), calc(-50% + ${peakY}px)) scale(1.08) rotate(${spin * 0.5}deg)`, opacity: 1, offset: 0.42 },
-        { transform: `translate(calc(-50% + ${pushX}px), calc(-50% + ${dropY}px)) scale(0.45) rotate(${spin}deg)`, opacity: 0, offset: 1 }
-      ], {
-        duration: 540 + Math.random() * 120,
-        easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)'
-      }).onfinish = () => piece.remove();
-    });
-  };
-})();
+      bit.animate([
+        { transform: 'translate(-50%, -50%) scale(1.1) rotate(0deg)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 38}px)) scale(0.4) rotate(${180 + Math.random() * 180}deg)`, opacity: 0 }
+      ], { duration: 500, easing: 'ease-out' }).onfinish = () => bit.remove();
+    }
+  }
+};
