@@ -4530,448 +4530,142 @@ setInterval(function() {
     };
   }
 })();
-// কাঠের বক্স বা বরফের নিচে ফল আটকে গিয়ে ঘর খালি থাকলে সাথে সাথেই নতুন ফল ভরে দেওয়া
+// === গ্লাস লেভেল (Juice Mission) ও খালি ঘর পূরণের পরিষ্কার ফিক্স ===
 (function() {
-  setInterval(function() {
-    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
-    if (typeof busy !== 'undefined' && busy) return;
-    if (typeof frostLeft !== 'undefined' && frostLeft <= 0) return;
+  const GLASS_SVG_INNER = `
+    <svg viewBox="0 0 64 64" width="100%" height="100%" style="filter:drop-shadow(0 3px 4px rgba(0,0,0,0.45));overflow:visible;display:block;">
+      <path d="M36 18 L46 4 L50 6 L40 20 Z" fill="#ff2a85"/>
+      <path d="M16 18 L48 18 L43 56 C42.5 59 40 60 37 60 L27 60 C24 60 21.5 59 21 56 Z" fill="rgba(255,255,255,0.35)" stroke="#ffffff" stroke-width="2.5"/>
+      <path d="M18.5 28 L45.5 28 L41.5 54 C41 56.5 39.5 57.5 37 57.5 L27 57.5 C24.5 57.5 23 56.5 22.5 54 Z" fill="#ff9f1c"/>
+      <ellipse cx="32" cy="28" rx="13.5" ry="3.5" fill="#ffbf69"/>
+      <circle cx="24" cy="18" r="8" fill="#ff9f1c" stroke="#fff" stroke-width="1.5"/>
+      <rect x="25" y="33" width="8" height="8" rx="2" fill="rgba(255,255,255,0.65)" transform="rotate(15 29 37)"/>
+    </svg>
+  `;
 
-    let filledAny = false;
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        const cell = boardEl.children[r * COLS + c];
-        if (!cell) continue;
-
-        const isVoid = cell.classList.contains('void') || cell.classList.contains('hole') || grid[r][c] === -2;
-        const isBlocker = (crates[r]?.[c] > 0) || (cement[r]?.[c] > 0);
-
-        // খেলার ঘর হওয়া সত্ত্বেও যদি ভেতরে কোনো ফল বা ফলের ছবি না থাকে
-        if (!isVoid && !isBlocker && (grid[r][c] < 0 || !cell.querySelector('.fruit-img'))) {
-          grid[r][c] = Math.floor(Math.random() * activeTypes);
-          filledAny = true;
-        }
-      }
-    }
-
-    if (filledAny && typeof drawBoard === 'function') {
-      drawBoard();
-    }
-  }, 150);
-})();
-// স্কোর বোর্ডে কখনোই ❄️ (বরফ) না দেখিয়ে সবসময় বর্তমান লেভেলের স্টিকার ধরে রাখা
-(function() {
-  const STICKER_SET = ['💎', '⚽️', '💐', '🎾', '🦆', '🦄', '🍫', '🤡'];
-
-  setInterval(function() {
-    const tEl = document.getElementById('target');
-    if (!tEl) return;
-
-    // স্কোর বোর্ডে ❄️ দেখা গেলে সাথে সাথেই বর্তমান লেভেলের স্টিকার দিয়ে বদলে দেওয়া
-    if (tEl.innerHTML.includes('❄️')) {
-      const lvl = typeof selLvl !== 'undefined' ? selLvl : 1;
-      const activeSticker = (typeof currentToy !== 'undefined' && STICKER_SET.includes(currentToy))
-        ? currentToy
-        : STICKER_SET[(lvl - 1) % STICKER_SET.length];
-
-      const rem = typeof frostLeft !== 'undefined' ? Math.max(0, frostLeft) : 0;
-      tEl.innerHTML = `<span style="font-size:28px;line-height:1;">${activeSticker}</span> <span>${rem}</span>`;
-    }
-  }, 80);
-})();
-// updUI চলার সাথে সাথেই (০ মিলিসেকেন্ডে) ❄️ সরিয়ে স্টিকার বসানো যাতে এক ঝলকও বরফ না দেখায়
-(function() {
-  const STICKERS = ['💎', '⚽️', '💐', '🎾', '🦆', '🦄', '🍫', '🤡'];
-
-  const forceStickerInTarget = () => {
-    const tEl = document.getElementById('target');
-    if (!tEl) return;
-    if (tEl.innerHTML.includes('❄️')) {
-      const lvl = typeof selLvl !== 'undefined' ? selLvl : 1;
-      const st = (typeof currentToy !== 'undefined' && STICKERS.includes(currentToy))
-        ? currentToy
-        : STICKERS[(lvl - 1) % STICKERS.length];
-      const rem = typeof frostLeft !== 'undefined' ? Math.max(0, frostLeft) : 0;
-      tEl.innerHTML = `<span style="font-size:28px;line-height:1;">${st}</span> <span>${rem}</span>`;
-    }
-  };
-
-  // মূল updUI ফাংশনকে র‍্যাপ করা যাতে বরফ দেখানোর কোনো সুযোগই না পায়
-  const _origUpdNoIce = typeof updUI === 'function' ? updUI : null;
-  if (_origUpdNoIce) {
-    updUI = function() {
-      _origUpdNoIce.apply(this, arguments);
-      forceStickerInTarget();
-    };
-  }
-
-  // MutationObserver দিয়ে নিশ্চিত করা যে DOM-এ ❄️ ঢোকার আগেই তা স্টিকারে বদলে যাবে
-  const tBox = document.getElementById('target');
-  if (tBox) {
-    new MutationObserver(forceStickerInTarget).observe(tBox, { childList: true, subtree: true, characterData: true });
-  }
-})();
-// জুসের গ্লাস (.juice-item / grid===88) যেন ফল দিয়ে মুছে না যায় এবং গ্লাস লেভেলে গ্লাস নিশ্চিত করা
-(function() {
-  // পুরোনো খালি ঘর ভরার লুপকে গ্লাস লেভেলের গ্লাস মোছা থেকে বিরত রাখা
-  const _origDrawJuiceKeep = typeof drawBoard === 'function' ? drawBoard : null;
-  if (_origDrawJuiceKeep) {
-    drawBoard = function() {
-      _origDrawJuiceKeep.apply(this, arguments);
-      if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
-      for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-          if (grid[r][c] === 88 || grid[r][c] === 99) {
-            const cell = boardEl.children[r * COLS + c];
-            if (cell && !cell.querySelector('.juice-item')) {
-              cell.innerHTML = '<div class="juice-item">🍹</div>';
-            }
-          }
-        }
-      }
-    };
-  }
-
-  // গ্লাস লেভেলে (missionType === 'juice') বোর্ডে কোনো গ্লাস না থাকলে ওপরে গ্লাস নামানো
-  setInterval(function() {
-    if (typeof missionType === 'undefined' || missionType !== 'juice') return;
-    if (typeof frostLeft === 'undefined' || frostLeft <= 0) return;
-    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
-
-    let glassOnBoard = 0;
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        if (grid[r][c] === 88 || grid[r][c] === 99) {
-          glassOnBoard++;
-          const cell = boardEl.children[r * COLS + c];
-          // যদি পুরোনো কোড গ্লাসের উপর ফল বসিয়ে দেয়, তবে ফল সরিয়ে গ্লাস ফিরিয়ে আনা
-          if (cell && cell.querySelector('.fruit-img')) {
-            cell.innerHTML = '<div class="juice-item">🍹</div>';
-          }
-        }
-      }
-    }
-
-    // বোর্ডে কোনো গ্লাস না থাকলে উপরের সারির যেকোনো খেলার ঘরে ১টি গ্লাস বসানো
-    if (glassOnBoard === 0 && (typeof busy === 'undefined' || !busy)) {
-      for (let c = 0; c < COLS; c++) {
-        for (let r = 0; r < 2; r++) {
-          if (grid[r][c] >= 0 && grid[r][c] < activeTypes && !crates[r]?.[c] && !cement[r]?.[c]) {
-            grid[r][c] = 88;
-            if (typeof drawBoard === 'function') drawBoard();
-            return;
-          }
-        }
-      }
-    }
-  }, 120);
-})();
-// পাশাপাশি ৩টি একই রঙের ফল মিলে থাকলে স্বয়ংক্রিয়ভাবে ফাটিয়ে দেওয়া (Auto-Cascade Fix)
-(function() {
-  function hasExistingThreeMatch() {
-    if (typeof grid === 'undefined') return false;
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        const v = grid[r][c];
-        if (v < 0 || v >= activeTypes || crates[r]?.[c] > 0 || cement[r]?.[c] > 0) continue;
-        if (c + 2 < COLS && grid[r][c + 1] === v && grid[r][c + 2] === v && !crates[r]?.[c + 1] && !crates[r]?.[c + 2]) return true;
-        if (r + 2 < ROWS && grid[r + 1][c] === v && grid[r + 2][c] === v && !crates[r + 1]?.[c] && !crates[r + 2]?.[c]) return true;
-      }
-    }
-    return false;
-  }
-
-  setInterval(function() {
-    const gScr = document.getElementById('game-screen');
-    const isGameActive = gScr && (gScr.classList.contains('active') || gScr.style.display === 'flex');
-    if (!isGameActive || (typeof busy !== 'undefined' && busy)) return;
-    if (typeof frostLeft !== 'undefined' && frostLeft <= 0) return;
-
-    if (hasExistingThreeMatch()) {
-      if (typeof resolveMatches === 'function') resolveMatches();
-      else if (typeof processMatches === 'function') processMatches();
-      else if (typeof handleMatches === 'function') handleMatches();
-      else if (typeof checkMatches === 'function') checkMatches();
-    }
-  }, 350);
-})();
-// ফলগুলো চোখের পলকে না এসে আসল গেমের মতো ওপর থেকে সুন্দরভাবে নিচে নামার অ্যানিমেশন
-(function() {
-  let prevGridSnap = [];
-
-  function saveGridSnapshot() {
-    if (typeof grid === 'undefined') return;
-    prevGridSnap = grid.map(row => [...row]);
-  }
-
-  const _origDrawSmoothDrop = typeof drawBoard === 'function' ? drawBoard : null;
-  if (_origDrawSmoothDrop) {
-    drawBoard = function() {
-      const oldSnap = prevGridSnap;
-      _origDrawSmoothDrop.apply(this, arguments);
-
-      if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
-
-      for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-          const curVal = grid[r][c];
-          const oldVal = oldSnap[r]?.[c];
-
-          // যদি এই ঘরে নতুন কোনো ফল এসে থাকে বা ওপর থেকে নিচে নেমে থাকে
-          if (curVal >= 0 && curVal < activeTypes && curVal !== oldVal) {
-            const cell = boardEl.children[r * COLS + c];
-            const wrap = cell?.querySelector('.fruit-wrap');
-            if (wrap) {
-              // কতটা ওপর থেকে নামবে (উপরের সারির জন্য বেশি, নিচের জন্য মসৃণ গতি)
-              const dropDist = Math.min(180, (r + 1) * 42);
-              const dropTime = 260 + (r * 35); // চোখে দেখার মতো আরামদায়ক গতি
-
-              wrap.animate([
-                { transform: `translateY(-${dropDist}px) scale(0.92)`, opacity: 0.75 },
-                { transform: 'translateY(5px) scale(1.03)', opacity: 1, offset: 0.8 },
-                { transform: 'translateY(0px) scale(1)', opacity: 1 }
-              ], {
-                duration: dropTime,
-                easing: 'cubic-bezier(0.25, 0.9, 0.35, 1)',
-                fill: 'both'
-              });
-            }
-          }
-        }
-      }
-      saveGridSnapshot();
-    };
-  }
-})();
-// ১. বোনাস বুস্টার গায়েব হওয়ার পর বোর্ডে অবশিষ্ট সব ফল সম্পূর্ণ পরিষ্কার করা
-// ২. পাশাপাশি ৩টি একই রঙের ফল মিলে থাকলে স্বয়ংক্রিয়ভাবে ফাটিয়ে দেওয়া
-(function() {
-  // যখন লেভেল জিতে যাবেন (frostLeft <= 0 এবং moves === 0), তখন অবশিষ্ট সব ফল মুছে ফেলা
-  setInterval(function() {
-    if (typeof frostLeft !== 'undefined' && frostLeft <= 0 && typeof moves !== 'undefined' && moves <= 0) {
-      if (typeof grid !== 'undefined' && typeof boardEl !== 'undefined' && boardEl) {
-        for (let r = 0; r < ROWS; r++) {
-          for (let c = 0; c < COLS; c++) {
-            if (grid[r][c] >= 0) {
-              grid[r][c] = -1;
-            }
-            const cell = boardEl.children[r * COLS + c];
-            if (cell) {
-              cell.querySelectorAll('.fruit-img, .booster-img').forEach(el => el.remove());
-            }
-          }
-        }
-      }
-    }
-  }, 300);
-
-  // পাশাপাশি ৩টি একই ফল মিলে থাকলে স্বয়ংক্রিয়ভাবে ফাটিয়ে কম্বো চালানো
-  setInterval(function() {
-    const gScr = document.getElementById('game-screen');
-    const isGameActive = gScr && (gScr.classList.contains('active') || gScr.style.display === 'flex');
-    if (!isGameActive || (typeof busy !== 'undefined' && busy)) return;
-    if (typeof frostLeft !== 'undefined' && frostLeft <= 0) return;
-    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
-
-    let matchedCoords = new Set();
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        const v = grid[r][c];
-        if (v < 0 || v >= activeTypes || crates[r]?.[c] > 0 || cement[r]?.[c] > 0) continue;
-
-        if (c + 2 < COLS && grid[r][c + 1] === v && grid[r][c + 2] === v && !crates[r]?.[c + 1] && !crates[r]?.[c + 2]) {
-          matchedCoords.add(`${r},${c}`);
-          matchedCoords.add(`${r},${c + 1}`);
-          matchedCoords.add(`${r},${c + 2}`);
-        }
-        if (r + 2 < ROWS && grid[r + 1][c] === v && grid[r + 2][c] === v && !crates[r + 1]?.[c] && !crates[r + 2]?.[c]) {
-          matchedCoords.add(`${r},${c}`);
-          matchedCoords.add(`${r + 1},${c}`);
-          matchedCoords.add(`${r + 2},${c}`);
-        }
-      }
-    }
-
-    if (matchedCoords.size >= 3) {
-      // গেমের নিজস্ব ম্যাচ ফাংশন থাকলে সেটি চালাবে, নাহলে সরাসরি ফাটিয়ে নতুন ফল নামাবে
-      const fn = window.resolveMatches || window.processMatches || window.checkMatches || window.handleMatches;
-      if (typeof fn === 'function') {
-        fn();
-      } else {
-        if (typeof playSound === 'function') playSound('pop');
-        matchedCoords.forEach(key => {
-          const [rr, cc] = key.split(',').map(Number);
-          grid[rr][cc] = -1;
-          if (jelly[rr]?.[cc] > 0) jelly[rr][cc]--;
-        });
-        if (typeof drawBoard === 'function') drawBoard();
-      }
-    }
-  }, 450);
-})();
-// ১. গ্লাস নিচে নামলেই সংগ্রহ হওয়া (ডায়মন্ড বা যেকোনো শেপে)
-// ২. বুস্টারের ঘূর্ণন ধীরে ও স্পষ্টভাবে দেখানো
-(function() {
-  let vortexDone = false;
-
-  setInterval(function() {
-    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
-
-    // গ্লাস লেভেলে (missionType === 'juice') বোর্ডের যেকোনো নিচের প্রান্তে গ্লাস এলেই সংগ্রহ করা
-    if (typeof missionType !== 'undefined' && missionType === 'juice' && typeof frostLeft !== 'undefined' && frostLeft > 0) {
-      for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-          if (grid[r][c] === 88 || grid[r][c] === 99) {
-            const isBottomEdge = (r === ROWS - 1) || (grid[r + 1]?.[c] === -2);
-            if (isBottomEdge && (typeof busy === 'undefined' || !busy)) {
-              const cell = boardEl.children[r * COLS + c];
-              if (cell && typeof window.flyToTarget === 'function') {
-                window.flyToTarget(cell, '🍹', '🍹');
-              }
-              grid[r][c] = -1;
-              frostLeft = Math.max(0, frostLeft - 1);
-              if (typeof updUI === 'function') updUI();
-              if (typeof drawBoard === 'function') drawBoard();
-            }
-          }
-        }
-      }
-    }
-
-    // লেভেল জেতার পর বুস্টারের ঘূর্ণন ধীরে (1.4 সেকেন্ড) এবং স্পষ্টভাবে চালানো
-    const curMoves = typeof moves !== 'undefined' ? moves : 0;
-    const curFrost = typeof frostLeft !== 'undefined' ? frostLeft : 1;
-
-    if (curMoves > 0 || curFrost > 0) {
-      vortexDone = false;
-    } else if (curMoves <= 0 && curFrost <= 0 && !vortexDone) {
-      vortexDone = true;
-      const bRect = boardEl.getBoundingClientRect();
-      const cx = bRect.left + bRect.width / 2;
-      const cy = bRect.top + bRect.height / 2;
-
-      const items = boardEl.querySelectorAll('.fruit-img, .booster-img');
-      items.forEach((img, idx) => {
-        const rect = img.getBoundingClientRect();
-        const dx = cx - (rect.left + rect.width / 2);
-        const dy = cy - (rect.top + rect.height / 2);
-
-        img.style.zIndex = '9999';
-        const anim = img.animate([
-          { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1 },
-          { transform: `translate(${dx * 0.4}px, ${dy * 0.4}px) rotate(360deg) scale(0.95)`, opacity: 1, offset: 0.45 },
-          { transform: `translate(${dx * 0.85}px, ${dy * 0.85}px) rotate(720deg) scale(0.65)`, opacity: 0.9, offset: 0.85 },
-          { transform: `translate(${dx}px, ${dy}px) rotate(900deg) scale(0.15)`, opacity: 0 }
-        ], {
-          duration: 1350 + (idx % 6) * 80,
-          easing: 'ease-in-out',
-          fill: 'forwards'
-        });
-        anim.onfinish = () => img.remove();
-      });
-    }
-  }, 220);
-})();
-// একই ঘরে গ্লাস ও ফলের বদলাবদলি (লাফানো) চিরতরে বন্ধ করা
-(function() {
-  setInterval(function() {
-    if (typeof boardEl === 'undefined' || !boardEl) return;
-
-    Array.from(boardEl.children).forEach(cell => {
-      // যে ঘরে জুসের গ্লাস (🍹) থাকবে, সেখান থেকে ফলের ছবি সরিয়ে শুধু গ্লাসটি স্থির রাখা
-      if (cell.textContent.includes('🍹')) {
-        cell.querySelectorAll('.fruit-img, .booster-img').forEach(img => img.remove());
-        Array.from(cell.children).forEach(el => {
-          if (el.textContent.includes('🍹')) {
-            el.style.cssText = 'font-size:36px !important;width:100% !important;height:100% !important;display:flex !important;align-items:center !important;justify-content:center !important;line-height:1 !important;';
-          }
-        });
-      }
-    });
-  }, 100);
-})();
-
-// === গ্লাস লেভেল ফিক্স (লাফালাফি ও কোণার ভুল ঘর বন্ধ) ===
-(function() {
-  const GLASS_SVG = `
-    <div class="juice-item svg-glass-wrap" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:none;transform:none;">
-      <svg viewBox="0 0 64 64" width="82%" height="82%" style="filter:drop-shadow(0 3px 4px rgba(0,0,0,0.45));overflow:visible;">
-        <path d="M36 18 L46 4 L50 6 L40 20 Z" fill="#ff2a85"/>
-        <path d="M16 18 L48 18 L43 56 C42.5 59 40 60 37 60 L27 60 C24 60 21.5 59 21 56 Z" fill="rgba(255,255,255,0.35)" stroke="#ffffff" stroke-width="2.5"/>
-        <path d="M18.5 28 L45.5 28 L41.5 54 C41 56.5 39.5 57.5 37 57.5 L27 57.5 C24.5 57.5 23 56.5 22.5 54 Z" fill="#ff9f1c"/>
-        <ellipse cx="32" cy="28" rx="13.5" ry="3.5" fill="#ffbf69"/>
-        <circle cx="24" cy="18" r="8" fill="#ff9f1c" stroke="#fff" stroke-width="1.5"/>
-        <rect x="25" y="33" width="8" height="8" rx="2" fill="rgba(255,255,255,0.65)" transform="rotate(15 29 37)"/>
-      </svg>
+  const BOARD_GLASS_HTML = `
+    <div class="juice-item svg-glass-wrap" style="width:82%;height:82%;margin:auto;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:none;transform:none;">
+      ${GLASS_SVG_INNER}
     </div>
   `;
 
-  const isPlayableCell = (r, c, cell) => {
-    if (!cell || grid[r]?.[c] === -2) return false;
-    if (cell.classList.contains('void') || cell.classList.contains('hole')) return false;
-    if (getComputedStyle(cell).backgroundColor === 'rgba(0, 0, 0, 0)') return false;
-    return true;
-  };
+  function flyGlassToScoreboard(cell) {
+    const targetBox = document.getElementById('mission-icon-badge') || document.getElementById('target');
+    if (!cell || !targetBox) return;
 
-  // লেভেল শুরুতে শুধু খেলার যোগ্য উপরের ঘরগুলোতে গ্লাস বসানো
-  const _origInitGlassClean = typeof initBoardData === 'function' ? initBoardData : null;
-  if (_origInitGlassClean) {
+    const s = cell.getBoundingClientRect();
+    const d = targetBox.getBoundingClientRect();
+    const sx = s.left + s.width / 2, sy = s.top + s.height / 2;
+    const ex = d.left + d.width / 2, ey = d.top + d.height / 2;
+
+    const flyer = document.createElement('div');
+    flyer.style.cssText = `position:fixed;left:${sx}px;top:${sy}px;width:42px;height:42px;z-index:10015;pointer-events:none;transform:translate(-50%,-50%);`;
+    flyer.innerHTML = GLASS_SVG_INNER;
+    document.body.appendChild(flyer);
+
+    flyer.animate([
+      { transform: 'translate(-50%, -50%) scale(1)', offset: 0 },
+      { transform: 'translate(-50%, calc(-50% + 36px)) scale(1.18)', offset: 0.25 },
+      { transform: `translate(calc(-50% + ${ex - sx}px), calc(-50% + ${ey - sy}px)) scale(0.85)`, offset: 1 }
+    ], { duration: 900, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => {
+      flyer.remove();
+      if (typeof playSound === 'function') playSound('collectTop');
+    };
+  }
+
+  // ১. লেভেল শুরুতে সঠিক খোলা ঘরে ৩টি গ্লাস বসানো
+  const _origInitClean = typeof initBoardData === 'function' ? initBoardData : null;
+  if (_origInitClean) {
     initBoardData = function(lvl) {
-      _origInitGlassClean.apply(this, arguments);
+      _origInitClean.apply(this, arguments);
       if (missionType === 'juice') {
-        setTimeout(() => {
-          for (let r = 0; r < ROWS; r++) {
-            for (let c = 0; c < COLS; c++) {
-              if (grid[r][c] === 88 || grid[r][c] === 99) {
-                grid[r][c] = Math.floor(Math.random() * activeTypes);
-              }
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (grid[r][c] === 88 || grid[r][c] === 99) {
+              grid[r][c] = Math.floor(Math.random() * activeTypes);
             }
           }
-          let placed = 0;
-          [1, 3, 5].forEach(c => {
-            const cell = boardEl?.children[c];
-            if (isPlayableCell(0, c, cell)) {
-              grid[0][c] = 88;
-              crates[0][c] = 0; jelly[0][c] = 0; cement[0][c] = 0;
-              placed++;
-            }
-          });
-          frostLeft = placed;
-          if (typeof drawBoard === 'function') drawBoard();
-          if (typeof updUI === 'function') updUI();
-        }, 50);
+        }
+        // উপরের সারির খোলা কলামগুলো (যেমন ২, ৪, ৬ বা ১, ৩, ৫) খুঁজে গ্লাস বসানো
+        const openTopCols = [];
+        for (let c = 0; c < COLS; c++) {
+          if (grid[0][c] !== -2) openTopCols.push(c);
+        }
+        let placed = 0;
+        openTopCols.slice(0, 3).forEach(c => {
+          grid[0][c] = 88;
+          crates[0][c] = 0; jelly[0][c] = 0; cement[0][c] = 0;
+          placed++;
+        });
+        frostLeft = placed;
+        if (typeof drawBoard === 'function') drawBoard();
+        if (typeof updUI === 'function') updUI();
       }
     };
   }
 
-  // গ্লাস স্থির রাখা (যাতে একদমই না লাফায়)
-  setInterval(function() {
-    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
+  // ২. মূল drawBoard-এর ভেতরেই গ্লাস রেন্ডার করা (কোনো আলাদা ওভাররাইট ছাড়াই)
+  const _origDrawClean = typeof drawBoard === 'function' ? drawBoard : null;
+  if (_origDrawClean) {
+    drawBoard = function() {
+      _origDrawClean.apply(this, arguments);
+      if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
 
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = boardEl.children[r * COLS + c];
+          if (!cell || grid[r][c] === -2) continue;
+
+          if (grid[r][c] === 88) {
+            if (!cell.querySelector('.svg-glass-wrap')) {
+              cell.innerHTML = `<div class="cell-inner">${BOARD_GLASS_HTML}</div>`;
+            }
+          }
+        }
+      }
+    };
+  }
+
+  // ৩. স্কোরবোর্ডে একই গ্লাস রাখা এবং একদম নিচের সারি (r === ROWS - 1) থেকে গ্লাস সংগ্রহ করা
+  setInterval(function() {
+    if (typeof missionType !== 'undefined' && missionType === 'juice') {
+      const badge = document.getElementById('mission-icon-badge');
+      if (badge && !badge.querySelector('.score-glass-svg')) {
+        badge.innerHTML = `<div class="score-glass-svg" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;">${GLASS_SVG_INNER}</div>`;
+      }
+      const tEl = document.getElementById('target');
+      if (tEl && tEl.innerHTML.includes('🍹')) {
+        const rem = typeof frostLeft !== 'undefined' ? Math.max(0, frostLeft) : 0;
+        tEl.innerHTML = `<div class="score-glass-svg" style="width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;">${GLASS_SVG_INNER}</div> <span>${rem}</span>`;
+      }
+    }
+
+    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
+    if (typeof busy !== 'undefined' && busy) return;
+
+    let needRedraw = false;
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const cell = boardEl.children[r * COLS + c];
-        if (!cell) continue;
+        if (!cell || grid[r][c] === -2) continue;
 
-        // ফাঁকা বা কাটা কোণার ঘরে ভুল করে গ্লাস চলে গেলে তা সরিয়ে দেওয়া
-        if (!isPlayableCell(r, c, cell)) {
-          if (grid[r][c] === 88 || grid[r][c] === 99) grid[r][c] = -2;
-          if (cell.querySelector('.svg-glass-wrap, .juice-item, .glass-item')) {
-            cell.innerHTML = '';
-          }
-          continue;
+        // একদম নিচের সারিতে (r === ROWS - 1) গ্লাস নামলে নিচ দিয়ে বের হয়ে স্কোরবোর্ডে যাবে
+        if (grid[r][c] === 88 && r === ROWS - 1) {
+          flyGlassToScoreboard(cell);
+          grid[r][c] = Math.floor(Math.random() * activeTypes);
+          if (typeof frostLeft !== 'undefined' && frostLeft > 0) frostLeft--;
+          if (typeof score !== 'undefined') score += 200;
+          if (typeof updUI === 'function') updUI();
+          if (typeof checkEnd === 'function') checkEnd();
+          needRedraw = true;
         }
-
-        if (grid[r][c] === 88) {
-          // যদি ইতিমধ্যেই আমাদের SVG গ্লাস বসানো থাকে, তবে আর স্পর্শ করবে না (লাফানো বন্ধ হবে)
-          if (!cell.querySelector('.svg-glass-wrap')) {
-            cell.innerHTML = `<div class="cell-inner">${GLASS_SVG}</div>`;
-          }
-        } else if (cell.querySelector('.svg-glass-wrap')) {
-          cell.innerHTML = '<div class="cell-inner"></div>';
-          if (typeof drawBoard === 'function') drawBoard();
+        // কোনো ঘর খালি (-1) পড়ে থাকলে নতুন ফল ভরে দেওয়া
+        else if (grid[r][c] < 0 && (typeof frostLeft === 'undefined' || frostLeft > 0)) {
+          grid[r][c] = Math.floor(Math.random() * activeTypes);
+          needRedraw = true;
         }
       }
     }
-  }, 80);
+    if (needRedraw && typeof drawBoard === 'function') drawBoard();
+  }, 150);
 })();
