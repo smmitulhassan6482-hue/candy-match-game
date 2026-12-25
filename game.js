@@ -4809,70 +4809,66 @@ setInterval(function() {
     }
   }, 450);
 })();
-// ১. খেলার মাঝখানে (Moves > 0 থাকলে) কোনো ঘর খালি থাকতে না দেওয়া
-// ২. লেভেল শেষে ফলগুলো সরাসরি গায়েব না হয়ে ঘুরতে ঘুরতে মাঝের বুস্টারের ভেতর টেনে নেওয়া
+// ১. গ্লাস নিচে নামলেই সংগ্রহ হওয়া (ডায়মন্ড বা যেকোনো শেপে)
+// ২. বুস্টারের ঘূর্ণন ধীরে ও স্পষ্টভাবে দেখানো
 (function() {
-  // পুরোনো যে কোডটি সরাসরি ফল মুছে ফেলছিল, সেটির বদলে সুন্দর ঘূর্ণন অ্যানিমেশন দেওয়া
-  let vortexTriggered = false;
+  let vortexDone = false;
 
   setInterval(function() {
     if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
 
-    const curMoves = typeof moves !== 'undefined' ? moves : 0;
-    const curFrost = typeof frostLeft !== 'undefined' ? frostLeft : 1;
-
-    // লেভেল চলাকালীন (Moves > 0 এবং টার্গেট > 0 থাকলে) কোনো ঘর খালি থাকলে সাথে সাথে ফল ভরা
-    if (curMoves > 0 && curFrost > 0 && (typeof busy === 'undefined' || !busy)) {
-      vortexTriggered = false;
-      let filled = false;
+    // গ্লাস লেভেলে (missionType === 'juice') বোর্ডের যেকোনো নিচের প্রান্তে গ্লাস এলেই সংগ্রহ করা
+    if (typeof missionType !== 'undefined' && missionType === 'juice' && typeof frostLeft !== 'undefined' && frostLeft > 0) {
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
-          const cell = boardEl.children[r * COLS + c];
-          if (!cell) continue;
-          const isVoid = cell.classList.contains('void') || cell.classList.contains('hole') || grid[r][c] === -2;
-          const isBlocker = (crates[r]?.[c] > 0) || (cement[r]?.[c] > 0);
-          const isJuice = (grid[r][c] === 88 || grid[r][c] === 99 || cell.querySelector('.juice-item'));
-
-          if (!isVoid && !isBlocker && !isJuice && (grid[r][c] < 0 || !cell.querySelector('.fruit-img'))) {
-            grid[r][c] = Math.floor(Math.random() * activeTypes);
-            filled = true;
+          if (grid[r][c] === 88 || grid[r][c] === 99) {
+            const isBottomEdge = (r === ROWS - 1) || (grid[r + 1]?.[c] === -2);
+            if (isBottomEdge && (typeof busy === 'undefined' || !busy)) {
+              const cell = boardEl.children[r * COLS + c];
+              if (cell && typeof window.flyToTarget === 'function') {
+                window.flyToTarget(cell, '🍹', '🍹');
+              }
+              grid[r][c] = -1;
+              frostLeft = Math.max(0, frostLeft - 1);
+              if (typeof updUI === 'function') updUI();
+              if (typeof drawBoard === 'function') drawBoard();
+            }
           }
         }
       }
-      if (filled && typeof drawBoard === 'function') drawBoard();
     }
 
-    // লেভেল জেতার পর (Moves === 0 এবং টার্গেট === 0) ফলগুলো ঘুরতে ঘুরতে মাঝের সুপার বুস্টারে যাওয়া
-    if (curMoves <= 0 && curFrost <= 0 && !vortexTriggered) {
-      vortexTriggered = true;
+    // লেভেল জেতার পর বুস্টারের ঘূর্ণন ধীরে (1.4 সেকেন্ড) এবং স্পষ্টভাবে চালানো
+    const curMoves = typeof moves !== 'undefined' ? moves : 0;
+    const curFrost = typeof frostLeft !== 'undefined' ? frostLeft : 1;
+
+    if (curMoves > 0 || curFrost > 0) {
+      vortexDone = false;
+    } else if (curMoves <= 0 && curFrost <= 0 && !vortexDone) {
+      vortexDone = true;
       const bRect = boardEl.getBoundingClientRect();
       const cx = bRect.left + bRect.width / 2;
       const cy = bRect.top + bRect.height / 2;
 
-      const allFruits = boardEl.querySelectorAll('.fruit-img, .booster-img');
-      allFruits.forEach((img, idx) => {
+      const items = boardEl.querySelectorAll('.fruit-img, .booster-img');
+      items.forEach((img, idx) => {
         const rect = img.getBoundingClientRect();
-        const fx = rect.left + rect.width / 2;
-        const fy = rect.top + rect.height / 2;
-        const dx = cx - fx;
-        const dy = cy - fy;
+        const dx = cx - (rect.left + rect.width / 2);
+        const dy = cy - (rect.top + rect.height / 2);
 
-        // প্রতিটি ফল ঘুরতে ঘুরতে মাঝের সুপার বুস্টারের ভেতর মিশে যাবে
         img.style.zIndex = '9999';
         const anim = img.animate([
           { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1 },
-          { transform: `translate(${dx * 0.45}px, ${dy * 0.45}px) rotate(240deg) scale(0.85)`, opacity: 1, offset: 0.5 },
-          { transform: `translate(${dx}px, ${dy}px) rotate(540deg) scale(0.1)`, opacity: 0 }
+          { transform: `translate(${dx * 0.4}px, ${dy * 0.4}px) rotate(360deg) scale(0.95)`, opacity: 1, offset: 0.45 },
+          { transform: `translate(${dx * 0.85}px, ${dy * 0.85}px) rotate(720deg) scale(0.65)`, opacity: 0.9, offset: 0.85 },
+          { transform: `translate(${dx}px, ${dy}px) rotate(900deg) scale(0.15)`, opacity: 0 }
         ], {
-          duration: 650 + (idx % 8) * 45,
-          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          duration: 1350 + (idx % 6) * 80,
+          easing: 'ease-in-out',
           fill: 'forwards'
         });
-
-        anim.onfinish = () => {
-          img.remove();
-        };
+        anim.onfinish = () => img.remove();
       });
     }
-  }, 180);
+  }, 220);
 })();
