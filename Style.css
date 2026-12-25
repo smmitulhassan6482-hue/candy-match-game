@@ -1244,24 +1244,6 @@
   will-change: transform;
 }
 body.hide-guide #guide-hand { display: none !important; opacity: 0 !important; pointer-events: none !important; }
-// ভিডিওর মতো সাদা-গোলাপি আলো ও উজ্জ্বল সবুজ-সাদা ক্রস লেজার
-const bRect = b.cell.getBoundingClientRect();
-const cx = bRect.left + bRect.width / 2;
-const cy = bRect.top + bRect.height / 2;
-
-const wGlow = document.createElement('div');
-wGlow.className = 'white-blast-glow';
-wGlow.style.left = cx + 'px';
-wGlow.style.top = cy + 'px';
-document.body.appendChild(wGlow);
-setTimeout(() => wGlow.remove(), 360);
-
-const lh = document.createElement('div');
-lh.className = 'cross-laser-h';
-lh.style.left = cx + 'px';
-lh.style.top = cy + 'px';
-document.body.appendChild(lh);
-setTimeout(() => lh.remove(), 330);
 
 if (!b.isRkt || Math.random() > 0.4) {
   const lv = document.createElement('div');
