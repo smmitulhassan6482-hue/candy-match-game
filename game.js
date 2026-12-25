@@ -2318,3 +2318,245 @@ function claimDailyBoosterGift() {
     }, true);
   }
 })();
+// === ১. বোনাস ঘূর্ণিঝড়ের সাদা বাষ্প/ধোঁয়া + ২. রকেটের রঙিন লম্বা লেজ + ৩. অটো মুভ অপশন ===
+(function() {
+  // ১. বোনাস বুস্টার ঘোরার সময় চারপাশে বাস্তব বাষ্পের মতো সাদা-রঙিন ধোঁয়া ওড়া
+  const _origCheckEndVapor = typeof checkEnd === 'function' ? checkEnd : null;
+  if (_origCheckEndVapor) {
+    checkEnd = async function() {
+      if (typeof frostLeft !== 'undefined' && frostLeft <= 0 && typeof moves !== 'undefined' && moves > 0 && boardEl) {
+        const smoke = document.createElement('canvas');
+        smoke.width = 300; smoke.height = 300;
+        smoke.className = 'vortex-smoke';
+        const ctx = smoke.getContext('2d');
+        const tints = ['rgba(255,255,255,0.22)', 'rgba(186,230,253,0.18)', 'rgba(254,240,138,0.14)', 'rgba(244,114,182,0.13)'];
+        boardEl.style.position = 'relative';
+        boardEl.appendChild(smoke);
+
+        let phase = 0;
+        function renderLiveVapor() {
+          if (!smoke.isConnected) return;
+          ctx.clearRect(0, 0, 300, 300);
+          phase -= 0.045;
+          for (let step = 0; step < 520; step++) {
+            const ratio = step / 520;
+            const armIdx = step % 4;
+            const base = (Math.PI * 2 * armIdx) / 4;
+            const wave = Math.sin(ratio * 9 + phase * 2.5 + armIdx) * 8;
+            const dist = 16 + ratio * 114 + wave;
+            const theta = base + ratio * 4.6 + phase;
+            const px = 150 + Math.cos(theta) * dist;
+            const py = 150 + Math.sin(theta) * dist;
+            const pulse = 1 + Math.sin(step * 0.2 + phase * 3) * 0.22;
+            const rad = (1 - ratio * 0.62) * 24 * pulse;
+
+            const grad = ctx.createRadialGradient(px, py, 0, px, py, rad);
+            grad.addColorStop(0, tints[armIdx]);
+            grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(px, py, rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          requestAnimationFrame(renderLiveVapor);
+        }
+        renderLiveVapor();
+
+        setTimeout(() => {
+          if (smoke.isConnected) {
+            smoke.classList.add('vortex-vanish');
+            setTimeout(() => smoke.remove(), 700);
+          }
+        }, 1600);
+      }
+      return _origCheckEndVapor.apply(this, arguments);
+    };
+  }
+
+  // ২. রকেটের পেছন থেকে লম্বা ও ঝলমলে রঙিন আলোর লেজ (Rainbow Ribbon Trail)
+  window.flyRkt = function(c1, c2) {
+    playSound('rocket');
+    return new Promise(ok => {
+      if (!c1 || !c2) return ok();
+      const a = c1.getBoundingClientRect(), b = c2.getBoundingClientRect();
+      if (!a.width || !b.width) return ok();
+
+      const sx = a.left + a.width / 2, sy = a.top + a.height / 2;
+      const ex = b.left + b.width / 2, ey = b.top + b.height / 2;
+
+      const sprite = document.createElement('img');
+      sprite.src = SP_IMGS[4] || 'Roket blast.PNG';
+      sprite.style.cssText = 'position:fixed;left:0px;top:0px;width:52px;height:52px;object-fit:contain;z-index:10006;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.5));';
+      document.body.appendChild(sprite);
+
+      const trailCanvas = document.createElement('canvas');
+      trailCanvas.width = window.innerWidth;
+      trailCanvas.height = window.innerHeight;
+      trailCanvas.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:10005;';
+      document.body.appendChild(trailCanvas);
+      const ctx = trailCanvas.getContext('2d');
+
+      const dx = ex - sx, dy = ey - sy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const nx = -dy / dist, ny = dx / dist;
+      const curveDir = (sx > ex) ? 1 : -1;
+      const arcOffset = Math.min(65, Math.max(32, dist * 0.3)) * curveDir;
+      const ctrlX = sx + dx * 0.5 + nx * arcOffset;
+      const ctrlY = sy + dy * 0.5 + ny * arcOffset;
+
+      const duration = 900, startTime = performance.now();
+      let prevX = sx, prevY = sy;
+      const points = [];
+      const rainbow = ['#ff2a85', '#fde047', '#00e5ff', '#4ade80', '#a855f7', '#fb923c'];
+
+      function animateRocket(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        let curX, curY, angleDeg;
+
+        if (p < 0.35) {
+          const sp = p / 0.35;
+          const spinAng = sp * Math.PI * 2;
+          curX = sx - Math.sin(spinAng) * 9;
+          curY = sy - (1 - Math.cos(spinAng)) * 8;
+          angleDeg = sp * 360;
+        } else {
+          const fp = (p - 0.35) / 0.65;
+          const ease = fp * fp * (3 - 2 * fp);
+          const inv = 1 - ease;
+          curX = inv * inv * sx + 2 * inv * ease * ctrlX + ease * ease * ex;
+          curY = inv * inv * sy + 2 * inv * ease * ctrlY + ease * ease * ey;
+          angleDeg = Math.atan2(curY - prevY, curX - prevX) * (180 / Math.PI) + 45;
+        }
+
+        sprite.style.transform = `translate(${curX - 26}px, ${curY - 26}px) rotate(${angleDeg}deg)`;
+
+        const moveRad = (angleDeg - 45) * (Math.PI / 180);
+        const tailX = curX - Math.cos(moveRad) * 18;
+        const tailY = curY - Math.sin(moveRad) * 18;
+        points.push({ x: tailX, y: tailY, time: now });
+
+        ctx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+        for (let i = 1; i < points.length; i++) {
+          const age = now - points[i].time;
+          if (age > 450) continue; // ৪৫০ms পর্যন্ত লম্বা রঙিন লেজ থাকবে
+          const alpha = 1 - age / 450;
+          const col = rainbow[i % rainbow.length];
+
+          ctx.beginPath();
+          ctx.moveTo(points[i - 1].x, points[i - 1].y);
+          ctx.lineTo(points[i].x, points[i].y);
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.lineWidth = 11 * alpha;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          // মাঝখানে উজ্জ্বল সাদা আলোর রেখা
+          ctx.beginPath();
+          ctx.moveTo(points[i - 1].x, points[i - 1].y);
+          ctx.lineTo(points[i].x, points[i].y);
+          ctx.strokeStyle = '#ffffff';
+          ctx.globalAlpha = alpha;
+          ctx.lineWidth = 4 * alpha;
+          ctx.stroke();
+        }
+
+        prevX = curX; prevY = curY;
+
+        if (p < 1) {
+          requestAnimationFrame(animateRocket);
+        } else {
+          sprite.remove();
+          trailCanvas.remove();
+          playSound('pop');
+          ok();
+        }
+      }
+      requestAnimationFrame(animateRocket);
+    });
+  };
+
+  // ৩. বোর্ডে একটিও ফল ম্যাচ করার অপশন না থাকলে অটো-শাফল ও অপশন তৈরি
+  setInterval(async function() {
+    const gScr = document.getElementById('game-screen');
+    const isGameActive = gScr && (gScr.classList.contains('active') || gScr.style.display === 'flex');
+    if (!isGameActive || (typeof busy !== 'undefined' && busy)) return;
+    if (typeof frostLeft !== 'undefined' && frostLeft <= 0) return;
+    if (typeof grid === 'undefined' || !grid.length) return;
+
+    if (typeof hasValidMove === 'function' && !hasValidMove()) {
+      if (typeof shuffleBoard === 'function') {
+        await shuffleBoard();
+      }
+      if (!hasValidMove() && typeof ensureValidMove === 'function') {
+        ensureValidMove();
+        if (typeof drawBoard === 'function') drawBoard();
+      }
+    }
+  }, 850);
+})();
+// === বক্স, বরফ বা সিমেন্টে ঘেরা বোর্ডে জায়গা খুলে নিশ্চিত মুভ তৈরি ===
+(function() {
+  function openSpaceAndGuaranteeMove() {
+    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
+    if (typeof hasValidMove === 'function' && hasValidMove()) return;
+
+    // বোর্ডে পাশাপাশি থাকা ৩টি ঘর খুঁজব (যার মধ্যে বক্স/বরফ থাকলে ২-৩টি সরিয়ে জায়গা করে দেওয়া হবে)
+    for (let r = 1; r < ROWS - 1; r++) {
+      for (let c = 0; c < COLS - 2; c++) {
+        if (grid[r][c] >= 0 && grid[r][c + 1] >= 0 && grid[r][c + 2] >= 0) {
+          // উপরে বা নিচে সোয়াইপ করার জন্য ১টি ঘর দেখা
+          const rSwap = (r > 0 && grid[r - 1][c + 2] >= 0) ? r - 1 :
+                        (r + 1 < ROWS && grid[r + 1][c + 2] >= 0) ? r + 1 : -1;
+
+          if (rSwap !== -1) {
+            const cellsToOpen = [[r, c], [r, c + 1], [r, c + 2], [rSwap, c + 2]];
+            let removedBlockers = 0;
+
+            cellsToOpen.forEach(([rr, cc]) => {
+              if (crates[rr]?.[cc] > 0) { crates[rr][cc] = 0; removedBlockers++; }
+              if (cement[rr]?.[cc] > 0) { cement[rr][cc] = 0; removedBlockers++; }
+              if (jelly[rr]?.[cc] > 0) { jelly[rr][cc] = 0; removedBlockers++; }
+              if (hiddenToys[rr]?.[cc]) { hiddenToys[rr][cc] = ''; }
+            });
+
+            // যতগুলো বক্স/বরফ সরানো হলো, উপরের টার্গেট সংখ্যাও ঠিক ততগুলো কমিয়ে দেওয়া
+            if (removedBlockers > 0 && typeof frostLeft !== 'undefined') {
+              frostLeft = Math.max(1, frostLeft - removedBlockers);
+            }
+
+            // ওই খোলা জায়গায় নিশ্চিত ১টি সোয়াইপ ম্যাচ বসিয়ে দেওয়া
+            const f = Math.floor(Math.random() * activeTypes);
+            grid[r][c] = f;
+            grid[r][c + 1] = f;
+            grid[rSwap][c + 2] = f;
+            grid[r][c + 2] = (f + 1) % activeTypes;
+
+            if (typeof drawBoard === 'function') drawBoard();
+            if (typeof updUI === 'function') updUI();
+            return;
+          }
+        }
+      }
+    }
+  }
+
+  // লেভেল শুরু হওয়ার সাথে সাথেই চেক করবে
+  const _origInitSpace = typeof initBoardData === 'function' ? initBoardData : null;
+  if (_origInitSpace) {
+    initBoardData = function(lvl) {
+      _origInitSpace.apply(this, arguments);
+      setTimeout(openSpaceAndGuaranteeMove, 80);
+    };
+  }
+
+  // খেলার মাঝেও কখনো বক্স বা বরফে আটকে গেলে ০.৭ সেকেন্ডের মধ্যে জায়গা খুলে দেবে
+  setInterval(function() {
+    const gScr = document.getElementById('game-screen');
+    const isGameActive = gScr && (gScr.classList.contains('active') || gScr.style.display === 'flex');
+    if (!isGameActive || (typeof busy !== 'undefined' && busy)) return;
+    if (typeof frostLeft !== 'undefined' && frostLeft <= 0) return;
+
+    openSpaceAndGuaranteeMove();
+  }, 700);
+})();
