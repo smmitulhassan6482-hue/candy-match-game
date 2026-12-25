@@ -1763,3 +1763,25 @@ if (!b.isRkt || Math.random() > 0.4) {
   font-size: 26px !important;
   font-weight: 900 !important;
 }
+/* জুসের গ্লাস ও সব ফলের আকার সমান বড় রাখা এবং অকারণে লাফানো বন্ধ করা */
+#board .fruit-wrap {
+  animation: none !important;
+}
+
+.juice-item {
+  font-size: 38px !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+}
+
+#board .cell img {
+  width: 132% !important;
+  height: 132% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
