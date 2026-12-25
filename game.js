@@ -4579,3 +4579,35 @@ setInterval(function() {
     }
   }, 80);
 })();
+// updUI চলার সাথে সাথেই (০ মিলিসেকেন্ডে) ❄️ সরিয়ে স্টিকার বসানো যাতে এক ঝলকও বরফ না দেখায়
+(function() {
+  const STICKERS = ['💎', '⚽️', '💐', '🎾', '🦆', '🦄', '🍫', '🤡'];
+
+  const forceStickerInTarget = () => {
+    const tEl = document.getElementById('target');
+    if (!tEl) return;
+    if (tEl.innerHTML.includes('❄️')) {
+      const lvl = typeof selLvl !== 'undefined' ? selLvl : 1;
+      const st = (typeof currentToy !== 'undefined' && STICKERS.includes(currentToy))
+        ? currentToy
+        : STICKERS[(lvl - 1) % STICKERS.length];
+      const rem = typeof frostLeft !== 'undefined' ? Math.max(0, frostLeft) : 0;
+      tEl.innerHTML = `<span style="font-size:28px;line-height:1;">${st}</span> <span>${rem}</span>`;
+    }
+  };
+
+  // মূল updUI ফাংশনকে র‍্যাপ করা যাতে বরফ দেখানোর কোনো সুযোগই না পায়
+  const _origUpdNoIce = typeof updUI === 'function' ? updUI : null;
+  if (_origUpdNoIce) {
+    updUI = function() {
+      _origUpdNoIce.apply(this, arguments);
+      forceStickerInTarget();
+    };
+  }
+
+  // MutationObserver দিয়ে নিশ্চিত করা যে DOM-এ ❄️ ঢোকার আগেই তা স্টিকারে বদলে যাবে
+  const tBox = document.getElementById('target');
+  if (tBox) {
+    new MutationObserver(forceStickerInTarget).observe(tBox, { childList: true, subtree: true, characterData: true });
+  }
+})();
