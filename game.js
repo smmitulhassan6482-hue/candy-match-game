@@ -2560,31 +2560,8 @@ function claimDailyBoosterGift() {
     openSpaceAndGuaranteeMove();
   }, 700);
 })();
-// === আসল ফলের ছবি কেটে খাঁজকাটা বাস্তব ফলের টুকরো তৈরির ইফেক্ট ===
-(function() {
-  // ফলের আসল ছবিগুলো আগে থেকেই মেমোরিতে লোড রাখা
-  const _fruitImgCache = [];
-  if (typeof RAW_FRUITS !== 'undefined') {
-    RAW_FRUITS.forEach((src, idx) => {
-      const im = new Image();
-      im.src = src;
-      _fruitImgCache[idx] = im;
-    });
-  }
 
-  // খাঁজকাটা ও বাঁকানো বাস্তব ফলের ফালির শেপ (চারকোনা নয়)
-  const JAGGED_WEDGES = [
-    [[0.5, 0.5], [0.15, 0.2], [0.35, 0.08], [0.55, 0.12], [0.62, 0.32]],
-    [[0.5, 0.5], [0.55, 0.12], [0.82, 0.22], [0.9, 0.48], [0.7, 0.55]],
-    [[0.5, 0.5], [0.88, 0.48], [0.82, 0.78], [0.58, 0.9], [0.48, 0.72]],
-    [[0.5, 0.5], [0.55, 0.88], [0.25, 0.85], [0.12, 0.62], [0.3, 0.52]],
-    [[0.5, 0.5], [0.12, 0.58], [0.14, 0.28], [0.36, 0.35]],
-    [[0.35, 0.35], [0.68, 0.32], [0.72, 0.68], [0.38, 0.72]]
-  ];
-
-  const PULP_COLORS = ['#ffe4e6', '#ffedd5', '#dbeafe', '#fefce8'];
-
-  // === পরিষ্কার ও প্রাকৃতিক ফলের টুকরো ও জুস স্প্ল্যাটার (কোনো কাঁচের দাগ ছাড়াই) ===
+  // === ছবির মতো ফলের ফালি (খোসা + ভেতরের কোয়া), খোসার টুকরো ও রসের ফোঁটা ===
 window.blastFX = function(cell, fIdx, pts = 10) {
   if (!cell) return;
 
@@ -2602,12 +2579,12 @@ window.blastFX = function(cell, fIdx, pts = 10) {
   // ১. পয়েন্ট ভেসে ওঠা
   const tx = document.createElement('div');
   tx.textContent = pts;
-  tx.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;color:#ffffff;font-weight:900;font-size:16px;-webkit-text-stroke:1.2px #7f1d1d;text-shadow:0 2px 4px rgba(0,0,0,0.65);pointer-events:none;z-index:10018;`;
+  tx.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;color:#ffffff;font-weight:900;font-size:17px;-webkit-text-stroke:1.2px #7f1d1d;text-shadow:0 2px 4px rgba(0,0,0,0.65);pointer-events:none;z-index:10018;`;
   document.body.appendChild(tx);
   tx.animate([
     { transform: 'translate(-50%,-50%) scale(0.8)', opacity: 1 },
-    { transform: 'translate(-50%,-150%) scale(1.15)', opacity: 0 }
-  ], { duration: 600, easing: 'ease-out' }).onfinish = () => tx.remove();
+    { transform: 'translate(-50%,-150%) scale(1.2)', opacity: 0 }
+  ], { duration: 680, easing: 'ease-out' }).onfinish = () => tx.remove();
 
   // ২. কাঠের বক্স ভাঙলে বাদামি কাঠের টুকরো
   if (fIdx < 0) {
@@ -2620,60 +2597,89 @@ window.blastFX = function(cell, fIdx, pts = 10) {
       const dy2 = (i === 1 || i === 4) ? (dy1 + 26) : (dy1 * 1.15);
       const spin = (Math.random() > 0.5 ? 1 : -1) * 140;
 
-      wood.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:14px;height:8px;background:linear-gradient(180deg,#d97706,#92400e);border:1px solid #451a03;border-radius:3px;pointer-events:none;z-index:10015;`;
+      wood.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:15px;height:9px;background:linear-gradient(180deg,#d97706,#92400e);border:1.5px solid #451a03;border-radius:3px;pointer-events:none;z-index:10015;`;
       document.body.appendChild(wood);
       wood.animate([
         { transform: 'translate(-50%,-50%) scale(1) rotate(0deg)', opacity: 1 },
         { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy2}px)) scale(0.6) rotate(${spin}deg)`, opacity: 0 }
-      ], { duration: 650, easing: 'ease-out' }).onfinish = () => wood.remove();
+      ], { duration: 720, easing: 'ease-out' }).onfinish = () => wood.remove();
     }
     return;
   }
 
-  // ৩. ফলের রঙ অনুযায়ী প্রাকৃতিক অর্ধচন্দ্রাকৃতি ও গোল রসালো টুকরো (কোনো চারকোনা দাগ ছাড়াই)
-  const fruitPalettes = [
-    ['#ff1e42', '#e11d48', '#fb7185'], // 0: স্ট্রবেরি
-    ['#f97316', '#fb923c', '#facc15'], // 1: কমলা
-    ['#1d4ed8', '#3b82f6', '#60a5fa'], // 2: ব্লুবেরি
-    ['#16a34a', '#22c55e', '#84cc16']  // 3: সবুজ আপেল
-  ];
-  const cols = fruitPalettes[fIdx] || fruitPalettes[0];
+  // ৩. ছবির মতো প্রতিটি ফলের ৪ ধরনের অংশ (রসালো ফালি, বাঁকানো খোসা, ভেতরের শাঁস ও চকচকে রসের ফোঁটা)
+  const makeFruitParts = (skin, darkSkin, pulp, innerWhite, seedCol) => [
+    // ধরন ১: অর্ধচন্দ্রাকৃতি ফলের ফালি (খোসা + সাদা পর্দা + ভেতরের রসালো কোয়া)
+    `<svg viewBox="0 0 48 48" width="100%" height="100%">
+      <path d="M6 16 C12 36, 36 36, 42 16 Z" fill="${skin}" stroke="${darkSkin}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M9 17 C14 32, 34 32, 39 17 Z" fill="${innerWhite}"/>
+      <path d="M11 18 C15 29, 33 29, 37 18 Z" fill="${pulp}"/>
+      <path d="M24 18 L24 28 M17 18 L20 27 M31 18 L28 27" stroke="${innerWhite}" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`,
 
-  for (let i = 0; i < 8; i++) {
-    const bit = document.createElement('div');
-    const isChunk = i < 4; // ৪টি অর্ধচন্দ্রাকৃতি ফলের টুকরো + ৪টি গোল রসের ফোঁটা
-    const w = isChunk ? (12 + Math.random() * 5) : (7 + Math.random() * 4);
-    const h = isChunk ? (8 + Math.random() * 4) : w;
-    const ang = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.45;
+    // ধরন ২: বাঁকানো ফলের খোসার টুকরো (ভেতরের সাদা অংশসহ)
+    `<svg viewBox="0 0 48 48" width="100%" height="100%">
+      <path d="M8 14 C10 34, 34 38, 40 22 C32 26, 18 24, 14 12 Z" fill="${skin}" stroke="${darkSkin}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M12 14 C14 28, 30 31, 37 22 C30 24, 18 22, 14 12 Z" fill="${innerWhite}"/>
+    </svg>`,
+
+    // ধরন ৩: ত্রিকোণ রসালো ফলের টুকরো (বীজ/শাঁসসহ)
+    `<svg viewBox="0 0 48 48" width="100%" height="100%">
+      <path d="M24 8 L40 32 C30 38, 18 38, 8 32 Z" fill="${skin}" stroke="${darkSkin}" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M24 12 L36 30 C28 34, 20 34, 12 30 Z" fill="${pulp}"/>
+      <circle cx="24" cy="23" r="2" fill="${seedCol}"/><circle cx="19" cy="27" r="1.6" fill="${seedCol}"/><circle cx="29" cy="27" r="1.6" fill="${seedCol}"/>
+    </svg>`,
+
+    // ধরন ৪: চকচকে রসের ফোঁটা (Teardrop Juice Droplet)
+    `<svg viewBox="0 0 48 48" width="100%" height="100%">
+      <path d="M24 6 C24 6, 36 22, 36 31 A12 12 0 1 1 12 31 C12 22, 24 6, 24 6 Z" fill="${pulp}" stroke="${darkSkin}" stroke-width="1.6"/>
+      <ellipse cx="20" cy="28" rx="2.8" ry="5.5" transform="rotate(-18 20 28)" fill="#ffffff" opacity="0.85"/>
+    </svg>`
+  ];
+
+  const fruitSets = [
+    makeFruitParts('#ff1e42', '#991b1b', '#ff4d6d', '#ffe4e6', '#fde047'), // 0: স্ট্রবেরি
+    makeFruitParts('#f97316', '#c2410c', '#fb923c', '#fff7ed', '#fef08a'), // 1: কমলা
+    makeFruitParts('#1d4ed8', '#1e3a8a', '#3b82f6', '#dbeafe', '#93c5fd'), // 2: ব্লুবেরি
+    makeFruitParts('#16a34a', '#14532d', '#86efac', '#fefce8', '#78350f')  // 3: সবুজ আপেল
+  ];
+
+  const parts = fruitSets[fIdx] || fruitSets[1];
+  const totalParts = 7;
+
+  for (let i = 0; i < totalParts; i++) {
+    const piece = document.createElement('div');
+    const isDrop = (i % 4 === 3);
+    const pSize = isDrop ? (15 + Math.random() * 5) : (22 + Math.random() * 7);
+    const ang = (Math.PI * 2 * i) / totalParts + (Math.random() - 0.5) * 0.4;
     const dist = 24 + Math.random() * 20;
     const dx = Math.cos(ang) * dist;
     const dy1 = Math.sin(ang) * dist;
-    const dy2 = (i === 2 || i === 6) ? (dy1 + 28) : (dy1 * 1.15);
-    const spin = (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 140);
-    const col = cols[i % cols.length];
+    const isLightDrop = (i === 2 || i === 5);
+    const dy2 = isLightDrop ? (dy1 + 28 + Math.random() * 14) : (dy1 * 1.15);
+    const spin = (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 150);
 
-    bit.style.cssText = `
+    piece.style.cssText = `
       position: fixed;
       left: ${cx}px;
       top: ${cy}px;
-      width: ${w}px;
-      height: ${h}px;
-      background: radial-gradient(circle at 30% 30%, #ffffff 12%, ${col} 55%);
-      border-radius: ${isChunk ? '50% 50% 20% 20% / 80% 80% 20% 20%' : '50%'};
-      box-shadow: 0 2px 3px rgba(0,0,0,0.35);
+      width: ${pSize}px;
+      height: ${pSize}px;
+      filter: drop-shadow(0 3px 3px rgba(0,0,0,0.4));
       pointer-events: none;
       z-index: 10016;
     `;
-    document.body.appendChild(bit);
+    piece.innerHTML = parts[i % parts.length];
+    document.body.appendChild(piece);
 
-    bit.animate([
-      { transform: 'translate(-50%, -50%) scale(0.95) rotate(0deg)', opacity: 1, offset: 0 },
-      { transform: `translate(calc(-50% + ${dx * 0.78}px), calc(-50% + ${dy1}px)) scale(1.1) rotate(${spin * 0.5}deg)`, opacity: 1, offset: 0.45 },
-      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy2}px)) scale(0.55) rotate(${spin}deg)`, opacity: 0, offset: 1 }
+    piece.animate([
+      { transform: 'translate(-50%, -50%) scale(0.9) rotate(0deg)', opacity: 1, offset: 0 },
+      { transform: `translate(calc(-50% + ${dx * 0.8}px), calc(-50% + ${dy1}px)) scale(1.12) rotate(${spin * 0.45}deg)`, opacity: 1, offset: 0.45 },
+      { transform: `translate(calc(-50% + ${dx * 0.95}px), calc(-50% + ${dy1 + (dy2 - dy1) * 0.6}px)) scale(0.95) rotate(${spin * 0.78}deg)`, opacity: 0.9, offset: 0.75 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy2}px)) scale(0.6) rotate(${spin}deg)`, opacity: 0, offset: 1 }
     ], {
-      duration: 680 + Math.random() * 120,
+      duration: 780 + Math.random() * 140,
       easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)'
-    }).onfinish = () => bit.remove();
+    }).onfinish = () => piece.remove();
   }
 };
-})();
