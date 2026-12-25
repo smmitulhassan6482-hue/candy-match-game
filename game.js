@@ -2676,3 +2676,4 @@ window.blastFX = function(cell, fIdx, pts = 10) {
     }).onfinish = () => bit.remove();
   }
 };
+})();
