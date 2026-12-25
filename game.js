@@ -4890,3 +4890,76 @@ setInterval(function() {
     });
   }, 100);
 })();
+
+// === গ্লাস লেভেল (Juice Mission) ফিক্স ===
+(function() {
+  const _origInitGlassFix = typeof initBoardData === 'function' ? initBoardData : null;
+  if (_origInitGlassFix) {
+    initBoardData = function(lvl) {
+      _origInitGlassFix.apply(this, arguments);
+      
+      if (missionType === 'juice') {
+        let currentGlasses = 0;
+        // ১. বোর্ডের সব খোলা ঘর ঠিকমতো ফল দিয়ে ভরা এবং ভুল জায়গার গ্লাস রিসেট করা
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (grid[r][c] === 88 || grid[r][c] === 99) {
+              grid[r][c] = Math.floor(Math.random() * activeTypes);
+            }
+            if (grid[r][c] !== -2 && (grid[r][c] < 0 || grid[r][c] >= activeTypes)) {
+              grid[r][c] = Math.floor(Math.random() * activeTypes);
+            }
+          }
+        }
+
+        // ২. উপরের সারির যেসব ঘর খোলা আছে (কাটা বা -2 নয়), সেখানে গ্লাস বসানো
+        const targetGlassCount = frostLeft > 0 ? frostLeft : 2;
+        const validTopCols = [];
+        for (let c = 0; c < COLS; c++) {
+          if (grid[0][c] !== -2) validTopCols.push(c);
+        }
+
+        // মাঝখানের খোলা কলামগুলোতে গ্লাস বসানো
+        validTopCols.sort(() => Math.random() - 0.5);
+        const chosenCols = validTopCols.slice(0, Math.min(targetGlassCount, validTopCols.length));
+        
+        chosenCols.forEach(c => {
+          grid[0][c] = 88;
+          crates[0][c] = 0;
+          jelly[0][c] = 0;
+          cement[0][c] = 0;
+          currentGlasses++;
+        });
+
+        frostLeft = currentGlasses;
+        if (typeof drawBoard === 'function') drawBoard();
+        if (typeof updUI === 'function') updUI();
+      }
+    };
+  }
+
+  // ৩. গ্লাস সেলের ডিজাইন ও সাইজ ফলের মতো বড় ও স্পষ্ট রাখা এবং ফাঁকা ঘর বন্ধ করা
+  setInterval(function() {
+    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const cell = boardEl.children[r * COLS + c];
+        if (!cell) continue;
+
+        if (grid[r][c] === -2) continue;
+
+        // যদি গ্লাস (88) থাকে তবে সেটি বড় ও মাঝখানে দেখাবে
+        if (grid[r][c] === 88) {
+          if (!cell.querySelector('.fixed-glass-icon')) {
+            cell.innerHTML = '<div class="cell-inner"><div class="fixed-glass-icon" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:38px;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.4));">🍹</div></div>';
+          }
+        } 
+        // গ্লাস না থাকলে এবং ঘর ফাঁকা হয়ে গেলে সাথে সাথে ফল বসাবে
+        else if (grid[r][c] >= 0 && grid[r][c] < activeTypes && !cell.querySelector('.fruit-img') && !crates[r]?.[c] && !cement[r]?.[c]) {
+          if (typeof drawBoard === 'function') drawBoard();
+        }
+      }
+    }
+  }, 150);
+})();
