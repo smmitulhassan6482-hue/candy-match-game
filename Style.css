@@ -1786,4 +1786,23 @@ if (!b.isRkt || Math.random() > 0.4) {
   justify-content: center !important;
   line-height: 1 !important;
 }
+/* গ্লাস লেভেলে একই ঘরে গ্লাস ও ফলের লাফানো সম্পূর্ণ বন্ধ করা */
+.cell:has(.juice-item) .fruit-img,
+.cell:has(.juice-item) .fruit-wrap {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+.juice-item {
+  position: relative !important;
+  z-index: 20 !important;
+  font-size: 36px !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  animation: none !important;
+  transform: none !important;
+}
   
