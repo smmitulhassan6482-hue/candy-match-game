@@ -1928,3 +1928,271 @@ function claimDailyBoosterGift() {
   alert('🎁🎉 অভিনন্দন! আপনি গিফট বক্স থেকে 1x ' + won + ' জিতেছেন!');
   openGiftBoxModal();
 }
+// === ৪টি বুস্টারের সম্পূর্ণ ভিজ্যুয়াল ইফেক্ট (রকেট, বম্ব, ৫-কালার ও চিপস ব্লাস্ট) ===
+(function() {
+  // ১. বম্ব ব্লাস্ট ইফেক্ট (আগুনের ঝলক, শকওয়েভ রিং, স্ফুলিঙ্গ ও বোর্ড শেক)
+  window.playBombBlast = function(cellEl) {
+    if (!cellEl) return;
+    const r = cellEl.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+
+    // বোর্ডে হালকা কাঁপুনি (Screen Shake)
+    if (boardEl) {
+      boardEl.animate([
+        { transform: 'translate(0, 0)' },
+        { transform: 'translate(-5px, 4px)' },
+        { transform: 'translate(5px, -4px)' },
+        { transform: 'translate(-3px, -2px)' },
+        { transform: 'translate(0, 0)' }
+      ], { duration: 280 });
+    }
+
+    // কেন্দ্রের উজ্জ্বল আগুনের গোলক (Fire Flash)
+    const core = document.createElement('div');
+    core.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:95px;height:95px;border-radius:50%;background:radial-gradient(circle,#ffffff 15%,#fde047 45%,#f97316 75%,transparent 100%);transform:translate(-50%,-50%) scale(0.3);pointer-events:none;z-index:10008;box-shadow:0 0 25px #f97316;`;
+    document.body.appendChild(core);
+    core.animate([
+      { transform: 'translate(-50%,-50%) scale(0.3)', opacity: 1 },
+      { transform: 'translate(-50%,-50%) scale(1.55)', opacity: 0.9, offset: 0.5 },
+      { transform: 'translate(-50%,-50%) scale(1.9)', opacity: 0 }
+    ], { duration: 420, easing: 'ease-out' }).onfinish = () => core.remove();
+
+    // ছড়িয়ে পড়া শকওয়েভ রিং (Shockwave Ring)
+    const ring = document.createElement('div');
+    ring.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:110px;height:110px;border-radius:50%;border:5px solid #fde047;box-shadow:0 0 18px #ef4444,inset 0 0 14px #fde047;transform:translate(-50%,-50%) scale(0.2);pointer-events:none;z-index:10007;`;
+    document.body.appendChild(ring);
+    ring.animate([
+      { transform: 'translate(-50%,-50%) scale(0.2)', opacity: 1 },
+      { transform: 'translate(-50%,-50%) scale(1.7)', opacity: 0 }
+    ], { duration: 450, easing: 'cubic-bezier(0.22,1,0.36,1)' }).onfinish = () => ring.remove();
+
+    // চারদিকে ছিটকে পড়া ১২টি আগুনের স্ফুলিঙ্গ
+    for (let i = 0; i < 12; i++) {
+      const spk = document.createElement('div');
+      const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
+      const dist = 45 + Math.random() * 35;
+      spk.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:9px;height:9px;border-radius:50%;background:${i % 2 === 0 ? '#fde047' : '#ff2a4b'};box-shadow:0 0 8px #fde047;pointer-events:none;z-index:10009;`;
+      document.body.appendChild(spk);
+      spk.animate([
+        { transform: 'translate(-50%,-50%) scale(1.2)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${Math.cos(ang) * dist}px), calc(-50% + ${Math.sin(ang) * dist}px)) scale(0.2)`, opacity: 0 }
+      ], { duration: 420, easing: 'ease-out' }).onfinish = () => spk.remove();
+    }
+  };
+
+  // মূল blastFX কে আপগ্রেড করা (ফলের আসল টুকরো + ঝিলিমিলি তারা + বম্ব চেক)
+  const _baseBlastFX = typeof blastFX === 'function' ? blastFX : null;
+  window.blastFX = function(cell, fIdx, pts = 10) {
+    if (!cell) return;
+    const imgSrc = cell.querySelector('img')?.src || '';
+    if (imgSrc.includes('Bomb')) {
+      window.playBombBlast(cell);
+    }
+    if (_baseBlastFX) _baseBlastFX(cell, fIdx, pts);
+
+    const rect = cell.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    for (let i = 0; i < 6; i++) {
+      const star = document.createElement('div');
+      star.className = 'sparkle-star';
+      star.textContent = i % 2 === 0 ? '✦' : '✨';
+      star.style.left = cx + 'px'; star.style.top = cy + 'px';
+      star.style.fontSize = (Math.random() * 8 + 12) + 'px';
+      const ang = Math.random() * Math.PI * 2, dist = Math.random() * 45 + 15;
+      star.style.setProperty('--tx', (Math.cos(ang) * dist) + 'px');
+      star.style.setProperty('--ty', (Math.sin(ang) * dist) + 'px');
+      document.body.appendChild(star);
+      setTimeout(() => star.remove(), 700);
+    }
+  };
+
+  // ২. চিপস ব্লাস্ট ইফেক্ট (ক্রস আলোর রশ্মি + সাদা-গোলাপি গ্লো)
+  window.playChipsBagBlast = function(cellEl) {
+    if (!cellEl || !boardEl) return;
+    const cRect = cellEl.getBoundingClientRect();
+    const bRect = boardEl.getBoundingClientRect();
+    if (!cRect.width || !bRect.width) return;
+
+    const cx = cRect.left + cRect.width / 2, cy = cRect.top + cRect.height / 2;
+
+    const vBeam = document.createElement('div');
+    vBeam.className = 'chips-beam-v';
+    vBeam.style.left = (cx - 23) + 'px';
+    vBeam.style.top = (bRect.top - 15) + 'px';
+    vBeam.style.height = (bRect.height + 30) + 'px';
+
+    const hBeam = document.createElement('div');
+    hBeam.className = 'chips-beam-h';
+    hBeam.style.left = (bRect.left - 15) + 'px';
+    hBeam.style.top = (cy - 23) + 'px';
+    hBeam.style.width = (bRect.width + 30) + 'px';
+
+    const centerFlash = document.createElement('div');
+    centerFlash.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:75px;height:75px;border-radius:50%;background:radial-gradient(circle,#fff 20%,#38bdf8 60%,transparent 100%);transform:translate(-50%,-50%);pointer-events:none;z-index:10009;`;
+    centerFlash.animate([
+      { transform: 'translate(-50%,-50%) scale(0.4)', opacity: 1 },
+      { transform: 'translate(-50%,-50%) scale(1.6)', opacity: 0 }
+    ], { duration: 400 }).onfinish = () => centerFlash.remove();
+
+    document.body.append(vBeam, hBeam, centerFlash);
+    setTimeout(() => { vBeam.remove(); hBeam.remove(); }, 950);
+  };
+
+  // ৩. রকেট ব্লাস্ট ইফেক্ট (৩৬০° চক্কর + ঘন সাদা ধোঁয়া + টার্গেটে আছড়ে পড়ে ঝলকানি)
+  window.flyRkt = function(c1, c2) {
+    playSound('rocket');
+    return new Promise(ok => {
+      if (!c1 || !c2) return ok();
+      const a = c1.getBoundingClientRect(), b = c2.getBoundingClientRect();
+      const sx = a.left + a.width / 2, sy = a.top + a.height / 2;
+      const ex = b.left + b.width / 2, ey = b.top + b.height / 2;
+
+      const loopCenterX = sx + (ex > sx ? 15 : -15);
+      const loopCenterY = Math.min(sy, ey) - 65;
+      const radius = 38;
+
+      const rkWrap = document.createElement('div');
+      rkWrap.style.cssText = `position:fixed;left:0;top:0;width:${a.width * 1.35}px;height:${a.height * 1.35}px;z-index:10005;pointer-events:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 8px 14px rgba(0,0,0,0.55));`;
+      const rkImg = document.createElement('img');
+      rkImg.src = SP_IMGS[4] || 'Roket blast.PNG';
+      rkImg.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+      rkWrap.appendChild(rkImg);
+      document.body.appendChild(rkWrap);
+
+      function spawnWhiteSmoke(px, py) {
+        for (let i = 0; i < 2; i++) {
+          const smoke = document.createElement('div');
+          const size = Math.random() * 14 + 14;
+          const ox = (Math.random() - 0.5) * 12, oy = (Math.random() - 0.5) * 12;
+          smoke.style.cssText = `position:fixed;left:${px + ox}px;top:${py + oy}px;width:${size}px;height:${size}px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.98) 35%,rgba(240,245,255,0.8) 70%,rgba(255,255,255,0) 100%);box-shadow:0 0 8px rgba(255,255,255,0.9);z-index:10003;pointer-events:none;`;
+          document.body.appendChild(smoke);
+          smoke.animate([
+            { transform: 'translate(-50%, -50%) scale(0.55)', opacity: 0.95 },
+            { transform: `translate(calc(-50% + ${(Math.random() - 0.5) * 16}px), calc(-50% + ${(Math.random() - 0.5) * 16}px)) scale(2.0)`, opacity: 0 }
+          ], { duration: 550, easing: 'ease-out' }).onfinish = () => smoke.remove();
+        }
+      }
+
+      const totalDuration = 950, startTime = performance.now();
+      let lastSmoke = 0;
+      const loopStartX = loopCenterX, loopStartY = loopCenterY + radius;
+
+      function tick(now) {
+        const t = Math.min(1, (now - startTime) / totalDuration);
+        let curX = sx, curY = sy, curDeg = 0, curScale = 1;
+
+        if (t < 0.22) {
+          const p = t / 0.22, ease = 1 - Math.pow(1 - p, 2);
+          curX = sx + (loopStartX - sx) * ease;
+          curY = sy + (loopStartY - sy) * ease;
+          curDeg = Math.atan2(loopStartY - sy, loopStartX - sx) * 180 / Math.PI + 45;
+          curScale = 1 + 0.35 * ease;
+        } else if (t < 0.72) {
+          const p = (t - 0.22) / 0.50;
+          const theta = Math.PI / 2 - p * Math.PI * 2;
+          curX = loopCenterX + Math.cos(theta) * radius;
+          curY = loopCenterY + Math.sin(theta) * radius;
+          curDeg = (theta - Math.PI / 2) * 180 / Math.PI + 45;
+          curScale = 1.4;
+        } else {
+          const p = (t - 0.72) / 0.28, ease = p * p;
+          curX = loopStartX + (ex - loopStartX) * ease;
+          curY = loopStartY + (ey - loopStartY) * ease;
+          curDeg = Math.atan2(ey - loopStartY, ex - loopStartX) * 180 / Math.PI + 45;
+          curScale = 1.4 - 0.15 * ease;
+        }
+
+        rkWrap.style.transform = `translate(${curX}px, ${curY}px) translate(-50%, -50%) scale(${curScale}) rotate(${curDeg}deg)`;
+        if (now - lastSmoke > 22) { spawnWhiteSmoke(curX, curY); lastSmoke = now; }
+
+        if (t < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          rkWrap.remove();
+          // টার্গেটে আছড়ে পড়ার মুহূর্তে সাদা-সোনালি বিস্ফোরণ ঝলকানি
+          for (let i = 0; i < 6; i++) {
+            const burstGlow = document.createElement('div');
+            const ang = (Math.PI * 2 * i) / 6;
+            burstGlow.style.cssText = `position:fixed;left:${ex}px;top:${ey}px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#ffffff 30%,#fde047 70%,transparent 100%);z-index:10006;pointer-events:none;`;
+            document.body.appendChild(burstGlow);
+            burstGlow.animate([
+              { transform: 'translate(-50%, -50%) scale(0.5)', opacity: 1 },
+              { transform: `translate(calc(-50% + ${Math.cos(ang) * 32}px), calc(-50% + ${Math.sin(ang) * 32}px)) scale(1.6)`, opacity: 0 }
+            ], { duration: 350, easing: 'ease-out' }).onfinish = () => burstGlow.remove();
+          }
+          ok();
+        }
+      }
+      requestAnimationFrame(tick);
+    });
+  };
+
+  // ৪. ৫-কালার সুপার ব্লাস্ট (শাখা-প্রশাখাসহ বজ্রপাত লেজার + টার্গেটে উজ্জ্বল স্পার্ক)
+  window.drawLaserRay = function(fromEl, toEl) {
+    const r1 = fromEl.getBoundingClientRect(), r2 = toEl.getBoundingClientRect();
+    if (!r1.width || !r2.width) return { extinguish: () => {} };
+
+    const srcImg = fromEl.querySelector('img');
+    if (srcImg) srcImg.classList.add('booster-glow');
+
+    const x1 = r1.left + r1.width / 2, y1 = r1.top + r1.height / 2;
+    const x2 = r2.left + r2.width / 2, y2 = r2.top + r2.height / 2;
+    const cols = ['#38bdf8', '#a855f7', '#00e5ff', '#f472b6', '#fde047'];
+    const col = cols[Math.floor(Math.random() * cols.length)];
+
+    const buildLightningTree = () => {
+      let glowPaths = '', corePaths = '';
+      const createBranch = (sx, sy, ex, ey, depth, width, displace) => {
+        const steps = depth === 0 ? 10 : 5;
+        let pts = [{ x: sx, y: sy }], drift = 0;
+        const dx = ex - sx, dy = ey - sy, len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps, env = Math.sin(t * Math.PI);
+          drift = drift * 0.5 + (Math.random() - 0.5) * displace;
+          pts.push({ x: sx + dx * t + nx * drift * env, y: sy + dy * t + ny * drift * env });
+        }
+        pts.push({ x: ex, y: ey });
+        const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        glowPaths += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${depth === 0 ? 10 : width * 2.4}" stroke-linecap="round" opacity="0.65"/>`;
+        corePaths += `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="${width}" stroke-linecap="round" opacity="0.95"/>`;
+
+        if (depth < 1) {
+          for (let i = 2; i < pts.length - 2; i += 2) {
+            if (Math.random() < 0.6) {
+              const p = pts[i], baseAng = Math.atan2(dy, dx);
+              const spread = (Math.random() > 0.5 ? 1 : -1) * (0.4 + Math.random() * 0.4);
+              const bLen = len * 0.25;
+              createBranch(p.x, p.y, p.x + Math.cos(baseAng + spread) * bLen, p.y + Math.sin(baseAng + spread) * bLen, depth + 1, width * 0.5, displace * 0.5);
+            }
+          }
+        }
+      };
+      createBranch(x1, y1, x2, y2, 0, 2.8, 16);
+      // টার্গেট ফলের ওপর উজ্জ্বল বৈদ্যুতিক গোলক
+      glowPaths += `<circle cx="${x2}" cy="${y2}" r="12" fill="${col}" opacity="0.7"/>`;
+      corePaths += `<circle cx="${x2}" cy="${y2}" r="5" fill="#ffffff"/>`;
+      return glowPaths + corePaths;
+    };
+
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
+    box.innerHTML = `<svg width="100%" height="100%" style="display:block;overflow:visible;"><g class="lt-1">${buildLightningTree()}</g><g class="lt-2" style="display:none;">${buildLightningTree()}</g></svg>`;
+    document.body.appendChild(box);
+
+    const g1 = box.querySelector('.lt-1'), g2 = box.querySelector('.lt-2');
+    let toggle = false;
+    const iv = setInterval(() => {
+      toggle = !toggle;
+      if (g1 && g2) { g1.style.display = toggle ? 'none' : 'inline'; g2.style.display = toggle ? 'inline' : 'none'; }
+    }, 65);
+
+    return {
+      extinguish: () => {
+        clearInterval(iv);
+        box.remove();
+        if (srcImg) srcImg.classList.remove('booster-glow');
+      }
+    };
+  };
+})();
