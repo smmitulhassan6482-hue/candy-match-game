@@ -4872,3 +4872,32 @@ setInterval(function() {
     }
   }, 220);
 })();
+// গ্লাস লেভেলে গ্লাস যেন কোণায় আটকে না থাকে এবং নিচের ফল ফাটলেই সহজে নিচে নামে
+(function() {
+  setInterval(function() {
+    if (typeof missionType === 'undefined' || missionType !== 'juice') return;
+    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (grid[r][c] === 88 || grid[r][c] === 99) {
+          // যদি গ্লাসটি এমন কোণায় থাকে যার নিচে এক্সিট নেই (যেমন col 0 বা col 6), তবে মাঝের কলামে সরিয়ে আনা
+          if ((c === 0 || c === COLS - 1) && grid[r][3] >= 0 && grid[r][3] < activeTypes) {
+            const temp = grid[r][3];
+            grid[r][3] = grid[r][c];
+            grid[r][c] = temp;
+            if (typeof drawBoard === 'function') drawBoard();
+            return;
+          }
+          // গ্লাসের ঠিক নিচের ঘরটি যদি খালি (-1) থাকে, তবে গ্লাসটিকে নিচে নামিয়ে দেওয়া
+          if (r + 1 < ROWS && grid[r + 1][c] === -1 && (typeof busy === 'undefined' || !busy)) {
+            grid[r + 1][c] = grid[r][c];
+            grid[r][c] = -1;
+            if (typeof drawBoard === 'function') drawBoard();
+            return;
+          }
+        }
+      }
+    }
+  }, 250);
+})();
