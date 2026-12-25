@@ -1811,11 +1811,11 @@ if (!b.isRkt || Math.random() > 0.4) {
 .cell:has(.juice-item) .fruit-img {
   display: none !important;
 }
-/* === ফল, বুস্টার ও গ্লাসের মাঝামাঝি পারফেক্ট সাইজ === */
+/* === প্রথম ছবির মতো ফল, বুস্টার ও গ্লাসের ভরাট ও পারফেক্ট সাইজ === */
 #board .cell-inner,
 #board .fruit-wrap {
-  width: 96% !important;
-  height: 96% !important;
+  width: 100% !important;
+  height: 100% !important;
   transform: scale(1) !important;
   display: flex !important;
   align-items: center !important;
@@ -1824,19 +1824,20 @@ if (!b.isRkt || Math.random() > 0.4) {
 
 #board .cell img,
 #board .fruit-img {
-  width: 110% !important;
-  height: 110% !important;
+  width: 124% !important;
+  height: 124% !important;
   max-width: none !important;
   max-height: none !important;
   object-fit: contain !important;
 }
 
 #board .booster-img {
-  width: 126% !important;
-  height: 126% !important;
+  width: 138% !important;
+  height: 138% !important;
 }
 
 #board .svg-glass-wrap {
-  width: 94% !important;
-  height: 94% !important;
+  width: 98% !important;
+  height: 98% !important;
+  transform: scale(1.06) !important;
 }
