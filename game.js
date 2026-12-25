@@ -2560,7 +2560,7 @@ function claimDailyBoosterGift() {
     openSpaceAndGuaranteeMove();
   }, 700);
 })();
-// === বড় গোল বৃত্ত ছাড়াই শুধু স্পষ্ট ফলের ভাঙা টুকরো ও রসালো কণা ===
+// === পাতা বাদ দিয়ে শুধু ফলের মাঝখানের রসালো টুকরো ও উজ্জ্বল কণা ===
 window.blastFX = function(cell, fIdx, pts = 10) {
   if (!cell) return;
 
@@ -2618,25 +2618,27 @@ window.blastFX = function(cell, fIdx, pts = 10) {
     return;
   }
 
-  // ৩. ফলের আসল ছবি থেকে বড় ও স্পষ্ট ৩টি কাটা ফালি ছিটকে পড়া (বড় গোল ছায়া ছাড়াই)
+  // ৩. ফলের উপরের পাতা বাদ দিয়ে শুধু নিচের ও মাঝখানের রসালো অংশের টুকরো নেওয়া
   if (fIdx >= 0 && fIdx < RAW_FRUITS.length) {
     const fruitSrc = RAW_FRUITS[fIdx];
-    const size = r.width * 1.05;
+    const size = r.width * 1.15;
 
-    const slices = [
-      { ox: 0, oy: 0, w: size * 0.55, h: size * 0.55, ix: 0, iy: 0, vx: -1.1, vy: -1.3 },
-      { ox: size * 0.45, oy: 0, w: size * 0.55, h: size * 0.55, ix: -size * 0.45, iy: 0, vx: 1.1, vy: -1.3 },
-      { ox: size * 0.2, oy: size * 0.45, w: size * 0.6, h: size * 0.55, ix: -size * 0.2, iy: -size * 0.45, vx: (Math.random() > 0.5 ? 0.7 : -0.7), vy: 0.3 }
+    // উপরের ০-৩৫% অংশ (যেখানে পাতা থাকে) বাদ দিয়ে নিচের অংশ থেকে ৩টি টুকরো কাটা
+    const bodySlices = [
+      { w: size * 0.36, h: size * 0.36, ix: -size * 0.18, iy: -size * 0.42, vx: -1.1, vy: -1.2 },
+      { w: size * 0.36, h: size * 0.36, ix: -size * 0.46, iy: -size * 0.42, vx: 1.1, vy: -1.2 },
+      { w: size * 0.38, h: size * 0.34, ix: -size * 0.31, iy: -size * 0.52, vx: (Math.random() > 0.5 ? 0.6 : -0.6), vy: 0.4 }
     ];
 
-    slices.forEach(s => {
+    bodySlices.forEach(s => {
       const box = document.createElement('div');
       box.style.cssText = `
         position: fixed;
-        left: ${cx - size * 0.5 + s.ox}px;
-        top: ${cy - size * 0.5 + s.oy}px;
+        left: ${cx - s.w * 0.5}px;
+        top: ${cy - s.h * 0.5}px;
         width: ${s.w}px;
         height: ${s.h}px;
+        border-radius: 35% 65% 55% 45% / 45% 40% 60% 55%;
         overflow: hidden;
         pointer-events: none;
         z-index: 10015;
@@ -2663,23 +2665,23 @@ window.blastFX = function(cell, fIdx, pts = 10) {
       box.animate([
         { transform: 'translate(0px, 0px) scale(1) rotate(0deg)', opacity: 1, offset: 0 },
         { transform: `translate(${moveX * 0.65}px, ${peakY}px) scale(1.1) rotate(${rot * 0.5}deg)`, opacity: 1, offset: 0.42 },
-        { transform: `translate(${moveX}px, ${peakY + 50}px) scale(0.65) rotate(${rot}deg)`, opacity: 0, offset: 1 }
-      ], { duration: 560, easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)' }).onfinish = () => box.remove();
+        { transform: `translate(${moveX}px, ${peakY + 50}px) scale(0.6) rotate(${rot}deg)`, opacity: 0, offset: 1 }
+      ], { duration: 540, easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)' }).onfinish = () => box.remove();
     });
 
-    // ৪. ভিডিওর মতো বড় সাইজের চকচকে ফলের রসালো দানা (১২-১৬px)
+    // ৪. ভিডিওর মতো উজ্জ্বল রঙিন রসালো ফোঁটা (স্ট্রবেরি লাল, কমলা, ব্লুবেরি বেগুনি-নীল, আপেল সবুজ)
     const palette = [
-      ['#ff1e42', '#e11d48', '#fb7185'], // 0: স্ট্রবেরি
+      ['#ff1e42', '#e11d48', '#ff4d6d'], // 0: স্ট্রবেরি
       ['#f97316', '#fb923c', '#facc15'], // 1: কমলা
-      ['#1d4ed8', '#3b82f6', '#60a5fa'], // 2: ব্লুবেরি
-      ['#16a34a', '#22c55e', '#a3e635']  // 3: সবুজ আপেল
+      ['#4f46e5', '#7c3aed', '#2563eb'], // 2: ব্লুবেরি
+      ['#16a34a', '#22c55e', '#84cc16']  // 3: সবুজ আপেল
     ][fIdx] || ['#fde047'];
 
     for (let i = 0; i < 8; i++) {
       const drop = document.createElement('div');
-      const dSize = 11 + Math.random() * 6;
+      const dSize = 10 + Math.random() * 5;
       const ang = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.45;
-      const dist = 30 + Math.random() * 26;
+      const dist = 28 + Math.random() * 26;
       const dx = Math.cos(ang) * dist;
       const peakY = Math.sin(ang) * (dist * 0.7) - 20;
       const col = palette[i % palette.length];
@@ -2691,7 +2693,7 @@ window.blastFX = function(cell, fIdx, pts = 10) {
         width: ${dSize}px;
         height: ${dSize}px;
         border-radius: 50%;
-        background: radial-gradient(circle at 32% 30%, #ffffff 20%, ${col} 55%);
+        background: radial-gradient(circle at 32% 30%, #ffffff 22%, ${col} 58%);
         box-shadow: 0 2px 4px rgba(0,0,0,0.4);
         pointer-events: none;
         z-index: 10014;
@@ -2702,7 +2704,7 @@ window.blastFX = function(cell, fIdx, pts = 10) {
         { transform: 'translate(-50%, -50%) scale(0.95)', opacity: 1, offset: 0 },
         { transform: `translate(calc(-50% + ${dx * 0.65}px), calc(-50% + ${peakY}px)) scale(1.15)`, opacity: 1, offset: 0.4 },
         { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${peakY + 46}px)) scale(0.55)`, opacity: 0, offset: 1 }
-      ], { duration: 520, easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)' }).onfinish = () => drop.remove();
+      ], { duration: 500, easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)' }).onfinish = () => drop.remove();
     }
   }
 };
