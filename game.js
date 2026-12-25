@@ -4743,3 +4743,69 @@ setInterval(function() {
     };
   }
 })();
+// ১. বোনাস বুস্টার গায়েব হওয়ার পর বোর্ডে অবশিষ্ট সব ফল সম্পূর্ণ পরিষ্কার করা
+// ২. পাশাপাশি ৩টি একই রঙের ফল মিলে থাকলে স্বয়ংক্রিয়ভাবে ফাটিয়ে দেওয়া
+(function() {
+  // যখন লেভেল জিতে যাবেন (frostLeft <= 0 এবং moves === 0), তখন অবশিষ্ট সব ফল মুছে ফেলা
+  setInterval(function() {
+    if (typeof frostLeft !== 'undefined' && frostLeft <= 0 && typeof moves !== 'undefined' && moves <= 0) {
+      if (typeof grid !== 'undefined' && typeof boardEl !== 'undefined' && boardEl) {
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (grid[r][c] >= 0) {
+              grid[r][c] = -1;
+            }
+            const cell = boardEl.children[r * COLS + c];
+            if (cell) {
+              cell.querySelectorAll('.fruit-img, .booster-img').forEach(el => el.remove());
+            }
+          }
+        }
+      }
+    }
+  }, 300);
+
+  // পাশাপাশি ৩টি একই ফল মিলে থাকলে স্বয়ংক্রিয়ভাবে ফাটিয়ে কম্বো চালানো
+  setInterval(function() {
+    const gScr = document.getElementById('game-screen');
+    const isGameActive = gScr && (gScr.classList.contains('active') || gScr.style.display === 'flex');
+    if (!isGameActive || (typeof busy !== 'undefined' && busy)) return;
+    if (typeof frostLeft !== 'undefined' && frostLeft <= 0) return;
+    if (typeof grid === 'undefined' || typeof boardEl === 'undefined' || !boardEl) return;
+
+    let matchedCoords = new Set();
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const v = grid[r][c];
+        if (v < 0 || v >= activeTypes || crates[r]?.[c] > 0 || cement[r]?.[c] > 0) continue;
+
+        if (c + 2 < COLS && grid[r][c + 1] === v && grid[r][c + 2] === v && !crates[r]?.[c + 1] && !crates[r]?.[c + 2]) {
+          matchedCoords.add(`${r},${c}`);
+          matchedCoords.add(`${r},${c + 1}`);
+          matchedCoords.add(`${r},${c + 2}`);
+        }
+        if (r + 2 < ROWS && grid[r + 1][c] === v && grid[r + 2][c] === v && !crates[r + 1]?.[c] && !crates[r + 2]?.[c]) {
+          matchedCoords.add(`${r},${c}`);
+          matchedCoords.add(`${r + 1},${c}`);
+          matchedCoords.add(`${r + 2},${c}`);
+        }
+      }
+    }
+
+    if (matchedCoords.size >= 3) {
+      // গেমের নিজস্ব ম্যাচ ফাংশন থাকলে সেটি চালাবে, নাহলে সরাসরি ফাটিয়ে নতুন ফল নামাবে
+      const fn = window.resolveMatches || window.processMatches || window.checkMatches || window.handleMatches;
+      if (typeof fn === 'function') {
+        fn();
+      } else {
+        if (typeof playSound === 'function') playSound('pop');
+        matchedCoords.forEach(key => {
+          const [rr, cc] = key.split(',').map(Number);
+          grid[rr][cc] = -1;
+          if (jelly[rr]?.[cc] > 0) jelly[rr][cc]--;
+        });
+        if (typeof drawBoard === 'function') drawBoard();
+      }
+    }
+  }, 450);
+})();
