@@ -1811,3 +1811,32 @@ if (!b.isRkt || Math.random() > 0.4) {
 .cell:has(.juice-item) .fruit-img {
   display: none !important;
 }
+/* === ফল ও গ্লাসের স্বাভাবিক এবং নিখুঁত সাইজ === */
+#board .cell-inner,
+#board .fruit-wrap {
+  width: 86% !important;
+  height: 86% !important;
+  transform: scale(1) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#board .cell img,
+#board .fruit-img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+}
+
+#board .booster-img {
+  width: 112% !important;
+  height: 112% !important;
+}
+
+#board .svg-glass-wrap {
+  width: 82% !important;
+  height: 82% !important;
+}
