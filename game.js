@@ -2561,7 +2561,7 @@ function claimDailyBoosterGift() {
   }, 700);
 })();
 
-  // === ছবির মতো ফলের ফালি (খোসা + ভেতরের কোয়া), খোসার টুকরো ও রসের ফোঁটা ===
+// === ছুরি দিয়ে কাটার মতো ফালি বাদ দিয়ে অসমানভাবে ফেটে যাওয়া বাস্তব ফলের টুকরো ===
 window.blastFX = function(cell, fIdx, pts = 10) {
   if (!cell) return;
 
@@ -2607,41 +2607,39 @@ window.blastFX = function(cell, fIdx, pts = 10) {
     return;
   }
 
-  // ৩. ছবির মতো প্রতিটি ফলের ৪ ধরনের অংশ (রসালো ফালি, বাঁকানো খোসা, ভেতরের শাঁস ও চকচকে রসের ফোঁটা)
-  const makeFruitParts = (skin, darkSkin, pulp, innerWhite, seedCol) => [
-    // ধরন ১: অর্ধচন্দ্রাকৃতি ফলের ফালি (খোসা + সাদা পর্দা + ভেতরের রসালো কোয়া)
+  // ৩. ছুরি দিয়ে কাটা ফালির বদলে অসমান, এবড়োখেবড়ো ফেটে যাওয়া ফলের টুকরো (Crushed Chunks)
+  const makeCrushedParts = (skin, darkSkin, pulp, innerTint, seedCol) => [
+    // ধরন ১: এবড়োখেবড়ো ফেটে যাওয়া ফলের মাংসল টুকরো (সোজা দাগ ছাড়া)
     `<svg viewBox="0 0 48 48" width="100%" height="100%">
-      <path d="M6 16 C12 36, 36 36, 42 16 Z" fill="${skin}" stroke="${darkSkin}" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M9 17 C14 32, 34 32, 39 17 Z" fill="${innerWhite}"/>
-      <path d="M11 18 C15 29, 33 29, 37 18 Z" fill="${pulp}"/>
-      <path d="M24 18 L24 28 M17 18 L20 27 M31 18 L28 27" stroke="${innerWhite}" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M12 10 Q22 5 32 11 Q41 18 37 29 Q33 39 20 38 Q9 35 8 23 Q7 15 12 10 Z" fill="${skin}" stroke="${darkSkin}" stroke-width="1.6"/>
+      <path d="M16 14 Q24 11 30 16 Q35 22 30 29 Q24 34 17 31 Q12 26 16 14 Z" fill="${pulp}"/>
+      <circle cx="22" cy="21" r="1.7" fill="${seedCol}"/><circle cx="27" cy="25" r="1.4" fill="${seedCol}"/>
     </svg>`,
 
-    // ধরন ২: বাঁকানো ফলের খোসার টুকরো (ভেতরের সাদা অংশসহ)
+    // ধরন ২: ফেটে ছিটকে যাওয়া ফলের খোসা ও ভেতরের নরম শাঁস
     `<svg viewBox="0 0 48 48" width="100%" height="100%">
-      <path d="M8 14 C10 34, 34 38, 40 22 C32 26, 18 24, 14 12 Z" fill="${skin}" stroke="${darkSkin}" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M12 14 C14 28, 30 31, 37 22 C30 24, 18 22, 14 12 Z" fill="${innerWhite}"/>
+      <path d="M10 18 Q18 10 29 12 Q39 16 36 27 Q31 35 22 33 Q14 31 10 18 Z" fill="${skin}" stroke="${darkSkin}" stroke-width="1.6"/>
+      <path d="M15 19 Q21 15 28 17 Q33 21 29 27 Q23 30 17 26 Z" fill="${innerTint}" opacity="0.9"/>
     </svg>`,
 
-    // ধরন ৩: ত্রিকোণ রসালো ফলের টুকরো (বীজ/শাঁসসহ)
+    // ধরন ৩: ছোট থেঁতলে যাওয়া ফলের দলা
     `<svg viewBox="0 0 48 48" width="100%" height="100%">
-      <path d="M24 8 L40 32 C30 38, 18 38, 8 32 Z" fill="${skin}" stroke="${darkSkin}" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M24 12 L36 30 C28 34, 20 34, 12 30 Z" fill="${pulp}"/>
-      <circle cx="24" cy="23" r="2" fill="${seedCol}"/><circle cx="19" cy="27" r="1.6" fill="${seedCol}"/><circle cx="29" cy="27" r="1.6" fill="${seedCol}"/>
+      <path d="M15 13 Q26 9 34 17 Q38 27 29 35 Q19 38 13 29 Q10 20 15 13 Z" fill="${pulp}" stroke="${darkSkin}" stroke-width="1.5"/>
+      <ellipse cx="21" cy="20" rx="4" ry="2.5" transform="rotate(-25 21 20)" fill="${innerTint}" opacity="0.75"/>
     </svg>`,
 
-    // ধরন ৪: চকচকে রসের ফোঁটা (Teardrop Juice Droplet)
+    // ধরন ৪: চকচকে রসের ফোঁটা (Juice Droplet)
     `<svg viewBox="0 0 48 48" width="100%" height="100%">
-      <path d="M24 6 C24 6, 36 22, 36 31 A12 12 0 1 1 12 31 C12 22, 24 6, 24 6 Z" fill="${pulp}" stroke="${darkSkin}" stroke-width="1.6"/>
-      <ellipse cx="20" cy="28" rx="2.8" ry="5.5" transform="rotate(-18 20 28)" fill="#ffffff" opacity="0.85"/>
+      <path d="M24 8 C24 8, 35 22, 35 30 A11 11 0 1 1 13 30 C13 22, 24 8, 24 8 Z" fill="${pulp}" stroke="${darkSkin}" stroke-width="1.4"/>
+      <ellipse cx="20" cy="28" rx="2.6" ry="5" transform="rotate(-18 20 28)" fill="#ffffff" opacity="0.85"/>
     </svg>`
   ];
 
   const fruitSets = [
-    makeFruitParts('#ff1e42', '#991b1b', '#ff4d6d', '#ffe4e6', '#fde047'), // 0: স্ট্রবেরি
-    makeFruitParts('#f97316', '#c2410c', '#fb923c', '#fff7ed', '#fef08a'), // 1: কমলা
-    makeFruitParts('#1d4ed8', '#1e3a8a', '#3b82f6', '#dbeafe', '#93c5fd'), // 2: ব্লুবেরি
-    makeFruitParts('#16a34a', '#14532d', '#86efac', '#fefce8', '#78350f')  // 3: সবুজ আপেল
+    makeCrushedParts('#ff1e42', '#991b1b', '#ff4d6d', '#fecdd3', '#fde047'), // 0: স্ট্রবেরি
+    makeCrushedParts('#f97316', '#c2410c', '#fb923c', '#fed7aa', '#fef08a'), // 1: কমলা
+    makeCrushedParts('#1d4ed8', '#1e3a8a', '#3b82f6', '#bfdbfe', '#93c5fd'), // 2: ব্লুবেরি
+    makeCrushedParts('#16a34a', '#14532d', '#4ade80', '#fef9c3', '#78350f')  // 3: সবুজ আপেল
   ];
 
   const parts = fruitSets[fIdx] || fruitSets[1];
@@ -2650,14 +2648,14 @@ window.blastFX = function(cell, fIdx, pts = 10) {
   for (let i = 0; i < totalParts; i++) {
     const piece = document.createElement('div');
     const isDrop = (i % 4 === 3);
-    const pSize = isDrop ? (15 + Math.random() * 5) : (22 + Math.random() * 7);
-    const ang = (Math.PI * 2 * i) / totalParts + (Math.random() - 0.5) * 0.4;
-    const dist = 24 + Math.random() * 20;
+    const pSize = isDrop ? (14 + Math.random() * 4) : (18 + Math.random() * 6);
+    const ang = (Math.PI * 2 * i) / totalParts + (Math.random() - 0.5) * 0.45;
+    const dist = 22 + Math.random() * 18;
     const dx = Math.cos(ang) * dist;
     const dy1 = Math.sin(ang) * dist;
     const isLightDrop = (i === 2 || i === 5);
-    const dy2 = isLightDrop ? (dy1 + 28 + Math.random() * 14) : (dy1 * 1.15);
-    const spin = (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 150);
+    const dy2 = isLightDrop ? (dy1 + 26 + Math.random() * 14) : (dy1 * 1.15);
+    const spin = (Math.random() > 0.5 ? 1 : -1) * (110 + Math.random() * 140);
 
     piece.style.cssText = `
       position: fixed;
@@ -2678,7 +2676,7 @@ window.blastFX = function(cell, fIdx, pts = 10) {
       { transform: `translate(calc(-50% + ${dx * 0.95}px), calc(-50% + ${dy1 + (dy2 - dy1) * 0.6}px)) scale(0.95) rotate(${spin * 0.78}deg)`, opacity: 0.9, offset: 0.75 },
       { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy2}px)) scale(0.6) rotate(${spin}deg)`, opacity: 0, offset: 1 }
     ], {
-      duration: 780 + Math.random() * 140,
+      duration: 760 + Math.random() * 140,
       easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)'
     }).onfinish = () => piece.remove();
   }
