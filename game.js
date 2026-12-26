@@ -2700,51 +2700,50 @@ window.blastFX = function(cell, fIdx, pts = 10) {
     }).onfinish = () => piece.remove();
   }
 };
-// === ভিডিওর মতো ওপর থেকে ফল পড়া ও নিচে বসে হালকা বাউন্স করার অ্যানিমেশন ===
+// === ভিডিওর মতো ওপর থেকে একটা একটা করে ফল পড়া ও নিচে বাউন্স করার কোড ===
 (function() {
-  const _origDrawDrop = typeof drawBoard === 'function' ? drawBoard : null;
-  if (_origDrawDrop) {
+  const _origDrawCascade = typeof drawBoard === 'function' ? drawBoard : null;
+  if (_origDrawCascade) {
     drawBoard = function() {
-      // পুরনো কলামের ফলের অবস্থান মনে রাখা
-      const prevKeys = [];
-      if (boardEl && boardEl.children.length) {
-        for (let i = 0; i < boardEl.children.length; i++) {
-          prevKeys[i] = boardEl.children[i].firstChild?.dataset?.k || '';
-        }
-      }
-
-      _origDrawDrop.apply(this, arguments);
-
+      _origDrawCascade.apply(this, arguments);
       if (!boardEl || !boardEl.children.length) return;
 
-      for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
+      for (let c = 0; c < COLS; c++) {
+        let dropOrderInCol = 0; // নিচ থেকে উপরে কয়টি ফল নামছে তার ক্রম (১, ২, ৩...)
+
+        for (let r = ROWS - 1; r >= 0; r--) {
           const idx = r * COLS + c;
           const cell = boardEl.children[idx];
           const inner = cell?.firstChild;
           if (!inner || grid[r]?.[c] === -2) continue;
 
-          const newKey = inner.dataset.k || '';
-          const dropDist = parseFloat(inner.style.getPropertyValue('--drop-y')) || 0;
-
-          // যেসব ফল ওপর থেকে নিচে নেমেছে বা নতুন এসেছে, সেগুলোর ওপর মসৃণ পতন ও বাউন্স চালানো
-          if (dropDist !== 0 && prevKeys[idx] !== newKey) {
+          const rawDrop = inner.style.getPropertyValue('--drop-y');
+          if (rawDrop) {
             inner.style.removeProperty('--drop-y');
             inner.classList.remove('gravity-slide');
 
-            const pxOffset = dropDist * (cell.offsetHeight || 52);
-            const delayMs = ((ROWS - 1 - r) * 26) + ((c % 3) * 14);
-            const durMs = Math.min(480, Math.max(260, Math.abs(dropDist) * 75 + 210));
+            // '-300%' থেকে সংখ্যাটি বের করা
+            const rowsFallen = Math.abs(parseFloat(rawDrop)) / 100 || 1;
+            const cellH = cell.offsetHeight || 52;
+            const startY = -(rowsFallen * cellH);
 
-            inner.animate([
-              { transform: `translateY(${pxOffset}px) scale(1)`, offset: 0 },
-              { transform: 'translateY(6px) scale(1.06, 0.94)', offset: 0.78 },
-              { transform: 'translateY(-3px) scale(0.98, 1.02)', offset: 0.91 },
+            // নিচের ফলটি আগে পড়বে, তারপর উপরের ফলগুলো একটা একটা করে (55ms পরপর) নামবে
+            const delayMs = dropOrderInCol * 55 + (c * 12);
+            const durMs = Math.min(520, Math.max(300, rowsFallen * 85 + 240));
+            dropOrderInCol++;
+
+            // নতুন ফল হলে তা ওপর থেকে পড়ার আগে অদৃশ্য রাখা
+            const targetFruit = inner.querySelector('.fruit-wrap, .svg-glass-wrap') || inner;
+
+            targetFruit.animate([
+              { transform: `translateY(${startY}px) scale(1, 1)`, offset: 0 },
+              { transform: 'translateY(7px) scale(1.07, 0.92)', offset: 0.76 },
+              { transform: 'translateY(-3.5px) scale(0.97, 1.03)', offset: 0.90 },
               { transform: 'translateY(0px) scale(1, 1)', offset: 1 }
             ], {
               duration: durMs,
               delay: delayMs,
-              easing: 'cubic-bezier(0.25, 0.9, 0.35, 1)',
+              easing: 'cubic-bezier(0.28, 0.92, 0.38, 1)',
               fill: 'backwards'
             });
           }
