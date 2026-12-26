@@ -1823,8 +1823,8 @@ if (!b.isRkt || Math.random() > 0.4) {
 
 #board .cell img,
 #board .fruit-img {
-  width: 108% !important;
-  height: 108% !important;
+  width: 95% !important;
+  height: 95% !important;
   max-width: none !important;
   max-height: none !important;
   object-fit: contain !important;
