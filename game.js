@@ -2840,3 +2840,51 @@ window.blastFX = function(cell, fIdx, pts = 10) {
     }
   }, 650);
 })();
+// === গেমে ঢুকলে বা ব্যাক করলে শুধু বর্তমান আনলক করা লেভেলের জায়গায় ম্যাপ রাখা ===
+(function() {
+  function scrollToCurrentLevel() {
+    const box = document.getElementById('map-container');
+    if (!box) return;
+
+    const currentLvl = parseInt(localStorage.getItem('fc_lvl') || unlockedLvl || 1, 10);
+    const nodes = box.querySelectorAll('.orchard-node');
+    let targetNode = null;
+
+    nodes.forEach(n => {
+      const num = parseInt(n.innerText.replace(/[^0-9]/g, ''), 10);
+      if (num === currentLvl) targetNode = n;
+    });
+
+    if (!targetNode) {
+      const unlocked = box.querySelectorAll('.orchard-node.unlocked');
+      if (unlocked.length > 0) targetNode = unlocked[unlocked.length - 1];
+    }
+
+    if (targetNode) {
+      targetNode.style.boxShadow = '0 0 0 5px rgba(250, 204, 21, 0.9), 0 4px 12px rgba(0,0,0,0.6)';
+      targetNode.scrollIntoView({ behavior: 'auto', block: 'center' });
+    }
+  }
+
+  // ম্যাপ তৈরি হলে বর্তমান লেভেলে যাবে
+  const _origBuildMap = typeof buildSnakeMap === 'function' ? buildSnakeMap : null;
+  if (_origBuildMap) {
+    buildSnakeMap = function() {
+      _origBuildMap.apply(this, arguments);
+      setTimeout(scrollToCurrentLevel, 60);
+    };
+  }
+
+  // গেম থেকে ব্যাক করে হোমে ফিরলে বর্তমান লেভেলে যাবে
+  const _origGoHome = typeof goHome === 'function' ? goHome : null;
+  if (_origGoHome) {
+    goHome = function() {
+      _origGoHome.apply(this, arguments);
+      setTimeout(scrollToCurrentLevel, 100);
+    };
+  }
+
+  // গেম ওপেন হলে ও স্প্ল্যাশ স্ক্রিন সরে গেলে বর্তমান লেভেলে যাবে
+  setTimeout(scrollToCurrentLevel, 200);
+  setTimeout(scrollToCurrentLevel, 1300);
+})();
