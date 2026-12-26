@@ -2561,7 +2561,7 @@ function claimDailyBoosterGift() {
   }, 700);
 })();
 
-// === ভিডিওর মতো ফলের আসল রঙ ও ভেতরের সাদা শাঁসযুক্ত ভাঙা টুকরো ===
+// === ছোট-বড় বিভিন্ন সাইজের স্পষ্ট ফলের টুকরো ও স্লো-মোশন অ্যানিমেশন ===
 window.blastFX = function(cell, fIdx, pts = 10) {
   if (!cell) return;
 
@@ -2576,31 +2576,31 @@ window.blastFX = function(cell, fIdx, pts = 10) {
   const cx = r.left + r.width / 2;
   const cy = r.top + r.height / 2;
 
-  // ১. পয়েন্ট ভেসে ওঠা
+  // ১. পয়েন্ট ভেসে ওঠা (ধীর ও স্পষ্ট)
   const tx = document.createElement('div');
   tx.textContent = pts;
-  tx.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;color:#ffffff;font-weight:900;font-size:17px;-webkit-text-stroke:1.2px #7f1d1d;text-shadow:0 2px 4px rgba(0,0,0,0.7);pointer-events:none;z-index:10020;`;
+  tx.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;color:#ffffff;font-weight:900;font-size:18px;-webkit-text-stroke:1.3px #7f1d1d;text-shadow:0 2px 4px rgba(0,0,0,0.7);pointer-events:none;z-index:10020;`;
   document.body.appendChild(tx);
   tx.animate([
-    { transform: 'translate(-50%,-50%) scale(0.75)', opacity: 1 },
-    { transform: 'translate(-50%,-150%) scale(1.2)', opacity: 0 }
-  ], { duration: 650, easing: 'ease-out' }).onfinish = () => tx.remove();
+    { transform: 'translate(-50%,-50%) scale(0.8)', opacity: 1 },
+    { transform: 'translate(-50%,-155%) scale(1.2)', opacity: 0 }
+  ], { duration: 850, easing: 'ease-out' }).onfinish = () => tx.remove();
 
-  // ২. কাঠের বক্স ভাঙলে আস্ত কাঠের তক্তা নিচে পড়া
+  // ২. কাঠের বক্স ভাঙলে ছোট-বড় কাঠের তক্তা ধীরে নিচে পড়া
   if (fIdx < 0) {
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       const plank = document.createElement('div');
-      const spreadX = (Math.random() - 0.5) * 85;
-      const peakY = -24 - Math.random() * 20;
-      const fallY = 110 + Math.random() * 55;
+      const spreadX = (Math.random() - 0.5) * 95;
+      const peakY = -28 - Math.random() * 22;
+      const fallY = 120 + Math.random() * 65;
       const spin = (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 200);
 
       plank.style.cssText = `
         position: fixed;
         left: ${cx}px;
         top: ${cy}px;
-        width: ${24 + Math.random() * 8}px;
-        height: ${11 + Math.random() * 4}px;
+        width: ${18 + Math.random() * 14}px;
+        height: ${9 + Math.random() * 6}px;
         background: linear-gradient(180deg, #e09f5a, #9c5a25);
         border: 1.5px solid #4a2508;
         border-radius: 3px;
@@ -2612,9 +2612,9 @@ window.blastFX = function(cell, fIdx, pts = 10) {
 
       plank.animate([
         { transform: 'translate(-50%,-50%) scale(1) rotate(0deg)', opacity: 1, offset: 0 },
-        { transform: `translate(calc(-50% + ${spreadX * 0.5}px), calc(-50% + ${peakY}px)) scale(1.1) rotate(${spin * 0.4}deg)`, opacity: 1, offset: 0.32 },
-        { transform: `translate(calc(-50% + ${spreadX}px), calc(-50% + ${fallY}px)) scale(0.85) rotate(${spin}deg)`, opacity: 0, offset: 1 }
-      ], { duration: 760, easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)' }).onfinish = () => plank.remove();
+        { transform: `translate(calc(-50% + ${spreadX * 0.5}px), calc(-50% + ${peakY}px)) scale(1.12) rotate(${spin * 0.4}deg)`, opacity: 1, offset: 0.35 },
+        { transform: `translate(calc(-50% + ${spreadX}px), calc(-50% + ${fallY}px)) scale(0.8) rotate(${spin}deg)`, opacity: 0, offset: 1 }
+      ], { duration: 980, easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)' }).onfinish = () => plank.remove();
     }
     return;
   }
@@ -2628,18 +2628,18 @@ window.blastFX = function(cell, fIdx, pts = 10) {
   ];
   const th = themes[fIdx] || themes[0];
 
-  // ফাটার মুহূর্তে সাদা ঝিকিমিকি তারা (Sparkles)
+  // ফাটার মুহূর্তে সাদা ঝিকিমিকি তারা
   for (let s = 0; s < 4; s++) {
     const star = document.createElement('div');
     const ang = (Math.PI * 2 * s) / 4 + Math.random() * 0.6;
-    const dist = 22 + Math.random() * 20;
+    const dist = 24 + Math.random() * 22;
     star.textContent = '✦';
     star.style.cssText = `
       position: fixed;
       left: ${cx}px;
       top: ${cy}px;
       color: #ffffff;
-      font-size: ${13 + Math.random() * 7}px;
+      font-size: ${15 + Math.random() * 8}px;
       text-shadow: 0 0 6px #fde047, 0 0 10px #ffffff;
       pointer-events: none;
       z-index: 10019;
@@ -2647,19 +2647,29 @@ window.blastFX = function(cell, fIdx, pts = 10) {
     document.body.appendChild(star);
     star.animate([
       { transform: 'translate(-50%,-50%) scale(0.4) rotate(0deg)', opacity: 1 },
-      { transform: `translate(calc(-50% + ${Math.cos(ang) * dist}px), calc(-50% + ${Math.sin(ang) * dist}px)) scale(1.25) rotate(90deg)`, opacity: 0 }
-    ], { duration: 450, easing: 'ease-out' }).onfinish = () => star.remove();
+      { transform: `translate(calc(-50% + ${Math.cos(ang) * dist}px), calc(-50% + ${Math.sin(ang) * dist}px)) scale(1.3) rotate(90deg)`, opacity: 0 }
+    ], { duration: 600, easing: 'ease-out' }).onfinish = () => star.remove();
   }
 
-  // ৪. ৬টি ফলের ভাঙা টুকরো (খোসা + ভেতরের সাদা শাঁসসহ) + ৩টি চকচকে রসের ফোঁটা
-  for (let i = 0; i < 9; i++) {
+  // ৪. ছোট, মাঝারি ও বড় বিভিন্ন সাইজের (12px–30px) ফলের টুকরো + রসের ফোঁটা (স্লো মোশন)
+  const variedPieces = [
+    { size: 28, type: 'bigWedge' },    // বড় ফালি
+    { size: 24, type: 'chunk' },       // মাঝারি-বড় টুকরো
+    { size: 20, type: 'bigWedge' },    // মাঝারি ফালি
+    { size: 16, type: 'chunk' },       // ছোট-মাঝারি টুকরো
+    { size: 13, type: 'smallBit' },    // ছোট টুকরো
+    { size: 14, type: 'drop' },        // বড় রসের ফোঁটা
+    { size: 10, type: 'drop' },        // মাঝারি রসের ফোঁটা
+    { size: 8,  type: 'drop' }         // ছোট রসের ফোঁটা
+  ];
+
+  variedPieces.forEach((item, i) => {
     const piece = document.createElement('div');
-    const isDrop = i >= 6;
-    const pSize = isDrop ? (8 + Math.random() * 4) : (15 + Math.random() * 6);
-    const spreadX = (Math.random() - 0.5) * 90;
-    const peakY = -22 - Math.random() * 24;
-    const fallY = 85 + Math.random() * 70;
-    const spin = (Math.random() > 0.5 ? 1 : -1) * (170 + Math.random() * 210);
+    const pSize = item.size + Math.round(Math.random() * 3);
+    const spreadX = (Math.random() - 0.5) * 105;
+    const peakY = -26 - Math.random() * 26;
+    const fallY = 95 + Math.random() * 80;
+    const spin = (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 220);
 
     piece.style.cssText = `
       position: fixed;
@@ -2671,14 +2681,21 @@ window.blastFX = function(cell, fIdx, pts = 10) {
       z-index: 10017;
     `;
 
-    if (isDrop) {
-      // চকচকে রসের ফোঁটা
-      piece.innerHTML = `<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffffff 20%,${th.drop} 60%,${th.dark} 100%);box-shadow:0 2px 3px rgba(0,0,0,0.35);"></div>`;
+    if (item.type === 'drop') {
+      piece.innerHTML = `<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffffff 20%,${th.drop} 60%,${th.dark} 100%);box-shadow:0 2px 3px rgba(0,0,0,0.4);"></div>`;
+    } else if (item.type === 'bigWedge') {
+      piece.innerHTML = `<svg viewBox="0 0 32 32" width="100%" height="100%" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));">
+        <path d="M3 11 Q16 1 29 11 L22 28 Q16 31 10 28 Z" fill="${th.skin}"/>
+        <path d="M7 12 Q16 5 25 12 L19 25 Q16 27 13 25 Z" fill="${th.pulp}"/>
+      </svg>`;
+    } else if (item.type === 'chunk') {
+      piece.innerHTML = `<svg viewBox="0 0 32 32" width="100%" height="100%" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));">
+        <path d="M6 6 L27 9 L23 26 L8 23 Z" fill="${th.skin}"/>
+        <path d="M10 10 L22 12 L19 22 L11 20 Z" fill="${th.pulp}"/>
+      </svg>`;
     } else {
-      // ফলের বাইরের রঙিন খোসা ও ভেতরের সাদা শাঁসযুক্ত ত্রিকোণ/অসমান টুকরো (পাতার শেপ ছাড়া)
-      piece.innerHTML = `<svg viewBox="0 0 32 32" width="100%" height="100%" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,0.4));">
-        <path d="M4 12 Q16 2 28 12 L22 27 Q16 30 10 27 Z" fill="${th.skin}"/>
-        <path d="M8 13 Q16 6 24 13 L19 24 Q16 26 13 24 Z" fill="${th.pulp}"/>
+      piece.innerHTML = `<svg viewBox="0 0 32 32" width="100%" height="100%" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,0.4));">
+        <path d="M8 6 L26 14 L15 27 L6 18 Z" fill="${th.skin}"/>
       </svg>`;
     }
 
@@ -2686,11 +2703,12 @@ window.blastFX = function(cell, fIdx, pts = 10) {
 
     piece.animate([
       { transform: 'translate(-50%, -50%) scale(0.95) rotate(0deg)', opacity: 1, offset: 0 },
-      { transform: `translate(calc(-50% + ${spreadX * 0.55}px), calc(-50% + ${peakY}px)) scale(1.15) rotate(${spin * 0.4}deg)`, opacity: 1, offset: 0.3 },
-      { transform: `translate(calc(-50% + ${spreadX}px), calc(-50% + ${fallY}px)) scale(0.6) rotate(${spin}deg)`, opacity: 0, offset: 1 }
+      { transform: `translate(calc(-50% + ${spreadX * 0.55}px), calc(-50% + ${peakY}px)) scale(1.15) rotate(${spin * 0.4}deg)`, opacity: 1, offset: 0.35 },
+      { transform: `translate(calc(-50% + ${spreadX * 0.85}px), calc(-50% + ${fallY * 0.65}px)) scale(0.95) rotate(${spin * 0.75}deg)`, opacity: 0.92, offset: 0.75 },
+      { transform: `translate(calc(-50% + ${spreadX}px), calc(-50% + ${fallY}px)) scale(0.65) rotate(${spin}deg)`, opacity: 0, offset: 1 }
     ], {
-      duration: 720 + Math.random() * 150,
+      duration: 950 + Math.random() * 200, // ধীরগতি (প্রায় ১ সেকেন্ড) যাতে চোখে স্পষ্ট দেখা যায়
       easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)'
     }).onfinish = () => piece.remove();
-  }
+  });
 };
