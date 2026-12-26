@@ -2561,7 +2561,7 @@ function claimDailyBoosterGift() {
   }, 700);
 })();
 
-// === দ্বিতীয় ভিডিওর মতো ফলের জায়গাতেই ছিটকে উঠে ধীরে মিলিয়ে যাওয়ার কোড ===
+// === ছবির মতো ড্যাগরাব্যাগড়া (অসমানভাবে ছেঁড়া-ফাটা) ও চকচকে ফলের টুকরো ===
 window.blastFX = function(cell, fIdx, pts = 10) {
   if (!cell) return;
 
@@ -2579,119 +2579,133 @@ window.blastFX = function(cell, fIdx, pts = 10) {
   // ১. পয়েন্ট ভেসে ওঠা
   const tx = document.createElement('div');
   tx.textContent = pts;
-  tx.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;color:#ffffff;font-weight:900;font-size:18px;-webkit-text-stroke:1.3px #7f1d1d;text-shadow:0 2px 4px rgba(0,0,0,0.7);pointer-events:none;z-index:10020;`;
+  tx.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;color:#ffffff;font-weight:900;font-size:18px;-webkit-text-stroke:1.3px #7f1d1d;text-shadow:0 2px 4px rgba(0,0,0,0.75);pointer-events:none;z-index:10022;`;
   document.body.appendChild(tx);
   tx.animate([
     { transform: 'translate(-50%,-50%) scale(0.8)', opacity: 1 },
     { transform: 'translate(-50%,-150%) scale(1.2)', opacity: 0 }
   ], { duration: 900, easing: 'ease-out' }).onfinish = () => tx.remove();
 
-  // ২. কাঠের বক্স ভাঙলে কাঠের টুকরো
+  // ২. কাঠের বক্স ভাঙলে ড্যাগরাব্যাগড়া কাঠের টুকরো
   if (fIdx < 0) {
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       const plank = document.createElement('div');
-      const ang = (Math.PI * 2 * i) / 5 + (Math.random() - 0.5) * 0.4;
-      const dist = 24 + Math.random() * 18;
+      const ang = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.5;
+      const dist = 20 + Math.random() * 18;
       const dx = Math.cos(ang) * dist;
-      const dy = Math.sin(ang) * dist - 8;
+      const dy = Math.sin(ang) * dist - 6;
       const spin = (Math.random() > 0.5 ? 1 : -1) * (140 + Math.random() * 160);
 
-      plank.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${18 + Math.random() * 10}px;height:${9 + Math.random() * 4}px;background:linear-gradient(180deg,#e09f5a,#9c5a25);border:1.5px solid #4a2508;border-radius:3px;box-shadow:0 3px 5px rgba(0,0,0,0.45);pointer-events:none;z-index:10018;`;
+      plank.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${18 + Math.random() * 10}px;height:${10 + Math.random() * 5}px;background:linear-gradient(180deg,#e09f5a,#9c5a25);border:1.5px solid #4a2508;clip-path:polygon(8% 0%,95% 12%,88% 92%,0% 85%);pointer-events:none;z-index:10018;`;
       document.body.appendChild(plank);
       plank.animate([
         { transform: 'translate(-50%,-50%) scale(0.95) rotate(0deg)', opacity: 1, offset: 0 },
         { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.1) rotate(${spin * 0.6}deg)`, opacity: 1, offset: 0.55 },
-        { transform: `translate(calc(-50% + ${dx * 1.15}px), calc(-50% + ${dy + 16}px)) scale(0.7) rotate(${spin}deg)`, opacity: 0, offset: 1 }
+        { transform: `translate(calc(-50% + ${dx * 1.15}px), calc(-50% + ${dy + 14}px)) scale(0.7) rotate(${spin}deg)`, opacity: 0, offset: 1 }
       ], { duration: 980, easing: 'ease-out' }).onfinish = () => plank.remove();
     }
     return;
   }
 
-  // ৩. ফলের গাঢ় ও উজ্জ্বল আসল রঙ
+  // ৩. ফলের গাঢ়, চকচকে ও রসালো রঙ
   const themes = [
-    { main: '#ff1744', dark: '#9b0000', mid: '#ff5252', seed: '#ffea00' }, // 0: স্ট্রবেরি
-    { main: '#ff9100', dark: '#c43e00', mid: '#ffb74d', seed: null },      // 1: কমলা
-    { main: '#2962ff', dark: '#002171', mid: '#448aff', seed: null },      // 2: ব্লুবেরি
-    { main: '#00c853', dark: '#005005', mid: '#69f0ae', seed: null }       // 3: সবুজ আপেল
+    { main: '#ff1744', dark: '#880e4f', shine: '#ff8a80', glow: 'rgba(255, 23, 68, 0.55)' }, // 0: স্ট্রবেরি (ছবির মতো গাঢ় লাল ও চকচকে)
+    { main: '#ff8f00', dark: '#bf360c', shine: '#ffe082', glow: 'rgba(255, 143, 0, 0.55)' }, // 1: কমলা
+    { main: '#2962ff', dark: '#0d47a1', shine: '#82b1ff', glow: 'rgba(41, 98, 255, 0.55)' }, // 2: ব্লুবেরি
+    { main: '#00c853', dark: '#1b5e20', shine: '#b9f6ca', glow: 'rgba(0, 200, 83, 0.55)' }   // 3: সবুজ আপেল
   ];
   const th = themes[fIdx] || themes[0];
 
-  // ফাটার মুহূর্তে সাদা ঝিলিক
-  for (let s = 0; s < 3; s++) {
-    const star = document.createElement('div');
-    const ang = (Math.PI * 2 * s) / 3 + Math.random() * 0.6;
-    const dist = 18 + Math.random() * 16;
-    star.textContent = '✦';
-    star.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;color:#ffffff;font-size:15px;text-shadow:0 0 6px #fde047;pointer-events:none;z-index:10019;`;
-    document.body.appendChild(star);
-    star.animate([
-      { transform: 'translate(-50%,-50%) scale(0.4)', opacity: 1 },
-      { transform: `translate(calc(-50% + ${Math.cos(ang) * dist}px), calc(-50% + ${Math.sin(ang) * dist}px)) scale(1.25)`, opacity: 0 }
-    ], { duration: 600, easing: 'ease-out' }).onfinish = () => star.remove();
-  }
+  // ফাটার মুহূর্তে ফলের পেছনে হালকা রসের ঝলক
+  const burst = document.createElement('div');
+  burst.style.cssText = `
+    position: fixed;
+    left: ${cx}px;
+    top: ${cy}px;
+    width: ${r.width * 1.1}px;
+    height: ${r.height * 1.1}px;
+    border-radius: 50%;
+    background: radial-gradient(circle, ${th.shine} 15%, ${th.glow} 55%, transparent 100%);
+    pointer-events: none;
+    z-index: 10015;
+  `;
+  document.body.appendChild(burst);
+  burst.animate([
+    { transform: 'translate(-50%,-50%) scale(0.4)', opacity: 1 },
+    { transform: 'translate(-50%,-50%) scale(1.25)', opacity: 0 }
+  ], { duration: 480, easing: 'ease-out' }).onfinish = () => burst.remove();
 
-  // ৪. দ্বিতীয় ভিডিওর মতো ফলের জায়গাতেই চারপাশে ও হালকা উপরে ছিটকে ধীরে মিলিয়ে যাওয়া (বেশি নিচে যাবে না)
-  const variedPieces = [
-    { size: 22, type: 'wedge' },
-    { size: 19, type: 'chunk' },
-    { size: 17, type: 'wedge' },
-    { size: 15, type: 'chunk' },
-    { size: 12, type: 'smallBit' },
-    { size: 12, type: 'drop' },
-    { size: 9,  type: 'drop' },
-    { size: 7,  type: 'drop' }
+  // ৪. ৬ ধরনের ড্যাগরাব্যাগড়া ও অসমানভাবে ছেঁড়া-ফাটা চকচকে টুকরোর SVG ডিজাইন
+  const jaggedSVGs = [
+    // ড্যাগরাব্যাগড়া খাঁজকাটা টুকরো ১
+    `<svg viewBox="0 0 40 40" width="100%" height="100%">
+      <path d="M7 14 L15 5 L24 9 L35 6 L32 19 L37 28 L25 35 L16 30 L6 33 L10 22 Z" fill="${th.main}" stroke="${th.dark}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M13 13 L21 10 L27 14 L22 20 L14 19 Z" fill="${th.shine}" opacity="0.75"/>
+    </svg>`,
+
+    // ড্যাগরাব্যাগড়া খাঁজকাটা টুকরো ২
+    `<svg viewBox="0 0 40 40" width="100%" height="100%">
+      <path d="M5 18 L14 8 L22 12 L31 5 L36 17 L29 26 L33 35 L19 33 L9 36 L11 25 Z" fill="${th.main}" stroke="${th.dark}" stroke-width="1.8" stroke-linejoin="round"/>
+      <ellipse cx="18" cy="16" rx="5" ry="2.8" transform="rotate(-20 18 16)" fill="${th.shine}" opacity="0.8"/>
+    </svg>`,
+
+    // এবড়োখেবড়ো ছিঁড়ে যাওয়া ফলের খণ্ড ৩
+    `<svg viewBox="0 0 40 40" width="100%" height="100%">
+      <path d="M10 7 L23 4 L28 12 L36 15 L31 27 L23 36 L12 31 L5 23 L11 16 Z" fill="${th.main}" stroke="${th.dark}" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="17" cy="14" r="3" fill="${th.shine}" opacity="0.85"/>
+    </svg>`,
+
+    // ছোট তীক্ষ্ণ ফাটা টুকরো ৪
+    `<svg viewBox="0 0 40 40" width="100%" height="100%">
+      <path d="M8 12 L22 6 L34 14 L27 25 L31 34 L15 31 L6 22 Z" fill="${th.main}" stroke="${th.dark}" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="16" cy="14" r="2.5" fill="${th.shine}" opacity="0.8"/>
+    </svg>`
   ];
 
-  variedPieces.forEach((item, i) => {
+  // ৫. ছোট-বড় ১০টি ড্যাগরাব্যাগড়া চকচকে ফলের টুকরো ফলের জায়গাতেই ফেটে ছড়িয়ে ধীরে মিলিয়ে যাওয়া
+  const pieceSpecs = [
+    { size: 25, svgIdx: 0 },
+    { size: 23, svgIdx: 1 },
+    { size: 21, svgIdx: 2 },
+    { size: 19, svgIdx: 0 },
+    { size: 17, svgIdx: 1 },
+    { size: 15, svgIdx: 3 },
+    { size: 14, svgIdx: 2 },
+    { size: 12, svgIdx: 3 },
+    { size: 10, svgIdx: 3 },
+    { size: 8,  svgIdx: 3 }
+  ];
+
+  pieceSpecs.forEach((spec, i) => {
     const piece = document.createElement('div');
-    const pSize = item.size + Math.round(Math.random() * 2);
-    const ang = (Math.PI * 2 * i) / variedPieces.length + (Math.random() - 0.5) * 0.4;
-    const radius = 20 + Math.random() * 16; // ফলের ঘরের আশেপাশেই থাকবে, নিচে ঘাসে যাবে না
-    const dx = Math.cos(ang) * radius;
-    const dyPeak = Math.sin(ang) * radius - 10; // সামান্য উপরের দিকে পপ-আপ
-    const dyEnd = dyPeak + 14; // মাত্র ১৪px হালকা নিচে নেমে মিলিয়ে যাবে
-    const spin = (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 140);
+    const pSize = spec.size + Math.round(Math.random() * 3);
+    const ang = (Math.PI * 2 * i) / pieceSpecs.length + (Math.random() - 0.5) * 0.5;
+    const dist = 14 + Math.random() * 22; // ছবির মতো গুচ্ছ হয়ে ফলের জায়গাতেই থাকবে
+    const dx = Math.cos(ang) * dist;
+    const dyPeak = Math.sin(ang) * dist - 8;
+    const dyEnd = dyPeak + 10;
+    const spin = (Math.random() > 0.5 ? 1 : -1) * (90 + Math.random() * 140);
 
     piece.style.cssText = `
       position: fixed;
-      left: ${cx}px;
-      top: ${cy}px;
+      left: ${cx + (Math.random() - 0.5) * 10}px;
+      top: ${cy + (Math.random() - 0.5) * 10}px;
       width: ${pSize}px;
       height: ${pSize}px;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45));
       pointer-events: none;
-      z-index: 10017;
+      z-index: 10018;
     `;
-
-    if (item.type === 'drop') {
-      piece.innerHTML = `<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 32% 30%,${th.mid} 15%,${th.main} 65%,${th.dark} 100%);box-shadow:0 2px 3px rgba(0,0,0,0.45);"></div>`;
-    } else if (item.type === 'wedge') {
-      piece.innerHTML = `<svg viewBox="0 0 32 32" width="100%" height="100%" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));">
-        <path d="M3 11 Q16 1 29 11 L22 28 Q16 31 10 28 Z" fill="${th.dark}"/>
-        <path d="M6 12 Q16 4 26 12 L20 26 Q16 28 12 26 Z" fill="${th.main}"/>
-        <path d="M9 13 Q16 7 23 13 L18 23 L14 23 Z" fill="${th.mid}"/>
-        ${th.seed ? `<circle cx="16" cy="16" r="1.4" fill="${th.seed}"/>` : ''}
-      </svg>`;
-    } else if (item.type === 'chunk') {
-      piece.innerHTML = `<svg viewBox="0 0 32 32" width="100%" height="100%" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));">
-        <path d="M6 6 L27 9 L23 26 L8 23 Z" fill="${th.dark}"/>
-        <path d="M8 8 L24 10 L21 23 L10 21 Z" fill="${th.main}"/>
-        <path d="M11 11 L20 12 L18 19 L12 18 Z" fill="${th.mid}"/>
-      </svg>`;
-    } else {
-      piece.innerHTML = `<svg viewBox="0 0 32 32" width="100%" height="100%" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,0.4));">
-        <path d="M8 6 L26 14 L15 27 L6 18 Z" fill="${th.main}"/>
-      </svg>`;
-    }
-
+    piece.innerHTML = jaggedSVGs[spec.svgIdx];
     document.body.appendChild(piece);
 
     piece.animate([
-      { transform: 'translate(-50%, -50%) scale(0.95) rotate(0deg)', opacity: 1, offset: 0 },
+      { transform: 'translate(-50%, -50%) scale(0.85) rotate(0deg)', opacity: 1, offset: 0 },
       { transform: `translate(calc(-50% + ${dx * 0.85}px), calc(-50% + ${dyPeak}px)) scale(1.15) rotate(${spin * 0.5}deg)`, opacity: 1, offset: 0.45 },
-      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dyEnd * 0.8}px)) scale(0.95) rotate(${spin * 0.8}deg)`, opacity: 0.9, offset: 0.78 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dyEnd * 0.8}px)) scale(0.95) rotate(${spin * 0.8}deg)`, opacity: 0.92, offset: 0.78 },
       { transform: `translate(calc(-50% + ${dx * 1.05}px), calc(-50% + ${dyEnd}px)) scale(0.6) rotate(${spin}deg)`, opacity: 0, offset: 1 }
     ], {
-      duration: 1150 + Math.random() * 200, // ধীরগতি (১.২ সেকেন্ড) যাতে চোখে স্পষ্ট দেখা যায়
+      duration: 1100 + Math.random() * 200,
       easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)'
     }).onfinish = () => piece.remove();
   });
