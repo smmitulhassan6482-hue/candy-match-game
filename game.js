@@ -2755,3 +2755,88 @@ window.blastFX = function(cell, fIdx, pts = 10) {
     };
   }
 })();
+// === বরফ (Ice) ও বক্সযুক্ত লেভেলে অটো মুভ অপশন তৈরির ফিক্স ===
+(function() {
+  // ১. বরফ (jelly) যুক্ত ঘরকে ম্যাচযোগ্য না ধরে সঠিক মুভ যাচাই করা
+  window.hasValidMove = function() {
+    if (!grid || !grid.length) return true;
+    const isFree = (r, c) => (
+      r >= 0 && r < ROWS && c >= 0 && c < COLS &&
+      grid[r][c] >= 0 && grid[r][c] < activeTypes &&
+      !crates[r]?.[c] && !cement[r]?.[c] && !jelly[r]?.[c] && !hiddenToys[r]?.[c]
+    );
+
+    const checkSwap = (r1, c1, r2, c2) => {
+      if (!isFree(r1, c1) || !isFree(r2, c2)) return false;
+      if (specials[r1]?.[c1] > 0 || specials[r2]?.[c2] > 0) return true;
+      [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
+      let ok = false;
+      for (let r = 0; r < ROWS && !ok; r++) {
+        for (let c = 0; c < COLS && !ok; c++) {
+          const v = grid[r][c];
+          if (!isFree(r, c)) continue;
+          if (c + 2 < COLS && isFree(r, c + 1) && isFree(r, c + 2) && grid[r][c + 1] === v && grid[r][c + 2] === v) ok = true;
+          if (r + 2 < ROWS && isFree(r + 1, c) && isFree(r + 2, c) && grid[r + 1][c] === v && grid[r + 2][c] === v) ok = true;
+        }
+      }
+      [grid[r1][c1], grid[r2][c2]] = [grid[r2][c2], grid[r1][c1]];
+      return ok;
+    };
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (checkSwap(r, c, r, c + 1) || checkSwap(r, c, r + 1, c)) return true;
+      }
+    }
+    return false;
+  };
+
+  // ২. মুভ না থাকলে ২-৩টি বরফ/বক্স সরিয়ে সাথে সাথে ম্যাচিং অপশন বানানো
+  function forceOpenIceOrBoxMove() {
+    if (typeof grid === 'undefined' || !grid.length || window.hasValidMove()) return;
+
+    for (let r = 1; r < ROWS - 1; r++) {
+      for (let c = 0; c < COLS - 2; c++) {
+        if (grid[r][c] >= 0 && grid[r][c + 1] >= 0 && grid[r][c + 2] >= 0) {
+          const rSwap = (r > 0 && grid[r - 1][c + 2] >= 0) ? r - 1 :
+                        (r + 1 < ROWS && grid[r + 1][c + 2] >= 0) ? r + 1 : -1;
+          if (rSwap !== -1) {
+            const targets = [[r, c], [r, c + 1], [r, c + 2], [rSwap, c + 2]];
+            let cleared = 0;
+            targets.forEach(([rr, cc]) => {
+              if (crates[rr]?.[cc] > 0) { crates[rr][cc] = 0; cleared++; }
+              if (cement[rr]?.[cc] > 0) { cement[rr][cc] = 0; cleared++; }
+              if (jelly[rr]?.[cc] > 0) { jelly[rr][cc] = 0; cleared++; }
+              if (hiddenToys[rr]?.[cc]) { hiddenToys[rr][cc] = ''; }
+            });
+
+            if (cleared > 0 && typeof frostLeft !== 'undefined') {
+              frostLeft = Math.max(1, frostLeft - cleared);
+            }
+
+            const f = Math.floor(Math.random() * activeTypes);
+            grid[r][c] = f;
+            grid[r][c + 1] = f;
+            grid[rSwap][c + 2] = f;
+            grid[r][c + 2] = (f + 1) % activeTypes;
+
+            if (typeof drawBoard === 'function') drawBoard();
+            if (typeof updUI === 'function') updUI();
+            return;
+          }
+        }
+      }
+    }
+  }
+
+  setInterval(function() {
+    const gScr = document.getElementById('game-screen');
+    const isGameActive = gScr && (gScr.classList.contains('active') || gScr.style.display === 'flex');
+    if (!isGameActive || (typeof busy !== 'undefined' && busy)) return;
+    if (typeof frostLeft !== 'undefined' && frostLeft <= 0) return;
+
+    if (!window.hasValidMove()) {
+      forceOpenIceOrBoxMove();
+    }
+  }, 650);
+})();
