@@ -2561,7 +2561,7 @@ function claimDailyBoosterGift() {
   }, 700);
 })();
 
-// === ছবির মতো ড্যাগরাব্যাগড়া (অসমানভাবে ছেঁড়া-ফাটা) ও চকচকে ফলের টুকরো ===
+// === তারার মতো কোণা বাদ দিয়ে বাস্তব ফলের ঢেউখেলানো ও চকচকে টুকরো ===
 window.blastFX = function(cell, fIdx, pts = 10) {
   if (!cell) return;
 
@@ -2586,7 +2586,7 @@ window.blastFX = function(cell, fIdx, pts = 10) {
     { transform: 'translate(-50%,-150%) scale(1.2)', opacity: 0 }
   ], { duration: 900, easing: 'ease-out' }).onfinish = () => tx.remove();
 
-  // ২. কাঠের বক্স ভাঙলে ড্যাগরাব্যাগড়া কাঠের টুকরো
+  // ২. কাঠের বক্স ভাঙলে কাঠের টুকরো
   if (fIdx < 0) {
     for (let i = 0; i < 6; i++) {
       const plank = document.createElement('div');
@@ -2596,7 +2596,7 @@ window.blastFX = function(cell, fIdx, pts = 10) {
       const dy = Math.sin(ang) * dist - 6;
       const spin = (Math.random() > 0.5 ? 1 : -1) * (140 + Math.random() * 160);
 
-      plank.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${18 + Math.random() * 10}px;height:${10 + Math.random() * 5}px;background:linear-gradient(180deg,#e09f5a,#9c5a25);border:1.5px solid #4a2508;clip-path:polygon(8% 0%,95% 12%,88% 92%,0% 85%);pointer-events:none;z-index:10018;`;
+      plank.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${18 + Math.random() * 10}px;height:${10 + Math.random() * 5}px;background:linear-gradient(180deg,#e09f5a,#9c5a25);border:1.5px solid #4a2508;border-radius:3px;pointer-events:none;z-index:10018;`;
       document.body.appendChild(plank);
       plank.animate([
         { transform: 'translate(-50%,-50%) scale(0.95) rotate(0deg)', opacity: 1, offset: 0 },
@@ -2607,12 +2607,12 @@ window.blastFX = function(cell, fIdx, pts = 10) {
     return;
   }
 
-  // ৩. ফলের গাঢ়, চকচকে ও রসালো রঙ
+  // ৩. ফলের গাঢ়, উজ্জ্বল ও চকচকে রঙ
   const themes = [
-    { main: '#ff1744', dark: '#880e4f', shine: '#ff8a80', glow: 'rgba(255, 23, 68, 0.55)' }, // 0: স্ট্রবেরি (ছবির মতো গাঢ় লাল ও চকচকে)
-    { main: '#ff8f00', dark: '#bf360c', shine: '#ffe082', glow: 'rgba(255, 143, 0, 0.55)' }, // 1: কমলা
-    { main: '#2962ff', dark: '#0d47a1', shine: '#82b1ff', glow: 'rgba(41, 98, 255, 0.55)' }, // 2: ব্লুবেরি
-    { main: '#00c853', dark: '#1b5e20', shine: '#b9f6ca', glow: 'rgba(0, 200, 83, 0.55)' }   // 3: সবুজ আপেল
+    { main: '#ff1744', dark: '#880e4f', shine: '#ff8a80', glow: 'rgba(255, 23, 68, 0.5)' }, // 0: স্ট্রবেরি
+    { main: '#ff8f00', dark: '#bf360c', shine: '#ffe082', glow: 'rgba(255, 143, 0, 0.5)' }, // 1: কমলা
+    { main: '#2962ff', dark: '#0d47a1', shine: '#82b1ff', glow: 'rgba(41, 98, 255, 0.5)' }, // 2: ব্লুবেরি
+    { main: '#00c853', dark: '#1b5e20', shine: '#b9f6ca', glow: 'rgba(0, 200, 83, 0.5)' }   // 3: সবুজ আপেল
   ];
   const th = themes[fIdx] || themes[0];
 
@@ -2622,65 +2622,65 @@ window.blastFX = function(cell, fIdx, pts = 10) {
     position: fixed;
     left: ${cx}px;
     top: ${cy}px;
-    width: ${r.width * 1.1}px;
-    height: ${r.height * 1.1}px;
+    width: ${r.width * 1.05}px;
+    height: ${r.height * 1.05}px;
     border-radius: 50%;
-    background: radial-gradient(circle, ${th.shine} 15%, ${th.glow} 55%, transparent 100%);
+    background: radial-gradient(circle, ${th.shine} 12%, ${th.glow} 55%, transparent 100%);
     pointer-events: none;
     z-index: 10015;
   `;
   document.body.appendChild(burst);
   burst.animate([
     { transform: 'translate(-50%,-50%) scale(0.4)', opacity: 1 },
-    { transform: 'translate(-50%,-50%) scale(1.25)', opacity: 0 }
-  ], { duration: 480, easing: 'ease-out' }).onfinish = () => burst.remove();
+    { transform: 'translate(-50%,-50%) scale(1.2)', opacity: 0 }
+  ], { duration: 450, easing: 'ease-out' }).onfinish = () => burst.remove();
 
-  // ৪. ৬ ধরনের ড্যাগরাব্যাগড়া ও অসমানভাবে ছেঁড়া-ফাটা চকচকে টুকরোর SVG ডিজাইন
-  const jaggedSVGs = [
-    // ড্যাগরাব্যাগড়া খাঁজকাটা টুকরো ১
+  // ৪. তারার কোণা বাদ দিয়ে ৪ ধরনের প্রাকৃতিক, ঢেউখেলানো ও বাঁকানো বাস্তব ফলের টুকরো
+  const organicFruitSVGs = [
+    // ধরন ১: বাঁকানো মাংসল ফলের টুকরো (Kidney / Bean-like organic fruit chunk)
     `<svg viewBox="0 0 40 40" width="100%" height="100%">
-      <path d="M7 14 L15 5 L24 9 L35 6 L32 19 L37 28 L25 35 L16 30 L6 33 L10 22 Z" fill="${th.main}" stroke="${th.dark}" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M13 13 L21 10 L27 14 L22 20 L14 19 Z" fill="${th.shine}" opacity="0.75"/>
+      <path d="M9 17 C7 9, 21 6, 30 12 C37 17, 34 30, 24 32 C17 33, 18 25, 12 24 C8 23, 10 20, 9 17 Z" fill="${th.main}" stroke="${th.dark}" stroke-width="1.6"/>
+      <ellipse cx="21" cy="14" rx="5" ry="2.5" transform="rotate(-15 21 14)" fill="${th.shine}" opacity="0.8"/>
     </svg>`,
 
-    // ড্যাগরাব্যাগড়া খাঁজকাটা টুকরো ২
+    // ধরন ২: গোল ও থেঁতলে যাওয়া রসে ভরা ফলের খণ্ড (Irregular Rounded Pulp)
     `<svg viewBox="0 0 40 40" width="100%" height="100%">
-      <path d="M5 18 L14 8 L22 12 L31 5 L36 17 L29 26 L33 35 L19 33 L9 36 L11 25 Z" fill="${th.main}" stroke="${th.dark}" stroke-width="1.8" stroke-linejoin="round"/>
-      <ellipse cx="18" cy="16" rx="5" ry="2.8" transform="rotate(-20 18 16)" fill="${th.shine}" opacity="0.8"/>
+      <path d="M12 11 C18 7, 29 9, 32 17 C35 25, 28 33, 19 32 C11 31, 7 24, 9 16 C10 13, 11 12, 12 11 Z" fill="${th.main}" stroke="${th.dark}" stroke-width="1.6"/>
+      <ellipse cx="18" cy="15" rx="4.5" ry="2.2" transform="rotate(-25 18 15)" fill="${th.shine}" opacity="0.85"/>
     </svg>`,
 
-    // এবড়োখেবড়ো ছিঁড়ে যাওয়া ফলের খণ্ড ৩
+    // ধরন ৩: লম্বাটে বাঁকানো ফলের টুকরো (Curved Fruit Chunk)
     `<svg viewBox="0 0 40 40" width="100%" height="100%">
-      <path d="M10 7 L23 4 L28 12 L36 15 L31 27 L23 36 L12 31 L5 23 L11 16 Z" fill="${th.main}" stroke="${th.dark}" stroke-width="1.8" stroke-linejoin="round"/>
-      <circle cx="17" cy="14" r="3" fill="${th.shine}" opacity="0.85"/>
+      <path d="M8 22 C8 13, 19 8, 30 11 C35 13, 33 21, 26 24 C19 27, 15 31, 10 28 C7 26, 8 24, 8 22 Z" fill="${th.main}" stroke="${th.dark}" stroke-width="1.6"/>
+      <ellipse cx="20" cy="15" rx="5.5" ry="2" transform="rotate(-12 20 15)" fill="${th.shine}" opacity="0.8"/>
     </svg>`,
 
-    // ছোট তীক্ষ্ণ ফাটা টুকরো ৪
+    // ধরন ৪: ছোট চকচকে ফলের কণা ও রসের ফোঁটা
     `<svg viewBox="0 0 40 40" width="100%" height="100%">
-      <path d="M8 12 L22 6 L34 14 L27 25 L31 34 L15 31 L6 22 Z" fill="${th.main}" stroke="${th.dark}" stroke-width="1.6" stroke-linejoin="round"/>
-      <circle cx="16" cy="14" r="2.5" fill="${th.shine}" opacity="0.8"/>
+      <circle cx="20" cy="20" r="11" fill="${th.main}" stroke="${th.dark}" stroke-width="1.5"/>
+      <circle cx="16" cy="16" r="3.5" fill="${th.shine}" opacity="0.85"/>
     </svg>`
   ];
 
-  // ৫. ছোট-বড় ১০টি ড্যাগরাব্যাগড়া চকচকে ফলের টুকরো ফলের জায়গাতেই ফেটে ছড়িয়ে ধীরে মিলিয়ে যাওয়া
+  // ৫. ছোট-বড় ১০টি বাস্তব ফলের টুকরো গুচ্ছ হয়ে ছিটকে ধীরে মিলিয়ে যাওয়া
   const pieceSpecs = [
-    { size: 25, svgIdx: 0 },
-    { size: 23, svgIdx: 1 },
-    { size: 21, svgIdx: 2 },
-    { size: 19, svgIdx: 0 },
-    { size: 17, svgIdx: 1 },
-    { size: 15, svgIdx: 3 },
+    { size: 22, svgIdx: 0 },
+    { size: 20, svgIdx: 1 },
+    { size: 19, svgIdx: 2 },
+    { size: 17, svgIdx: 0 },
+    { size: 16, svgIdx: 1 },
     { size: 14, svgIdx: 2 },
-    { size: 12, svgIdx: 3 },
-    { size: 10, svgIdx: 3 },
+    { size: 13, svgIdx: 3 },
+    { size: 11, svgIdx: 3 },
+    { size: 9,  svgIdx: 3 },
     { size: 8,  svgIdx: 3 }
   ];
 
   pieceSpecs.forEach((spec, i) => {
     const piece = document.createElement('div');
-    const pSize = spec.size + Math.round(Math.random() * 3);
+    const pSize = spec.size + Math.round(Math.random() * 2);
     const ang = (Math.PI * 2 * i) / pieceSpecs.length + (Math.random() - 0.5) * 0.5;
-    const dist = 14 + Math.random() * 22; // ছবির মতো গুচ্ছ হয়ে ফলের জায়গাতেই থাকবে
+    const dist = 14 + Math.random() * 20;
     const dx = Math.cos(ang) * dist;
     const dyPeak = Math.sin(ang) * dist - 8;
     const dyEnd = dyPeak + 10;
@@ -2696,7 +2696,7 @@ window.blastFX = function(cell, fIdx, pts = 10) {
       pointer-events: none;
       z-index: 10018;
     `;
-    piece.innerHTML = jaggedSVGs[spec.svgIdx];
+    piece.innerHTML = organicFruitSVGs[spec.svgIdx];
     document.body.appendChild(piece);
 
     piece.animate([
@@ -2705,7 +2705,7 @@ window.blastFX = function(cell, fIdx, pts = 10) {
       { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dyEnd * 0.8}px)) scale(0.95) rotate(${spin * 0.8}deg)`, opacity: 0.92, offset: 0.78 },
       { transform: `translate(calc(-50% + ${dx * 1.05}px), calc(-50% + ${dyEnd}px)) scale(0.6) rotate(${spin}deg)`, opacity: 0, offset: 1 }
     ], {
-      duration: 1100 + Math.random() * 200,
+      duration: 1050 + Math.random() * 200,
       easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)'
     }).onfinish = () => piece.remove();
   });
