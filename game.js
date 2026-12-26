@@ -2561,7 +2561,7 @@ function claimDailyBoosterGift() {
   }, 700);
 })();
 
-// === তারার মতো কোণা বাদ দিয়ে বাস্তব ফলের ঢেউখেলানো ও চকচকে টুকরো ===
+// === ভিডিওর মতো ফলের টুকরোগুলো চারদিকে আরেকটু ছড়িয়ে পড়ে মিলিয়ে যাওয়ার কোড ===
 window.blastFX = function(cell, fIdx, pts = 10) {
   if (!cell) return;
 
@@ -2586,22 +2586,22 @@ window.blastFX = function(cell, fIdx, pts = 10) {
     { transform: 'translate(-50%,-150%) scale(1.2)', opacity: 0 }
   ], { duration: 900, easing: 'ease-out' }).onfinish = () => tx.remove();
 
-  // ২. কাঠের বক্স ভাঙলে কাঠের টুকরো
+  // ২. কাঠের বক্স ভাঙলে কাঠের টুকরো চারদিকে ছড়িয়ে নিচে পড়া
   if (fIdx < 0) {
     for (let i = 0; i < 6; i++) {
       const plank = document.createElement('div');
       const ang = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.5;
-      const dist = 20 + Math.random() * 18;
+      const dist = 34 + Math.random() * 28;
       const dx = Math.cos(ang) * dist;
-      const dy = Math.sin(ang) * dist - 6;
-      const spin = (Math.random() > 0.5 ? 1 : -1) * (140 + Math.random() * 160);
+      const dy = Math.sin(ang) * dist - 10;
+      const spin = (Math.random() > 0.5 ? 1 : -1) * (150 + Math.random() * 170);
 
       plank.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${18 + Math.random() * 10}px;height:${10 + Math.random() * 5}px;background:linear-gradient(180deg,#e09f5a,#9c5a25);border:1.5px solid #4a2508;border-radius:3px;pointer-events:none;z-index:10018;`;
       document.body.appendChild(plank);
       plank.animate([
         { transform: 'translate(-50%,-50%) scale(0.95) rotate(0deg)', opacity: 1, offset: 0 },
-        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.1) rotate(${spin * 0.6}deg)`, opacity: 1, offset: 0.55 },
-        { transform: `translate(calc(-50% + ${dx * 1.15}px), calc(-50% + ${dy + 14}px)) scale(0.7) rotate(${spin}deg)`, opacity: 0, offset: 1 }
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.1) rotate(${spin * 0.6}deg)`, opacity: 1, offset: 0.5 },
+        { transform: `translate(calc(-50% + ${dx * 1.15}px), calc(-50% + ${dy + 26}px)) scale(0.7) rotate(${spin}deg)`, opacity: 0, offset: 1 }
       ], { duration: 980, easing: 'ease-out' }).onfinish = () => plank.remove();
     }
     return;
@@ -2616,14 +2616,14 @@ window.blastFX = function(cell, fIdx, pts = 10) {
   ];
   const th = themes[fIdx] || themes[0];
 
-  // ফাটার মুহূর্তে ফলের পেছনে হালকা রসের ঝলক
+  // ফাটার মুহূর্তে ফলের পেছনে রসের ঝলক
   const burst = document.createElement('div');
   burst.style.cssText = `
     position: fixed;
     left: ${cx}px;
     top: ${cy}px;
-    width: ${r.width * 1.05}px;
-    height: ${r.height * 1.05}px;
+    width: ${r.width * 1.15}px;
+    height: ${r.height * 1.15}px;
     border-radius: 50%;
     background: radial-gradient(circle, ${th.shine} 12%, ${th.glow} 55%, transparent 100%);
     pointer-events: none;
@@ -2632,37 +2632,30 @@ window.blastFX = function(cell, fIdx, pts = 10) {
   document.body.appendChild(burst);
   burst.animate([
     { transform: 'translate(-50%,-50%) scale(0.4)', opacity: 1 },
-    { transform: 'translate(-50%,-50%) scale(1.2)', opacity: 0 }
-  ], { duration: 450, easing: 'ease-out' }).onfinish = () => burst.remove();
+    { transform: 'translate(-50%,-50%) scale(1.3)', opacity: 0 }
+  ], { duration: 480, easing: 'ease-out' }).onfinish = () => burst.remove();
 
-  // ৪. তারার কোণা বাদ দিয়ে ৪ ধরনের প্রাকৃতিক, ঢেউখেলানো ও বাঁকানো বাস্তব ফলের টুকরো
+  // ৪. ৪ ধরনের প্রাকৃতিক, ঢেউখেলানো ও বাঁকানো বাস্তব ফলের টুকরো
   const organicFruitSVGs = [
-    // ধরন ১: বাঁকানো মাংসল ফলের টুকরো (Kidney / Bean-like organic fruit chunk)
     `<svg viewBox="0 0 40 40" width="100%" height="100%">
       <path d="M9 17 C7 9, 21 6, 30 12 C37 17, 34 30, 24 32 C17 33, 18 25, 12 24 C8 23, 10 20, 9 17 Z" fill="${th.main}" stroke="${th.dark}" stroke-width="1.6"/>
       <ellipse cx="21" cy="14" rx="5" ry="2.5" transform="rotate(-15 21 14)" fill="${th.shine}" opacity="0.8"/>
     </svg>`,
-
-    // ধরন ২: গোল ও থেঁতলে যাওয়া রসে ভরা ফলের খণ্ড (Irregular Rounded Pulp)
     `<svg viewBox="0 0 40 40" width="100%" height="100%">
       <path d="M12 11 C18 7, 29 9, 32 17 C35 25, 28 33, 19 32 C11 31, 7 24, 9 16 C10 13, 11 12, 12 11 Z" fill="${th.main}" stroke="${th.dark}" stroke-width="1.6"/>
       <ellipse cx="18" cy="15" rx="4.5" ry="2.2" transform="rotate(-25 18 15)" fill="${th.shine}" opacity="0.85"/>
     </svg>`,
-
-    // ধরন ৩: লম্বাটে বাঁকানো ফলের টুকরো (Curved Fruit Chunk)
     `<svg viewBox="0 0 40 40" width="100%" height="100%">
       <path d="M8 22 C8 13, 19 8, 30 11 C35 13, 33 21, 26 24 C19 27, 15 31, 10 28 C7 26, 8 24, 8 22 Z" fill="${th.main}" stroke="${th.dark}" stroke-width="1.6"/>
       <ellipse cx="20" cy="15" rx="5.5" ry="2" transform="rotate(-12 20 15)" fill="${th.shine}" opacity="0.8"/>
     </svg>`,
-
-    // ধরন ৪: ছোট চকচকে ফলের কণা ও রসের ফোঁটা
     `<svg viewBox="0 0 40 40" width="100%" height="100%">
       <circle cx="20" cy="20" r="11" fill="${th.main}" stroke="${th.dark}" stroke-width="1.5"/>
       <circle cx="16" cy="16" r="3.5" fill="${th.shine}" opacity="0.85"/>
     </svg>`
   ];
 
-  // ৫. ছোট-বড় ১০টি বাস্তব ফলের টুকরো গুচ্ছ হয়ে ছিটকে ধীরে মিলিয়ে যাওয়া
+  // ৫. ভিডিওর মতো ঘরের ভেতরে গুচ্ছ না হয়ে চারদিকে আরেকটু ছড়িয়ে পড়ে ধীরে মিলিয়ে যাওয়া
   const pieceSpecs = [
     { size: 22, svgIdx: 0 },
     { size: 20, svgIdx: 1 },
@@ -2679,17 +2672,19 @@ window.blastFX = function(cell, fIdx, pts = 10) {
   pieceSpecs.forEach((spec, i) => {
     const piece = document.createElement('div');
     const pSize = spec.size + Math.round(Math.random() * 2);
-    const ang = (Math.PI * 2 * i) / pieceSpecs.length + (Math.random() - 0.5) * 0.5;
-    const dist = 14 + Math.random() * 20;
+    const ang = (Math.PI * 2 * i) / pieceSpecs.length + (Math.random() - 0.5) * 0.45;
+    
+    // দূরত্ব বাড়িয়ে 32px থেকে 62px করা হয়েছে যাতে গুচ্ছ না হয়ে চারদিকে সুন্দরভাবে ছড়িয়ে পড়ে
+    const dist = 32 + Math.random() * 30;
     const dx = Math.cos(ang) * dist;
-    const dyPeak = Math.sin(ang) * dist - 8;
-    const dyEnd = dyPeak + 10;
-    const spin = (Math.random() > 0.5 ? 1 : -1) * (90 + Math.random() * 140);
+    const dyPeak = Math.sin(ang) * dist - 14;
+    const dyEnd = dyPeak + 20;
+    const spin = (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 160);
 
     piece.style.cssText = `
       position: fixed;
-      left: ${cx + (Math.random() - 0.5) * 10}px;
-      top: ${cy + (Math.random() - 0.5) * 10}px;
+      left: ${cx + (Math.random() - 0.5) * 8}px;
+      top: ${cy + (Math.random() - 0.5) * 8}px;
       width: ${pSize}px;
       height: ${pSize}px;
       filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45));
@@ -2701,9 +2696,9 @@ window.blastFX = function(cell, fIdx, pts = 10) {
 
     piece.animate([
       { transform: 'translate(-50%, -50%) scale(0.85) rotate(0deg)', opacity: 1, offset: 0 },
-      { transform: `translate(calc(-50% + ${dx * 0.85}px), calc(-50% + ${dyPeak}px)) scale(1.15) rotate(${spin * 0.5}deg)`, opacity: 1, offset: 0.45 },
-      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dyEnd * 0.8}px)) scale(0.95) rotate(${spin * 0.8}deg)`, opacity: 0.92, offset: 0.78 },
-      { transform: `translate(calc(-50% + ${dx * 1.05}px), calc(-50% + ${dyEnd}px)) scale(0.6) rotate(${spin}deg)`, opacity: 0, offset: 1 }
+      { transform: `translate(calc(-50% + ${dx * 0.85}px), calc(-50% + ${dyPeak}px)) scale(1.15) rotate(${spin * 0.5}deg)`, opacity: 1, offset: 0.42 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dyEnd * 0.8}px)) scale(0.95) rotate(${spin * 0.8}deg)`, opacity: 0.92, offset: 0.76 },
+      { transform: `translate(calc(-50% + ${dx * 1.1}px), calc(-50% + ${dyEnd}px)) scale(0.55) rotate(${spin}deg)`, opacity: 0, offset: 1 }
     ], {
       duration: 1050 + Math.random() * 200,
       easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)'
