@@ -2700,3 +2700,56 @@ window.blastFX = function(cell, fIdx, pts = 10) {
     }).onfinish = () => piece.remove();
   }
 };
+// === ভিডিওর মতো ওপর থেকে ফল পড়া ও নিচে বসে হালকা বাউন্স করার অ্যানিমেশন ===
+(function() {
+  const _origDrawDrop = typeof drawBoard === 'function' ? drawBoard : null;
+  if (_origDrawDrop) {
+    drawBoard = function() {
+      // পুরনো কলামের ফলের অবস্থান মনে রাখা
+      const prevKeys = [];
+      if (boardEl && boardEl.children.length) {
+        for (let i = 0; i < boardEl.children.length; i++) {
+          prevKeys[i] = boardEl.children[i].firstChild?.dataset?.k || '';
+        }
+      }
+
+      _origDrawDrop.apply(this, arguments);
+
+      if (!boardEl || !boardEl.children.length) return;
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const idx = r * COLS + c;
+          const cell = boardEl.children[idx];
+          const inner = cell?.firstChild;
+          if (!inner || grid[r]?.[c] === -2) continue;
+
+          const newKey = inner.dataset.k || '';
+          const dropDist = parseFloat(inner.style.getPropertyValue('--drop-y')) || 0;
+
+          // যেসব ফল ওপর থেকে নিচে নেমেছে বা নতুন এসেছে, সেগুলোর ওপর মসৃণ পতন ও বাউন্স চালানো
+          if (dropDist !== 0 && prevKeys[idx] !== newKey) {
+            inner.style.removeProperty('--drop-y');
+            inner.classList.remove('gravity-slide');
+
+            const pxOffset = dropDist * (cell.offsetHeight || 52);
+            const delayMs = ((ROWS - 1 - r) * 26) + ((c % 3) * 14);
+            const durMs = Math.min(480, Math.max(260, Math.abs(dropDist) * 75 + 210));
+
+            inner.animate([
+              { transform: `translateY(${pxOffset}px) scale(1)`, offset: 0 },
+              { transform: 'translateY(6px) scale(1.06, 0.94)', offset: 0.78 },
+              { transform: 'translateY(-3px) scale(0.98, 1.02)', offset: 0.91 },
+              { transform: 'translateY(0px) scale(1, 1)', offset: 1 }
+            ], {
+              duration: durMs,
+              delay: delayMs,
+              easing: 'cubic-bezier(0.25, 0.9, 0.35, 1)',
+              fill: 'backwards'
+            });
+          }
+        }
+      }
+    };
+  }
+})();
