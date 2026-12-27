@@ -2947,40 +2947,59 @@ window.blastFX = function(cell, fIdx, pts = 10) {
     };
   }
 })();
-// === সিমেন্ট ব্লক ৩ ধাপে বাস্তবভাবে ভাঙা (১ম আঘাতে কোণা, ২য় আঘাতে অর্ধেক, ৩য় আঘাতে সম্পূর্ণ) ===
+// === আসল ভারী ও খসখসে সিমেন্ট/কংক্রিট ব্লক ভাঙার কোড (খোসার মতো পাতলা ভাব ছাড়া) ===
 (function() {
-  // ১. ভাঙা সিমেন্টের খাঁজকাটা কিনারা ও ৩ডি পুরুত্বের CSS যোগ করা
-  if (!document.getElementById('realistic-cement-style')) {
-    const st = document.createElement('style');
-    st.id = 'realistic-cement-style';
-    st.textContent = `
-      #board .cement-layer {
-        position: absolute !important;
-        inset: 1px !important;
-        z-index: 10 !important;
-        border-radius: 10px !important;
-        background: linear-gradient(145deg, #cbd5e1 0%, #94a3b8 55%, #64748b 100%) !important;
-        box-shadow: inset 0 2px 3px rgba(255,255,255,0.7), inset 0 -3px 5px rgba(15,23,42,0.55), 0 2px 4px rgba(0,0,0,0.4) !important;
-        pointer-events: none !important;
-        transition: none !important;
-      }
-      /* ১ম আঘাত (cement-2): উপরের ডান কোণা খাঁজকাটা হয়ে ভেঙে যাবে ও ভেতরের জিনিস দেখা যাবে */
-      #board .cement-layer.cement-2 {
-        clip-path: polygon(0% 0%, 54% 0%, 48% 16%, 64% 25%, 58% 40%, 76% 46%, 84% 60%, 100% 62%, 100% 100%, 0% 100%) !important;
-        -webkit-clip-path: polygon(0% 0%, 54% 0%, 48% 16%, 64% 25%, 58% 40%, 76% 46%, 84% 60%, 100% 62%, 100% 100%, 0% 100%) !important;
-        filter: drop-shadow(2px 2px 0px #334155) !important;
-      }
-      /* ২য় আঘাত (cement-1): সিমেন্টের অর্ধেক অংশ ভেঙে পড়ে ভেতরের অর্ধেকটা দেখা যাবে */
-      #board .cement-layer.cement-1 {
-        clip-path: polygon(0% 0%, 34% 0%, 28% 19%, 44% 33%, 36% 52%, 52% 66%, 45% 84%, 58% 100%, 0% 100%) !important;
-        -webkit-clip-path: polygon(0% 0%, 34% 0%, 28% 19%, 44% 33%, 36% 52%, 52% 66%, 45% 84%, 58% 100%, 0% 100%) !important;
-        filter: drop-shadow(2px 2px 0px #1e293b) !important;
-      }
-    `;
-    document.head.appendChild(st);
-  }
+  const oldStyle = document.getElementById('realistic-cement-style');
+  if (oldStyle) oldStyle.remove();
 
-  // ২. আঘাত লাগার সাথে সাথে ভেঙে যাওয়া কোণা বা অর্ধেক টুকরো নিচে পড়ে যাওয়ার অ্যানিমেশন
+  const st = document.createElement('style');
+  st.id = 'realistic-cement-style';
+  st.textContent = `
+    /* কাগজের মতো কালো ফাটলের দাগ সম্পূর্ণ বন্ধ */
+    #board .cement-layer::before,
+    #board .cement-layer::after {
+      display: none !important;
+      content: none !important;
+    }
+
+    /* ভারী ও খসখসে ৩ডি সিমেন্ট ব্লক */
+    #board .cement-layer {
+      position: absolute !important;
+      inset: 1px !important;
+      z-index: 10 !important;
+      border-radius: 9px !important;
+      background-color: #7c8594 !important;
+      background-image:
+        radial-gradient(rgba(15, 23, 42, 0.22) 1.2px, transparent 1.2px),
+        radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px),
+        linear-gradient(155deg, #9ca3af 0%, #6b7280 55%, #4b5563 100%) !important;
+      background-size: 9px 9px, 13px 13px, 100% 100% !important;
+      background-position: 0 0, 4px 5px, 0 0 !important;
+      border: 2px solid #374151 !important;
+      box-shadow:
+        inset 0 2px 2px rgba(255, 255, 255, 0.45),
+        inset 0 -4px 4px rgba(17, 24, 39, 0.65),
+        0 3px 4px rgba(0, 0, 0, 0.5) !important;
+      pointer-events: none !important;
+    }
+
+    /* ১ম আঘাত (cement-2): উপরের ডান কোণা অমসৃণ কংক্রিটের মতো ভেঙে যাবে ও পুরু ৩ডি প্রান্ত দেখাবে */
+    #board .cement-layer.cement-2 {
+      clip-path: polygon(0% 0%, 56% 0%, 52% 13%, 62% 22%, 57% 34%, 71% 41%, 79% 53%, 91% 52%, 100% 60%, 100% 100%, 0% 100%) !important;
+      -webkit-clip-path: polygon(0% 0%, 56% 0%, 52% 13%, 62% 22%, 57% 34%, 71% 41%, 79% 53%, 91% 52%, 100% 60%, 100% 100%, 0% 100%) !important;
+      filter: drop-shadow(3px 3px 0px #374151) drop-shadow(1px 1px 0px #1f2937) !important;
+    }
+
+    /* ২য় আঘাত (cement-1): ভারী সিমেন্টের অর্ধেক অংশ ভেঙে পড়ে পুরু ভাঙা প্রান্ত দেখাবে */
+    #board .cement-layer.cement-1 {
+      clip-path: polygon(0% 0%, 38% 0%, 32% 16%, 45% 29%, 36% 45%, 49% 58%, 41% 74%, 53% 88%, 48% 100%, 0% 100%) !important;
+      -webkit-clip-path: polygon(0% 0%, 38% 0%, 32% 16%, 45% 29%, 36% 45%, 49% 58%, 41% 74%, 53% 88%, 48% 100%, 0% 100%) !important;
+      filter: drop-shadow(3px 3px 0px #374151) drop-shadow(1px 1px 0px #1f2937) !important;
+    }
+  `;
+  document.head.appendChild(st);
+
+  // আঘাত লাগলে খসে পড়া ভারী সিমেন্টের খণ্ড ও ধুলোর অ্যানিমেশন
   const _prevCementBlast = typeof window.blastFX === 'function' ? window.blastFX : null;
   window.blastFX = function(cell, fIdx, pts = 10) {
     if (cell && fIdx < 0) {
@@ -2989,7 +3008,7 @@ window.blastFX = function(cell, fIdx, pts = 10) {
       const isCementHit = !!cell.querySelector('.cement-layer') || (typeof cement !== 'undefined' && cement[rIdx]?.[cIdx] >= 0 && !cell.querySelector('.wood-box') && !cell.querySelector('.ice-tile'));
 
       if (isCementHit && typeof cement !== 'undefined' && cement[rIdx]) {
-        const remLevel = cement[rIdx][cIdx]; // ২ = ১ম আঘাত, ১ = ২য় আঘাত, ০ = ৩য় আঘাত
+        const remLevel = cement[rIdx][cIdx];
         const rect = cell.getBoundingClientRect();
         if (rect.width) {
           const cx = rect.left + rect.width / 2;
@@ -2998,60 +3017,59 @@ window.blastFX = function(cell, fIdx, pts = 10) {
           // পয়েন্ট দেখানো
           const tx = document.createElement('div');
           tx.textContent = pts;
-          tx.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;color:#ffffff;font-weight:900;font-size:17px;-webkit-text-stroke:1.2px #1e293b;text-shadow:0 2px 4px rgba(0,0,0,0.75);pointer-events:none;z-index:10025;`;
+          tx.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;color:#ffffff;font-weight:900;font-size:17px;-webkit-text-stroke:1.2px #1f2937;text-shadow:0 2px 4px rgba(0,0,0,0.75);pointer-events:none;z-index:10025;`;
           document.body.appendChild(tx);
           tx.animate([
             { transform: 'translate(-50%,-50%) scale(0.85)', opacity: 1 },
             { transform: 'translate(-50%,-150%) scale(1.2)', opacity: 0 }
           ], { duration: 850, easing: 'ease-out' }).onfinish = () => tx.remove();
 
-          // ভেঙে খসে পড়া আসল সিমেন্টের খণ্ড (১ম আঘাতে কোণা, ২য় আঘাতে বড় অর্ধেক স্ল্যাব, ৩য় আঘাতে বাকি অংশ)
-          const brokenSlab = document.createElement('div');
-          let slabClip = 'polygon(54% 0%, 100% 0%, 100% 62%, 84% 60%, 76% 46%, 58% 40%, 64% 25%, 48% 16%)'; // কোণা
+          // ভেঙে খসে পড়া ভারী সিমেন্টের টুকরো (কোণা বা অর্ধেক ব্লক)
+          const brokenChunk = document.createElement('div');
+          let chunkClip = 'polygon(56% 0%, 100% 0%, 100% 60%, 91% 52%, 79% 53%, 71% 41%, 57% 34%, 62% 22%, 52% 13%)';
           if (remLevel === 1) {
-            slabClip = 'polygon(34% 0%, 60% 0%, 84% 60%, 100% 62%, 100% 100%, 58% 100%, 45% 84%, 52% 66%, 36% 52%, 44% 33%, 28% 19%)'; // অর্ধেক স্ল্যাব
+            chunkClip = 'polygon(38% 0%, 62% 0%, 82% 55%, 100% 60%, 100% 100%, 48% 100%, 53% 88%, 41% 74%, 49% 58%, 36% 45%, 45% 29%, 32% 16%)';
           } else if (remLevel === 0) {
-            slabClip = 'polygon(0% 0%, 34% 0%, 28% 19%, 44% 33%, 36% 52%, 52% 66%, 45% 84%, 58% 100%, 0% 100%)'; // বাকি অর্ধেক
+            chunkClip = 'polygon(0% 0%, 38% 0%, 32% 16%, 45% 29%, 36% 45%, 49% 58%, 41% 74%, 53% 88%, 48% 100%, 0% 100%)';
           }
 
-          brokenSlab.style.cssText = `
+          brokenChunk.style.cssText = `
             position: fixed;
             left: ${rect.left}px;
             top: ${rect.top}px;
             width: ${rect.width}px;
             height: ${rect.height}px;
-            background: linear-gradient(145deg, #cbd5e1, #64748b);
-            border: 1.5px solid #334155;
-            border-radius: 10px;
-            clip-path: ${slabClip};
-            -webkit-clip-path: ${slabClip};
-            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+            background: linear-gradient(155deg, #9ca3af, #4b5563);
+            border: 2px solid #374151;
+            border-radius: 9px;
+            clip-path: ${chunkClip};
+            -webkit-clip-path: ${chunkClip};
+            filter: drop-shadow(2px 3px 2px rgba(0,0,0,0.55));
             pointer-events: none;
             z-index: 10020;
           `;
-          document.body.appendChild(brokenSlab);
+          document.body.appendChild(brokenChunk);
 
-          // ভেঙে যাওয়া অংশটি ঘুরতে ঘুরতে নিচে পড়ে যাবে
-          const fallX = (remLevel === 0 ? -18 : 22) + (Math.random() - 0.5) * 14;
-          const rotDeg = (remLevel === 0 ? -45 : 55);
-          brokenSlab.animate([
+          const fallX = (remLevel === 0 ? -16 : 20) + (Math.random() - 0.5) * 12;
+          const rotDeg = (remLevel === 0 ? -40 : 50);
+          brokenChunk.animate([
             { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 0 },
-            { transform: `translate(${fallX * 0.4}px, -8px) rotate(${rotDeg * 0.3}deg) scale(1.03)`, opacity: 1, offset: 0.25 },
-            { transform: `translate(${fallX}px, 85px) rotate(${rotDeg}deg) scale(0.8)`, opacity: 0, offset: 1 }
-          ], { duration: 750, easing: 'cubic-bezier(0.32, 0, 0.67, 0)' }).onfinish = () => brokenSlab.remove();
+            { transform: `translate(${fallX * 0.4}px, -6px) rotate(${rotDeg * 0.3}deg) scale(1.02)`, opacity: 1, offset: 0.25 },
+            { transform: `translate(${fallX}px, 85px) rotate(${rotDeg}deg) scale(0.85)`, opacity: 0, offset: 1 }
+          ], { duration: 720, easing: 'cubic-bezier(0.32, 0, 0.67, 0)' }).onfinish = () => brokenChunk.remove();
 
-          // সাথে ছোট ছোট ৪-৫টি সিমেন্টের গুঁড়ো পাথর ছিটকে নিচে পড়া
-          for (let i = 0; i < 5; i++) {
-            const crumb = document.createElement('div');
-            const sz = 7 + Math.random() * 6;
-            const dx = (Math.random() - 0.3) * 55;
+          // ছোট ছোট ভারী কংক্রিট পাথরের টুকরো ও সিমেন্টের ধুলো ছিটকে পড়া
+          for (let i = 0; i < 6; i++) {
+            const stone = document.createElement('div');
+            const sz = 8 + Math.random() * 6;
+            const dx = (Math.random() - 0.35) * 55;
             const dy = 45 + Math.random() * 45;
-            crumb.style.cssText = `position:fixed;left:${cx + 6}px;top:${cy - 4}px;width:${sz}px;height:${sz * 0.75}px;background:#94a3b8;border:1px solid #334155;clip-path:polygon(15% 0%,90% 15%,85% 90%,5% 75%);pointer-events:none;z-index:10021;`;
-            document.body.appendChild(crumb);
-            crumb.animate([
+            stone.style.cssText = `position:fixed;left:${cx + 4}px;top:${cy - 2}px;width:${sz}px;height:${sz * 0.8}px;background:#6b7280;border:1.5px solid #1f2937;clip-path:polygon(15% 0%,88% 12%,100% 78%,60% 100%,4% 75%);pointer-events:none;z-index:10021;`;
+            document.body.appendChild(stone);
+            stone.animate([
               { transform: 'translate(-50%,-50%) scale(1) rotate(0deg)', opacity: 1 },
-              { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.4) rotate(160deg)`, opacity: 0 }
-            ], { duration: 680, easing: 'ease-in' }).onfinish = () => crumb.remove();
+              { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.45) rotate(170deg)`, opacity: 0 }
+            ], { duration: 660, easing: 'ease-in' }).onfinish = () => stone.remove();
           }
           return;
         }
