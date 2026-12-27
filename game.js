@@ -2888,3 +2888,62 @@ window.blastFX = function(cell, fIdx, pts = 10) {
   setTimeout(scrollToCurrentLevel, 200);
   setTimeout(scrollToCurrentLevel, 1300);
 })();
+// === সিমেন্ট, বরফ ও কাঠের বক্সের জন্য আলাদা আসল ভাঙা টুকরো ===
+(function() {
+  const _origBlastObstacles = typeof window.blastFX === 'function' ? window.blastFX : null;
+  if (_origBlastObstacles) {
+    window.blastFX = function(cell, fIdx, pts = 10) {
+      if (cell && fIdx < 0) {
+        const r = cell.getBoundingClientRect();
+        if (r.width) {
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+
+          // পয়েন্ট দেখানো
+          const tx = document.createElement('div');
+          tx.textContent = pts;
+          tx.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;color:#ffffff;font-weight:900;font-size:17px;-webkit-text-stroke:1.2px #1f2937;text-shadow:0 2px 4px rgba(0,0,0,0.75);pointer-events:none;z-index:10022;`;
+          document.body.appendChild(tx);
+          tx.animate([
+            { transform: 'translate(-50%,-50%) scale(0.85)', opacity: 1 },
+            { transform: 'translate(-50%,-150%) scale(1.2)', opacity: 0 }
+          ], { duration: 850, easing: 'ease-out' }).onfinish = () => tx.remove();
+
+          const isCement = !!cell.querySelector('.cement-layer');
+          const isIce = !!cell.querySelector('.ice-tile');
+
+          for (let i = 0; i < 6; i++) {
+            const shard = document.createElement('div');
+            const ang = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.5;
+            const dist = 32 + Math.random() * 26;
+            const dx = Math.cos(ang) * dist;
+            const dy = Math.sin(ang) * dist - 10;
+            const spin = (Math.random() > 0.5 ? 1 : -1) * (150 + Math.random() * 180);
+
+            if (isCement) {
+              // সিমেন্ট ভাঙলে ধূসর পাথরের টুকরো (Stone / Concrete Chunks)
+              const s = 11 + Math.random() * 7;
+              shard.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${s}px;height:${s * 0.8}px;background:linear-gradient(135deg,#cbd5e1,#64748b);border:1.5px solid #334155;clip-path:polygon(15% 0%,90% 10%,100% 75%,65% 100%,5% 80%);box-shadow:0 2px 4px rgba(0,0,0,0.45);pointer-events:none;z-index:10018;`;
+            } else if (isIce) {
+              // বরফ ভাঙলে চকচকে নীল-সাদা বরফের কুঁচি (Ice Shards)
+              const s = 12 + Math.random() * 7;
+              shard.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${s}px;height:${s}px;background:linear-gradient(135deg,#ffffff,#7dd3fc);border:1px solid #38bdf8;clip-path:polygon(50% 0%,100% 38%,82% 100%,18% 100%,0% 38%);box-shadow:0 0 6px #bae6fd;pointer-events:none;z-index:10018;`;
+            } else {
+              // কাঠের বক্স ভাঙলে বাদামি কাঠের তক্তা
+              shard.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${18 + Math.random() * 10}px;height:${10 + Math.random() * 5}px;background:linear-gradient(180deg,#e09f5a,#9c5a25);border:1.5px solid #4a2508;border-radius:3px;box-shadow:0 3px 5px rgba(0,0,0,0.45);pointer-events:none;z-index:10018;`;
+            }
+
+            document.body.appendChild(shard);
+            shard.animate([
+              { transform: 'translate(-50%,-50%) scale(1.1) rotate(0deg)', opacity: 1, offset: 0 },
+              { transform: `translate(calc(-50% + ${dx * 0.7}px), calc(-50% + ${dy}px)) scale(0.85) rotate(${spin * 0.5}deg)`, opacity: 0.92, offset: 0.5 },
+              { transform: `translate(calc(-50% + ${dx * 1.1}px), calc(-50% + ${dy + 24}px)) scale(0.25) rotate(${spin}deg)`, opacity: 0, offset: 1 }
+            ], { duration: 920, easing: 'ease-out' }).onfinish = () => shard.remove();
+          }
+          return;
+        }
+      }
+      return _origBlastObstacles.apply(this, arguments);
+    };
+  }
+})();
