@@ -3078,3 +3078,9 @@ window.blastFX = function(cell, fIdx, pts = 10) {
     if (_prevCementBlast) return _prevCementBlast.apply(this, arguments);
   };
 })();
+// === অফলাইনে গেম চালানোর জন্য Service Worker রেজিস্টার ===
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
