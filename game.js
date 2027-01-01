@@ -3084,3 +3084,35 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
+// === আপাতত ডলার পেমেন্ট বাটন ও পপ-আপ বন্ধ রাখার কোড ===
+(function() {
+  const hideDollarButtons = () => {
+    document.querySelectorAll('.btn-buy-green').forEach(btn => btn.remove());
+  };
+
+  const origShop = window.renderShopItems;
+  if (typeof origShop === 'function') {
+    window.renderShopItems = function() {
+      origShop.apply(this, arguments);
+      hideDollarButtons();
+    };
+  }
+
+  const origBeg = window.openBeginnerModal;
+  if (typeof origBeg === 'function') {
+    window.openBeginnerModal = function() {
+      origBeg.apply(this, arguments);
+      hideDollarButtons();
+    };
+  }
+
+  const origPiggy = window.openPiggyModal;
+  if (typeof origPiggy === 'function') {
+    window.openPiggyModal = function() {
+      origPiggy.apply(this, arguments);
+      hideDollarButtons();
+    };
+  }
+
+  window.claimShopReward = function() {};
+})();
