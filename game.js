@@ -3084,9 +3084,10 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
-// === ডলার পেমেন্ট বন্ধ রাখা এবং Save বাটনকে Auto-Save করার ফাইনাল কোড ===
+// ============================================================
+// BLOCK 1: ডলার বাটন বন্ধ রাখা এবং Auto-Save চালু (পেমেন্ট চালু করতে এই ব্লকটি মুছবেন)
+// ============================================================
 (function() {
-  // ১. সব ডলার পেমেন্ট বাটন হাইড করা
   const hideDollarButtons = () => {
     document.querySelectorAll('.btn-buy-green').forEach(btn => btn.remove());
   };
@@ -3117,7 +3118,6 @@ if ('serviceWorker' in navigator) {
 
   window.claimShopReward = function() {};
 
-  // ২. Save বাটনকে Local Auto-Save স্ট্যাটাস পপ-আপ হিসেবে সেট করা
   window.openSaveModal = function() {
     if (typeof saveGame === 'function') saveGame();
     const modal = document.getElementById('ev-modal-content');
@@ -3138,5 +3138,49 @@ if ('serviceWorker' in navigator) {
       '<button class="btn-ev-open-green" style="width:100%;padding:12px;font-size:18px;" onclick="if(typeof saveGame===\'function\')saveGame(); closeEventModal();">💾 Save Now & Close</button>';
 
     overlay.style.display = 'flex';
+  };
+})();
+
+// ============================================================
+// BLOCK 2: আসল AdMob Banner ও Rewarded Video Ads কোড
+// ============================================================
+(function() {
+  let adReady = false;
+  const BANNER_ID = 'ca-app-pub-7190441753573832/9797906764';
+  const REWARD_ID = 'ca-app-pub-7190441753573832/1599531744';
+
+  async function initRealAdMob() {
+    const AdMob = window.Capacitor?.Plugins?.AdMob;
+    if (!AdMob) return;
+    try {
+      await AdMob.initialize({ initializeForTesting: false });
+      await AdMob.showBanner({
+        adId: BANNER_ID,
+        adSize: 'BANNER',
+        position: 'BOTTOM_CENTER',
+        margin: 90
+      });
+      await AdMob.prepareRewardVideoAd({ adId: REWARD_ID });
+      adReady = true;
+    } catch (e) {}
+  }
+  setTimeout(initRealAdMob, 2500);
+
+  window.watchAd = async function(amt) {
+    const AdMob = window.Capacitor?.Plugins?.AdMob;
+    if (AdMob) {
+      try {
+        if (!adReady) await AdMob.prepareRewardVideoAd({ adId: REWARD_ID });
+        await AdMob.showRewardVideoAd();
+        adReady = false;
+        AdMob.prepareRewardVideoAd({ adId: REWARD_ID }).then(() => adReady = true);
+      } catch (e) {}
+    }
+    if (amt > 0) {
+      gold += amt;
+      coins += amt;
+      if (typeof saveGame === 'function') saveGame();
+      document.querySelectorAll('.g-val').forEach(e => e.innerText = gold);
+    }
   };
 })();
