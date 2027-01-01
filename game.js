@@ -3142,9 +3142,29 @@ if ('serviceWorker' in navigator) {
 })();
 
 // ============================================================
-// BLOCK 2: আসল AdMob Banner ও Strict Rewarded Ads (অ্যাড ছাড়া রিওয়ার্ড যোগ হবে না)
+// BLOCK 2: Beginner's Bundle SyntaxError ফিক্স এবং নিরাপদ AdMob Ads
 // ============================================================
 (function() {
+  // ১. Beginner's Bundle বাটনের অ্যাপোস্ট্রফি (') এরর ফিক্স করা
+  const fixBeginnerBtn = () => {
+    document.querySelectorAll('#shop-items-container .btn-free-blue').forEach(btn => {
+      const attr = btn.getAttribute('onclick') || '';
+      if (attr.includes("b_beg")) {
+        btn.setAttribute('onclick', "watchShopAdProgress('b_beg', 50, 145, 'Beginners Bundle')");
+      }
+    });
+  };
+
+  const origRender = window.renderShopItems;
+  if (typeof origRender === 'function') {
+    window.renderShopItems = function() {
+      origRender.apply(this, arguments);
+      fixBeginnerBtn();
+    };
+  }
+  setInterval(fixBeginnerBtn, 400);
+
+  // ২. আসল AdMob Banner ও Rewarded Video Ads (কোনো বিরক্তিকর পপ-আপ ছাড়া)
   let adReady = false;
   const BANNER_ID = 'ca-app-pub-7190441753573832/9797906764';
   const REWARD_ID = 'ca-app-pub-7190441753573832/1599531744';
@@ -3166,13 +3186,9 @@ if ('serviceWorker' in navigator) {
   }
   setTimeout(initRealAdMob, 2500);
 
-  // ১. সরাসরি কয়েন অ্যাড (উপরের + বাটন)
   window.watchAd = async function(amt) {
     const AdMob = window.Capacitor?.Plugins?.AdMob;
-    if (!AdMob) {
-      alert('⏳ অ্যাড এখন লোড হচ্ছে না, কিছুক্ষণ পর আবার চেষ্টা করুন।');
-      return false;
-    }
+    if (!AdMob) return false;
     try {
       if (!adReady) await AdMob.prepareRewardVideoAd({ adId: REWARD_ID });
       await AdMob.showRewardVideoAd();
@@ -3189,12 +3205,10 @@ if ('serviceWorker' in navigator) {
     } catch (e) {
       adReady = false;
       AdMob.prepareRewardVideoAd({ adId: REWARD_ID }).then(() => adReady = true).catch(() => {});
-      alert('⏳ এই মুহূর্তে কোনো ভিডিও অ্যাড প্রস্তুত নেই, কয়েক সেকেন্ড পর আবার চেষ্টা করুন।');
       return false;
     }
   };
 
-  // ২. শপ বান্ডেল ও কয়েন প্যাক অ্যাড (অ্যাড শেষ হলেই 1/50 কাউন্টার বাড়বে)
   window.watchShopAdProgress = async function(itemKey, targetAds, rewardCoins, label) {
     const ok = await window.watchAd(0);
     if (!ok) return;
@@ -3207,7 +3221,7 @@ if ('serviceWorker' in navigator) {
       coins += rewardCoins;
       if (typeof saveGame === 'function') saveGame();
       document.querySelectorAll('.g-val').forEach(el => el.textContent = gold);
-      alert('🎉 অভিনন্দন! ' + targetAds + 'টি অ্যাড পূর্ণ হয়েছে! আপনি ' + label + ' (' + rewardCoins + ' Coins) পেয়েছেন!');
+      alert('🎉 Congratulations! You received ' + label + ' (' + rewardCoins + ' Coins)!');
     } else {
       localStorage.setItem('candy_shop_ads', JSON.stringify(shopAdCounts));
     }
@@ -3217,60 +3231,5 @@ if ('serviceWorker' in navigator) {
       container.innerHTML = '';
       if (typeof renderShopItems === 'function') renderShopItems();
     }
-  };
-
-  // ৩. ডেইলি ফ্রি কয়েন (+8) ও পিগি ব্যাংক ও গিফট বক্স অ্যাড
-  window.claimDailyFreeCoinAd = async function() {
-    const todayStr = new Date().toDateString();
-    let dailyAdData = JSON.parse(localStorage.getItem('candy_free_coin_ads') || '{"date":"","count":0}');
-    if (dailyAdData.date !== todayStr) dailyAdData = { date: todayStr, count: 0 };
-    if (dailyAdData.count >= 3) return;
-
-    const ok = await window.watchAd(8);
-    if (!ok) return;
-
-    dailyAdData.count += 1;
-    localStorage.setItem('candy_free_coin_ads', JSON.stringify(dailyAdData));
-    alert('🎉 অভিনন্দন! আপনি +8 Coins পেয়েছেন!');
-    if (typeof openFreeCoinsModal === 'function') openFreeCoinsModal();
-  };
-
-  window.breakPiggyWithAd = async function() {
-    const piggyCoins = parseInt(localStorage.getItem('candy_piggy_coins') || '418', 10);
-    if (piggyCoins < 200) {
-      alert('🔒 পিগি ব্যাংক ভাঙাতে কমপক্ষে ২০০ কয়েন জমা হতে হবে!');
-      return;
-    }
-    const ok = await window.watchAd(0);
-    if (!ok) return;
-
-    let piggyAds = parseInt(localStorage.getItem('candy_piggy_ads') || '0', 10) + 1;
-    if (piggyAds >= 150) {
-      localStorage.setItem('candy_piggy_ads', '0');
-      localStorage.setItem('candy_piggy_coins', '0');
-      gold += piggyCoins;
-      coins += piggyCoins;
-      if (typeof saveGame === 'function') saveGame();
-      document.querySelectorAll('.g-val').forEach(el => el.textContent = gold);
-      alert('🐷🎉 অভিনন্দন! ১৫০টি অ্যাড পূর্ণ হয়েছে এবং আপনি ' + piggyCoins + ' Coins পেয়েছেন!');
-      if (typeof closeEventModal === 'function') closeEventModal();
-    } else {
-      localStorage.setItem('candy_piggy_ads', piggyAds);
-      if (typeof openPiggyModal === 'function') openPiggyModal();
-    }
-  };
-
-  window.claimDailyBoosterGift = async function() {
-    const todayStr = new Date().toDateString();
-    if (localStorage.getItem('candy_gift_box_date') === todayStr) return;
-
-    const ok = await window.watchAd(0);
-    if (!ok) return;
-
-    const allBoosters = ['✂️ Scissors', '🚀 Rocket', '💣 Bomb', '🍟 Chips Packet', '🔄 Repeat', '🌈 5-Color Super Booster'];
-    const won = allBoosters[Math.floor(Math.random() * allBoosters.length)];
-    localStorage.setItem('candy_gift_box_date', todayStr);
-    alert('🎁🎉 অভিনন্দন! আপনি গিফট বক্স থেকে 1x ' + won + ' জিতেছেন!');
-    if (typeof openGiftBoxModal === 'function') openGiftBoxModal();
   };
 })();
