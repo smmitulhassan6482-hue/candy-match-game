@@ -3084,8 +3084,9 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
-// === আপাতত ডলার পেমেন্ট বাটন ও পপ-আপ বন্ধ রাখার কোড ===
+// === ডলার পেমেন্ট বন্ধ রাখা এবং Save বাটনকে Auto-Save করার ফাইনাল কোড ===
 (function() {
+  // ১. সব ডলার পেমেন্ট বাটন হাইড করা
   const hideDollarButtons = () => {
     document.querySelectorAll('.btn-buy-green').forEach(btn => btn.remove());
   };
@@ -3115,4 +3116,27 @@ if ('serviceWorker' in navigator) {
   }
 
   window.claimShopReward = function() {};
+
+  // ২. Save বাটনকে Local Auto-Save স্ট্যাটাস পপ-আপ হিসেবে সেট করা
+  window.openSaveModal = function() {
+    if (typeof saveGame === 'function') saveGame();
+    const modal = document.getElementById('ev-modal-content');
+    const overlay = document.getElementById('ev-modal-overlay');
+    if (!modal || !overlay) return;
+
+    const currentLvl = typeof unlockedLvl !== 'undefined' ? unlockedLvl : 1;
+    const currentCoins = typeof gold !== 'undefined' ? gold : 500;
+
+    modal.innerHTML =
+      '<button class="ev-close-x" onclick="closeEventModal()">✕</button>' +
+      '<div class="ev-modal-header">Game Progress</div>' +
+      '<div style="background:#fffbeb;border:2.5px solid #c28549;border-radius:18px;padding:16px;margin:6px 0 14px 0;">' +
+        '<img src="Save 2.png" alt="Save" style="width:78px;height:78px;object-fit:contain;margin-bottom:8px;">' +
+        '<div style="background:#dcfce7;color:#166534;border:1.5px solid #86efac;border-radius:12px;padding:8px;font-size:15px;font-weight:bold;margin-bottom:10px;">✅ Auto-Save Active on Device!</div>' +
+        '<div style="color:#5c2d00;font-size:14px;line-height:1.5;">Current Level: <b>' + currentLvl + '</b><br>Saved Coins: <b>' + currentCoins + '</b></div>' +
+      '</div>' +
+      '<button class="btn-ev-open-green" style="width:100%;padding:12px;font-size:18px;" onclick="if(typeof saveGame===\'function\')saveGame(); closeEventModal();">💾 Save Now & Close</button>';
+
+    overlay.style.display = 'flex';
+  };
 })();
