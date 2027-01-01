@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fruit-crush-offline-v1';
+const CACHE_NAME = 'fruit-crush-offline-v6';
 
 const ASSETS_TO_CACHE = [
   './',
